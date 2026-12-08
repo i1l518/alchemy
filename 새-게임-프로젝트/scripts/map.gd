@@ -3,13 +3,13 @@ extends Control
 ## 던전 카드에는 지금 준비로 계산한 예상 성공률과 예상 재료 수가 보인다.
 
 var _hero_row: HBoxContainer
-var _job_button: Button
 var _drink: DropSlot
 var _bag: DropSlot
 var _shelf: HFlowContainer
 var _cards := {}          # dungeon id -> DropSlot
 var _previews := {}       # dungeon id -> preview 결과
 var _log: Label
+var _skills: Label
 var _battle_holo: Hologram   # 탐험 중 던전 카드 위에서 싸우는 홀로그램
 
 
@@ -29,11 +29,13 @@ func _ready() -> void:
 	_hero_row = HBoxContainer.new()
 	_hero_row.add_theme_constant_override("separation", 6)
 	left.add_child(_hero_row)
-	_job_button = UI.button("", _toggle_job)
 	_drink = UI.slot("마시기", ["potion"])
 	_drink.custom_minimum_size = Vector2(60, 40)
 	_drink.tooltip_text = "피로 회복 물약을 끌어다 놓으면 마신다"
 	_drink.item_dropped.connect(func(data: Dictionary) -> void: Game.drink(data.id))
+
+	_skills = UI.caption(left, "")
+	_skills.mouse_filter = Control.MOUSE_FILTER_PASS
 
 	UI.caption(left, "가방 (물약을 끌어다 넣기)")
 	var bag_row := HBoxContainer.new()
@@ -53,8 +55,9 @@ func _ready() -> void:
 	columns.add_child(right)
 
 	UI.caption(right, "던전")
-	var dungeons := HBoxContainer.new()
-	dungeons.add_theme_constant_override("separation", 6)
+	var dungeons := HFlowContainer.new()
+	dungeons.add_theme_constant_override("h_separation", 6)
+	dungeons.add_theme_constant_override("v_separation", 6)
 	right.add_child(dungeons)
 	for id in DB.DUNGEONS:
 		var card := UI.slot(DB.DUNGEONS[id].name, ["hero"])
@@ -80,31 +83,31 @@ func _ready() -> void:
 
 	Game.inventory_changed.connect(_refresh_shelf)
 	Game.expedition_changed.connect(_refresh)
+	Game.job_quest_changed.connect(_refresh)
+	Game.stats_changed.connect(_refresh_skills)
 	_refresh_shelf()
 	_refresh()
-
-
-func _toggle_job() -> void:
-	Game.set_job("mage" if Game.job == "warrior" else "warrior")
+	_refresh_skills()
 
 
 func _refresh() -> void:
 	var job: Dictionary = DB.JOBS[Game.job]
 
 	# 주인공: 탐험 중이면 끌 수 없다.
-	for keep in [_job_button, _drink]:
+	for keep in [_drink]:
 		if keep.get_parent() == _hero_row:
 			_hero_row.remove_child(keep)
 	UI.clear(_hero_row)
 	if not Game.is_away():
 		var hero := UI.item("hero", Game.job, job.name, Color("ecf0f1"))
-		hero.subtitle = "HP%d 공%d" % [job.hp, job.atk]
+		var b := Game.battle_bonus()
+		hero.subtitle = "HP%d 공%s" % [job.hp + b.hp, snappedf(job.atk + b.atk, 0.1)]
 		hero.hologram_job = Game.job
 		_hero_row.add_child(hero)
 		_hero_row.add_child(_drink)
-	_job_button.text = "직업 바꾸기"
-	_job_button.disabled = Game.is_away()
-	_hero_row.add_child(_job_button)
+	if Game.job == "apprentice":
+		var note := UI.caption(_hero_row, "명성 %d부터\n전직 기회가 온다" % DB.JOB_QUEST_REP)
+		note.size_flags_vertical = SIZE_SHRINK_CENTER
 
 	# 가방
 	var names: Array[String] = []
@@ -114,16 +117,38 @@ func _refresh() -> void:
 
 	# 미리보기: 준비가 바뀔 때마다 다시 계산
 	for id in DB.DUNGEONS:
-		_previews[id] = Battle.preview(Game.job, Game.loadout, id, Game.phase())
+		_previews[id] = Battle.preview(Game.job, Game.loadout, id, Game.phase(), 200, Game.battle_bonus())
 	_refresh_cards()
 
 	_log.text = "\n".join(Game.last_log) if not Game.last_log.is_empty() else "아직 탐험 기록이 없다."
+
+
+## 스킬 한 줄 + 마우스를 올리면 효과와 경험치
+var _skills_key := ""
+
+
+func _refresh_skills() -> void:
+	var key := str(Game.skills)
+	if key == _skills_key:
+		return
+	_skills_key = key
+	var parts: Array[String] = []
+	var tips: Array[String] = []
+	for sid in DB.SKILLS:
+		var sk: Dictionary = DB.SKILLS[sid]
+		var s: Dictionary = Game.skills[sid]
+		parts.append("%s %d%s" % [sk.name, s.lv, "(+%d)" % s.points if s.points > 0 else ""])
+		var xp := "MAX" if s.lv >= DB.SKILL_MAX else "%d/%d" % [s.xp, DB.skill_xp_need(s.lv)]
+		tips.append("%s Lv%d (%s), 남은 포인트 %d" % [sk.name, s.lv, xp, s.points])
+	_skills.text = "스킬  " + " · ".join(parts)
+	_skills.tooltip_text = "\n".join(tips) + "\n포인트는 4 스킬 화면에서 찍는다"
 
 
 func _refresh_cards() -> void:
 	for id in DB.DUNGEONS:
 		var d: Dictionary = DB.DUNGEONS[id]
 		var card: DropSlot = _cards[id]
+		card.visible = Game.dungeon_open(id)
 		if Game.is_away() and Game.expedition.dungeon == id:
 			card.set_detail("탐험 중\n%d초" % ceili(Game.expedition.left))
 			_battle_holo.position = card.global_position - global_position + Vector2(card.size.x - 34, 2)

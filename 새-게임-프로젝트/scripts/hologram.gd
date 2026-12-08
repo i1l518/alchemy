@@ -2,7 +2,8 @@ class_name Hologram
 extends Control
 ## 주인공 카드 위에 뜨는 홀로그램. 픽셀 아트가 들어오기 전까지 코드로 그린다.
 ## state: "idle" 제자리에서 둥실, "walk" 걷기 (카드를 끌 때), "attack" 허공에 공격 (전투 중)
-## 직업 = 동작: 전사는 칼을 휘두르고, 마법사는 마법진을 그린다.
+## 직업 = 동작: 전사는 칼을 휘두르고, 마법사는 마법진을 그리고, 힐러는 신성한 빛을 내뿜는다.
+## 견습 연금술사는 물약병을 던진다.
 
 const COLOR := Color(0.45, 0.95, 1.0)
 const ATTACK_PERIOD := 0.6
@@ -94,7 +95,19 @@ func _draw_attack(cx: float, shoulder: float, top: float, c: Color) -> void:
 		hand = start + Vector2(4, 5)
 	draw_line(start, hand, c, 2)
 
-	if job == "mage":
+	if job == "healer":
+		if f >= 0.45 and f < 0.9:
+			var glow := hand + Vector2(3, -1)
+			var reach := 2.0 + (f - 0.45) * 8.0
+			for i in 8:
+				var dir := Vector2.RIGHT.rotated(TAU * i / 8.0)
+				draw_line(glow + dir * 1.5, glow + dir * reach, Color(1.0, 0.95, 0.6, c.a * 0.9), 1)
+	elif job == "apprentice":
+		if f >= 0.45:
+			var fly := (f - 0.45) / 0.55
+			var flask := hand + Vector2(10 * fly, -4 * sin(fly * PI))
+			draw_rect(Rect2(flask, Vector2(2, 3)), c)
+	elif job == "mage":
 		if f >= 0.45 and f < 0.9:
 			var r := 2.0 + (f - 0.45) * 10.0
 			draw_arc(hand + Vector2(r + 1, 0), r, 0, TAU, 12, c, 1)

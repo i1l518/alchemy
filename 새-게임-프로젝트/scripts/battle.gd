@@ -14,8 +14,21 @@ const MAX_TURNS := 60
 
 ## potions: [{uid, id, quality}]. 결과: {success, cleared, log, used(uid 목록), drops([{id, quality}]), hp, max_hp}
 ## phase: 출발한 시간대. 재료 종류가 달라진다.
-static func run(job_id: String, potions: Array, dungeon_id: String, rng: RandomNumberGenerator, phase := "day") -> Dictionary:
-	var job: Dictionary = DB.JOBS[job_id]
+## bonus: 스킬로 더해지는 {hp, atk, potion, rare, perks: 해금 기능 id 목록}
+static func run(job_id: String, potions: Array, dungeon_id: String, rng: RandomNumberGenerator, phase := "day", bonus := {}) -> Dictionary:
+	var job: Dictionary = DB.JOBS[job_id].duplicate()
+	job.hp += bonus.get("hp", 0.0)
+	job.atk += bonus.get("atk", 0.0)
+	job.potion_mult = 1.0 + bonus.get("potion", 0.0)   # 전투 "물약 숙련"
+	var rare_mult: float = 1.0 + bonus.get("rare", 0.0)  # 채집 "레어"
+	var perks: Array = bonus.get("perks", [])
+	if perks.has("combat.potion.5"):
+		job.throws += 1                                   # 양손 투척
+	if perks.has("combat.potion.10"):
+		job.save = 1.0 - (1.0 - job.get("save", 0.0)) * 0.75   # 아껴 쓰기 25%
+	var night_eyes: bool = perks.has("gather.rare.5")     # 밤눈
+	var rolls: int = dungeon_rolls(dungeon_id, perks)
+	var undying: bool = perks.has("combat.hp.10")         # 불사 (탐험마다 한 번)
 	var dungeon: Dictionary = DB.DUNGEONS[dungeon_id]
 	var bag: Array = potions.duplicate()
 	var max_hp: float = job.hp
@@ -47,7 +60,7 @@ static func run(job_id: String, potions: Array, dungeon_id: String, rng: RandomN
 				break
 			var fx: Dictionary = DB.POTIONS[p.id].effect
 			var m := _mult(p, job)
-			_use(bag, used, p)
+			_use(bag, used, p, job, rng, lines)
 			if fx.has("throw"):
 				var dmg: float = fx.throw * m * _element_factor(fx.element, enemy)
 				e_hp -= dmg
@@ -61,18 +74,24 @@ static func run(job_id: String, potions: Array, dungeon_id: String, rng: RandomN
 		if last:
 			for p in _find_all(bag, "atk_up"):
 				atk_mult += DB.POTIONS[p.id].effect.atk_up * _mult(p, job)
-				_use(bag, used, p)
+				_use(bag, used, p, job, rng, lines)
 				lines.append("%s을(를) 마셨다. 공격력 x%.2f" % [DB.POTIONS[p.id].name, atk_mult])
 			for p in _find_all(bag, "weaken"):
 				var w := minf(0.6, DB.POTIONS[p.id].effect.weaken * _mult(p, job))
 				e_atk *= 1.0 - w
-				_use(bag, used, p)
+				_use(bag, used, p, job, rng, lines)
 				lines.append("%s을(를) 뿌렸다. 적 공격력 -%d%%" % [DB.POTIONS[p.id].name, roundi(w * 100)])
 			var sleep := _find_first(bag, "stun")
 			if not sleep.is_empty():
 				stun = DB.POTIONS[sleep.id].effect.stun
-				_use(bag, used, sleep)
+				_use(bag, used, sleep, job, rng, lines)
 				lines.append("%s 투척! %s이(가) %d턴 동안 잠들었다." % [DB.POTIONS[sleep.id].name, enemy.name, stun])
+
+		# 전투 "선제공격"
+		if perks.has("combat.atk.5"):
+			var first: float = job.atk * atk_mult * rng.randf_range(0.8, 1.2)
+			e_hp -= first
+			lines.append("선제공격! %d 피해" % roundi(first))
 
 		var turn := 0
 		while e_hp > 0 and hp > 0 and turn < MAX_TURNS:
@@ -82,10 +101,12 @@ static func run(job_id: String, potions: Array, dungeon_id: String, rng: RandomN
 			if not heal.is_empty():
 				var amount: float = DB.POTIONS[heal.id].effect.heal * _mult(heal, job)
 				hp = minf(max_hp, hp + amount)
-				_use(bag, used, heal)
+				_use(bag, used, heal, job, rng, lines)
 				lines.append("%s을(를) 마셨다. HP +%d (HP %d)" % [DB.POTIONS[heal.id].name, roundi(amount), hp])
 			else:
-				e_hp -= job.atk * atk_mult * rng.randf_range(0.8, 1.2)
+				var holy: float = job.get("holy", 1.0) if enemy.get("undead", false) else 1.0
+				var crit: float = 2.0 if perks.has("combat.atk.10") and rng.randf() < 0.2 else 1.0   # 치명타
+				e_hp -= job.atk * atk_mult * rng.randf_range(0.8, 1.2) * holy * crit
 			if dot_turns > 0:
 				e_hp -= dot
 				dot_turns -= 1
@@ -104,42 +125,53 @@ static func run(job_id: String, potions: Array, dungeon_id: String, rng: RandomN
 				else:
 					immune_poison = true
 					hp = minf(max_hp, hp + DB.POTIONS[anti.id].effect.heal * _mult(anti, job))
-					_use(bag, used, anti)
+					_use(bag, used, anti, job, rng, lines)
 					lines.append("독에 걸리자 %s을(를) 마셨다. 독 무효" % DB.POTIONS[anti.id].name)
+			if hp <= 0 and undying:
+				undying = false
+				hp = 1.0
+				lines.append("쓰러질 뻔했지만 버텼다! (HP 1)")
 
 		if hp <= 0 or e_hp > 0:
 			lines.append("%s에게 쓰러졌다... 겨우 빠져나왔다." % enemy.name)
 			break
 
 		cleared += 1
+		if perks.has("combat.hp.5"):
+			hp = minf(max_hp, hp + max_hp * 0.1)   # 응급처치
 		lines.append("%s 처치! (HP %d/%d)" % [enemy.name, ceili(hp), max_hp])
-		for r in dungeon.rolls:
-			drops.append({"id": _roll_drop(dungeon.drops, rng, phase), "quality": _drop_quality(hp / max_hp, rng)})
+		for r in rolls:
+			drops.append({"id": _roll_drop(dungeon.drops, rng, phase, rare_mult, night_eyes), "quality": _drop_quality(hp / max_hp, rng)})
 
 	var success := cleared == encounters.size()
 	if success:
 		for id in dungeon.success_drops:
 			for n in dungeon.success_drops[id]:
 				drops.append({"id": id, "quality": _drop_quality(hp / max_hp, rng)})
+		if perks.has("gather.amount.5"):   # 짐꾼
+			drops.append({"id": _roll_drop(dungeon.drops, rng, phase, rare_mult, night_eyes), "quality": _drop_quality(hp / max_hp, rng)})
+		var rares: Array = dungeon.drops.filter(func(d: Dictionary) -> bool: return d.get("rare", false))
+		if perks.has("gather.rare.10") and not rares.is_empty():   # 보물 감각
+			drops.append({"id": _roll_drop(rares, rng, phase, 1.0, true), "quality": _drop_quality(hp / max_hp, rng)})
 		lines.append("탐험 성공!")
 	return {"success": success, "cleared": cleared, "log": lines, "used": used, "drops": drops, "hp": maxf(0, hp), "max_hp": max_hp}
 
 
 ## 같은 준비로 여러 번 돌려 본 성공률과 평균 재료 수. 출발 전 미리보기용.
-static func preview(job_id: String, potions: Array, dungeon_id: String, phase := "day", runs := 200) -> Dictionary:
+static func preview(job_id: String, potions: Array, dungeon_id: String, phase := "day", runs := 200, bonus := {}) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 12345   # 같은 준비면 같은 숫자가 나오게
 	var wins := 0
 	var items := 0
 	for i in runs:
-		var r := run(job_id, potions, dungeon_id, rng, phase)
+		var r := run(job_id, potions, dungeon_id, rng, phase, bonus)
 		wins += 1 if r.success else 0
 		items += r.drops.size()
 	return {"rate": float(wins) / runs, "items": float(items) / runs}
 
 
 static func _mult(p: Dictionary, job: Dictionary) -> float:
-	var m: float = 0.5 + p.quality / 100.0
+	var m: float = (0.5 + p.quality / 100.0) * job.get("potion_mult", 1.0)
 	if DB.POTIONS[p.id].category == job.bonus:
 		m *= DB.JOB_BONUS
 	return m
@@ -187,26 +219,41 @@ static func _find_all(bag: Array, key: String) -> Array:
 	return bag.filter(func(p: Dictionary) -> bool: return DB.POTIONS[p.id].effect.has(key))
 
 
-static func _use(bag: Array, used: Array, p: Dictionary) -> void:
+## 물약을 쓴다. 힐러는 save 확률로 물약을 아껴 써서 가방에 그대로 남는다.
+static func _use(bag: Array, used: Array, p: Dictionary, job: Dictionary, rng: RandomNumberGenerator, lines: Array[String]) -> void:
+	if rng.randf() < job.get("save", 0.0):
+		lines.append("물약을 아껴 썼다! %s이(가) 가방에 남았다." % DB.POTIONS[p.id].name)
+		return
 	bag.erase(p)
 	used.append(p.uid)
 
 
+## 적을 쓰러뜨릴 때마다 재료를 뽑는 횟수 (채집 "샅샅이" +1)
+static func dungeon_rolls(dungeon_id: String, perks: Array) -> int:
+	return DB.DUNGEONS[dungeon_id].rolls + (1 if perks.has("gather.amount.10") else 0)
+
+
 ## 시간대가 맞는 재료는 2배, 안 맞으면 절반, "only" 재료는 그 시간대에만 나온다.
-static func drop_weight(d: Dictionary, phase: String) -> float:
+## night_eyes(채집 "밤눈"): "only" 재료도 다른 시간대에 1/4로 나온다.
+static func drop_weight(d: Dictionary, phase: String, night_eyes := false) -> float:
 	var t: String = d.get("time", "")
 	if t == "" or t == phase:
 		return d.w * (2.0 if t == phase else 1.0)
-	return 0.0 if d.get("only", false) else d.w * 0.5
+	if d.get("only", false):
+		return d.w * 0.25 if night_eyes else 0.0
+	return d.w * 0.5
 
 
-static func _roll_drop(table: Array, rng: RandomNumberGenerator, phase: String) -> String:
+## rare_mult: 드문 재료(rare) 가중치 배수 (채집 "레어")
+static func _roll_drop(table: Array, rng: RandomNumberGenerator, phase: String, rare_mult := 1.0, night_eyes := false) -> String:
 	var total := 0.0
 	for d in table:
-		total += drop_weight(d, phase)
+		total += drop_weight(d, phase, night_eyes) * (rare_mult if d.get("rare", false) else 1.0)
+	if total <= 0.0:
+		return table[0].id
 	var pick := rng.randf() * total
 	for d in table:
-		pick -= drop_weight(d, phase)
+		pick -= drop_weight(d, phase, night_eyes) * (rare_mult if d.get("rare", false) else 1.0)
 		if pick < 0:
 			return d.id
 	return table[0].id

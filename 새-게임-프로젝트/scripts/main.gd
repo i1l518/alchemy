@@ -5,6 +5,7 @@ const SCREENS := [
 	{"name": "공방", "scene": preload("res://scenes/workshop.tscn")},
 	{"name": "가게", "scene": preload("res://scenes/shop.tscn")},
 	{"name": "던전 지도", "scene": preload("res://scenes/map.tscn")},
+	{"name": "스킬", "scene": preload("res://scenes/skills.tscn")},
 ]
 
 var _screens: Array[Control] = []
@@ -47,7 +48,7 @@ func _ready() -> void:
 	var stats := Label.new()
 	bar.add_child(stats)
 	var update_stats := func() -> void:
-		stats.text = "%d gold · 명성 %d  " % [Game.gold, Game.reputation]
+		stats.text = "%d gold · 명성 %.1f  " % [Game.gold, Game.reputation]
 	Game.stats_changed.connect(update_stats)
 	update_stats.call()
 
@@ -104,7 +105,7 @@ func _build_status_bar(root: Control) -> void:
 
 func _process(_delta: float) -> void:
 	var debt_text := "빚 없음" if Game.debt <= 0 else "빚 %d (기한 D-%d)" % [Game.debt, Game.deadline_days_left()]
-	_clock.text = "  %s · 피로 %d/%d · %s" % [Game.clock_text(), Game.fatigue, Game.MAX_FATIGUE, debt_text]
+	_clock.text = "  %s · 피로 %d/%d · %s" % [Game.clock_text(), Game.fatigue, Game.max_fatigue(), debt_text]
 	_clock.add_theme_color_override("font_color", Color("e74c3c") if Game.fatigue >= 80 else Color.WHITE)
 	_pause_button.text = "계속" if Game.paused else "일시정지"
 
@@ -132,7 +133,7 @@ func _on_game_ended(kind: String) -> void:
 
 	var body := Label.new()
 	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	body.text = "남은 빚 %d gold\n가진 돈 %d gold\n번 돈 합계 %d gold\n명성 %d\n해결한 의뢰 %d / %d" % [
+	body.text = "남은 빚 %d gold\n가진 돈 %d gold\n번 돈 합계 %d gold\n명성 %.1f\n해결한 의뢰 %d / %d" % [
 		Game.debt, Game.gold, Game.total_earned, Game.reputation,
 		Game.solved_requests.size(), DB.CUSTOM_REQUESTS.size()]
 	box.add_child(body)
@@ -160,4 +161,5 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_1: show_screen(0)
 			KEY_2: show_screen(1)
 			KEY_3: show_screen(2)
+			KEY_4: show_screen(3)
 			KEY_SPACE: Game.toggle_pause()

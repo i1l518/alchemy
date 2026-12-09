@@ -1,0 +1,34 @@
+# Godot
+.godot/
+*.translation
+export_credentials.cfg
+/builds/
+/export/
+*.tmp
+
+# Godot 3 → 4 변환 백업
+*.import.bak
+.import/
+
+# 에디터 / IDE
+.vscode/
+.idea/
+*.swp
+*~
+
+# 아트 작업 백업
+*.ase.bak
+*.aseprite.bak
+
+# OS
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+
+# Claude Code 로컬 설정
+.claude/settings.local.json
+
+# 로그
+*.log

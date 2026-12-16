@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DataTable" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data_table.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+entries = [
+{"id": "old_cauldron", "name": "낡은 솥", "slot": "cauldron", "tier": 1, "capacity": 1, "multiplier": 0.9, "bonus": 0, "price": 0},
+{"id": "copper_cauldron", "name": "구리 솥", "slot": "cauldron", "tier": 2, "capacity": 3, "multiplier": 1.0, "bonus": 0, "price": 20},
+{"id": "silver_cauldron", "name": "은 솥", "slot": "cauldron", "tier": 3, "capacity": 5, "multiplier": 1.15, "bonus": 0, "price": 35},
+{"id": "knife", "name": "칼", "slot": "knife", "tier": 1, "capacity": 0, "multiplier": 1.0, "bonus": 0, "price": 0},
+{"id": "good_knife", "name": "좋은 칼", "slot": "knife", "tier": 2, "capacity": 0, "multiplier": 1.0, "bonus": 10, "price": 15},
+{"id": "mortar", "name": "절구", "slot": "mortar", "tier": 1, "capacity": 0, "multiplier": 1.0, "bonus": 0, "price": 0},
+{"id": "good_mortar", "name": "좋은 절구", "slot": "mortar", "tier": 2, "capacity": 0, "multiplier": 1.0, "bonus": 10, "price": 15},
+{"id": "pot", "name": "냄비", "slot": "pot", "tier": 1, "capacity": 0, "multiplier": 1.0, "bonus": 0, "price": 0},
+{"id": "good_pot", "name": "좋은 냄비", "slot": "pot", "tier": 2, "capacity": 0, "multiplier": 1.0, "bonus": 10, "price": 15},
+{"id": "dryer", "name": "건조대", "slot": "dryer", "tier": 1, "capacity": 0, "multiplier": 1.0, "bonus": 0, "price": 0},
+{"id": "good_dryer", "name": "좋은 건조대", "slot": "dryer", "tier": 2, "capacity": 0, "multiplier": 1.0, "bonus": 10, "price": 15}
+]

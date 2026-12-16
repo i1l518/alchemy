@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DataTable" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data_table.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+entries = [
+{"id": "mist_forest", "name": "안개 숲", "cost": 1, "draw": 3, "deck": ["wolves", "spider_nest", "lost_in_mist", "bee_tree"], "fixed_last": "", "boss": false},
+{"id": "lava_cave", "name": "용암 동굴", "cost": 1, "draw": 3, "deck": ["salamanders", "fire_bats", "boiling_floor"], "fixed_last": "deep_entrance", "boss": false},
+{"id": "lava_golem", "name": "보스: 용암 골렘", "cost": 2, "draw": 3, "deck": ["golem_1", "golem_2", "golem_3"], "fixed_last": "", "boss": true, "boss_reward": [["golem_core", 1]], "boss_fame": 10}
+]

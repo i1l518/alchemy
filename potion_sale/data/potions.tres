@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DataTable" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data_table.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+entries = [
+{"id": "healing", "name": "치유 물약", "recipe": ["red_herb"], "tags": ["치유"], "effect": 30, "price": 1},
+{"id": "antidote", "name": "해독 물약", "recipe": ["antidote_herb", "red_herb"], "tags": ["해독", "치유"], "effect": 30, "price": 2},
+{"id": "strength", "name": "힘 물약", "recipe": ["boar_tusk", "forest_honey"], "tags": ["활력"], "effect": 30, "price": 2},
+{"id": "stimulant", "name": "각성제", "recipe": ["forest_honey", "red_herb"], "tags": ["활력", "치유"], "effect": 20, "price": 2},
+{"id": "fire", "name": "화염 물약", "recipe": ["fire_stone"], "tags": ["온기"], "effect": 25, "price": 2},
+{"id": "frost", "name": "냉기 물약", "recipe": ["frost_crystal"], "tags": ["냉기"], "effect": 25, "price": 3},
+{"id": "poison", "name": "독 물약", "recipe": ["poison_mushroom"], "tags": ["독"], "effect": 25, "price": 2},
+{"id": "calm", "name": "진정 물약", "recipe": ["moon_moss"], "tags": ["진정"], "effect": 20, "price": 1},
+{"id": "sleep", "name": "수면 물약", "recipe": ["evening_primrose", "moon_moss"], "tags": ["진정", "수면"], "effect": 30, "price": 2},
+{"id": "warm_sleep", "name": "따뜻한 수면 물약", "recipe": ["evening_primrose", "moon_moss", "fire_stone"], "tags": ["온기", "진정", "수면"], "effect": 30, "price": 3},
+{"id": "failed", "name": "실패한 물약", "recipe": [], "tags": [], "effect": 0, "price": 1}
+]

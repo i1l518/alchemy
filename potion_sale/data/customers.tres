@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DataTable" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data_table.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+entries = [
+{"id": "woodcutter", "name": "다친 나무꾼", "wants": "healing", "slots": [0, 1], "min_quality": 0, "line": "나무 베다가 팔을 찧었어요. 치유 물약 있나요?"},
+{"id": "adventurer", "name": "모험가", "wants": "healing", "slots": [0, 1, 2, 3], "min_quality": 40, "line": "치유 물약 하나. 싸구려는 사양이야. (품질 40 이상)"},
+{"id": "herbalist", "name": "약초꾼", "wants": "antidote", "slots": [0], "min_quality": 0, "line": "독풀을 잘못 만졌나 봐요. 해독 물약 주세요."},
+{"id": "porter", "name": "짐꾼", "wants": "strength", "slots": [0, 1], "min_quality": 0, "line": "오늘 짐이 산더미예요. 힘 물약 하나요!"},
+{"id": "guard", "name": "경비병", "wants": "stimulant", "slots": [2], "min_quality": 0, "line": "밤샘 근무라서... 각성제 있습니까?"},
+{"id": "blacksmith", "name": "대장장이", "wants": "frost", "slots": [1], "min_quality": 0, "line": "화로 앞이 너무 뜨거워. 냉기 물약 좀 주게."},
+{"id": "hunter", "name": "사냥꾼", "wants": "fire", "slots": [3], "min_quality": 0, "line": "새벽 사냥 나가요. 화염 물약 하나 챙겨 주세요."},
+{"id": "farmer", "name": "농부", "wants": "poison", "slots": [0], "min_quality": 0, "line": "밭에 해충이 들끓어요. 독 물약 주시오."},
+{"id": "student", "name": "시험을 앞둔 학생", "wants": "calm", "slots": [2], "min_quality": 0, "line": "내일 시험인데 손이 떨려요... 진정 물약 주세요."},
+{"id": "merchant", "name": "불면증 상인", "wants": "sleep", "slots": [2, 3], "min_quality": 0, "line": "사흘째 못 잤소. 수면 물약 있소?"}
+]

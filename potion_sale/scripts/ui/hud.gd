@@ -1,0 +1,64 @@
+class_name HUD
+extends Control
+## 위쪽 상태 줄 + 화면 이동 버튼 + 잠자기 + 알림 기록.
+
+signal navigate(screen: String)
+
+const LOG_LINES := 3
+
+var _status: Label
+var _log: Label
+var _lines: Array = []
+var _nav: Array = []
+var _sleep_btn: Button
+var locked := false
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	var bar := ColorRect.new()
+	bar.color = Color(0.1, 0.07, 0.08, 0.85)
+	bar.size = Vector2(640, 20)
+	add_child(bar)
+	_status = UI.label("", Vector2(4, 2), 10, self)
+	var x := 380
+	for pair in [["상점", "shop"], ["작업실", "workshop"], ["외출", "outing"]]:
+		var b := UI.button(pair[0], Vector2(x, 1), func(): navigate.emit(pair[1]), self)
+		b.add_theme_font_size_override("font_size", 9)
+		_nav.append(b)
+		x += 52
+	_sleep_btn = UI.button("잠자기", Vector2(x + 8, 1), _on_sleep, self)
+	_sleep_btn.add_theme_font_size_override("font_size", 9)
+	_log = UI.label("", Vector2(4, 22), 9, self)
+	_log.add_theme_color_override("font_outline_color", Color.BLACK)
+	_log.add_theme_constant_override("outline_size", 4)
+	Game.changed.connect(refresh)
+	Game.message.connect(_on_message)
+	Clock.time_changed.connect(refresh)
+	refresh()
+
+
+func set_locked(value: bool) -> void:
+	locked = value
+	refresh()
+
+
+func refresh() -> void:
+	_status.text = "%d일차 %s   %d gold   빚 %d   명성 %.1f   HP %d%s" % [
+		Clock.day, Clock.slot_name(), Game.gold, Game.debt, Game.fame, Game.hp,
+		"   [각성]" if Clock.stimulant_today else ""]
+	for b in _nav:
+		b.disabled = locked
+	_sleep_btn.disabled = locked or not Clock.needs_sleep() or Game.ended
+
+
+func _on_sleep() -> void:
+	Clock.sleep()
+
+
+func _on_message(text: String) -> void:
+	_lines.append(text)
+	while _lines.size() > LOG_LINES:
+		_lines.pop_front()
+	_log.text = "\n".join(_lines)

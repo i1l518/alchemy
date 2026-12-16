@@ -1,0 +1,39 @@
+extends Node
+## 각 화면 캡처. 실행: godot --path . res://tests/screenshots.tscn -- <출력 폴더>
+
+
+func _ready() -> void:
+	var out: String = OS.get_cmdline_user_args()[0] if OS.get_cmdline_user_args().size() > 0 else "user://"
+	var main: Node = load("res://scenes/main.tscn").instantiate()
+	get_tree().root.add_child.call_deferred(main)
+	await get_tree().process_frame
+	for id in ["red_herb", "fire_stone", "moon_moss", "forest_honey"]:
+		Game.add_item(Game.make_ingredient(id, 55))
+	for id in ["healing", "healing", "frost", "sleep", "stimulant"]:
+		Game.add_item(Game.make_potion(id, 60))
+	CustomRequests.accept("cold_nights")
+	var shots := [["shop", {}], ["workshop", {}], ["outing", {}],
+		["explore", {"run": Exploration.new("mist_forest", [Game.make_potion("calm", 50)])}]]
+	for s in shots:
+		main.show_screen(s[0], s[1])
+		await _wait()
+		_save(out, s[0])
+	main.show_screen("shop")
+	await _wait()
+	main.current._toggle_drawer("center")
+	main.current._start_sale()
+	await _wait()
+	_save(out, "shop_selling")
+	main.current._toggle_drawer("right")
+	await _wait()
+	_save(out, "shop_ledger")
+	get_tree().quit()
+
+
+func _wait() -> void:
+	for i in 4:
+		await get_tree().process_frame
+
+
+func _save(dir: String, name: String) -> void:
+	get_viewport().get_texture().get_image().save_png(dir.path_join(name + ".png"))

@@ -1,11 +1,16 @@
 class_name Exploration
 extends RefCounted
-## 탐험 한 번. 이벤트 카드를 순서대로 풀고, 성공하면 재료를 얻는다.
+## 탐험 한 번. 이벤트 카드를 순서대로 풀고, 성공하면 재료를 얻는다. (탐험 이벤트 초안.md)
+## 선택지 종류: potion(태그 물약으로 판정) / bare(맨몸 25%) / give(물약을 주면 성공, 판정 없음)
+##              / free(그냥 받음) / pass(지나치기)
 ## 판정 성공률 = 50% + (효과 − 난이도) × 2%  (5~95%), 맨몸 25%. 중독이면 다음 판정 -10%.
-## 재료 품질 = 성공률 ± 10 (맨몸 -10). HP가 0이 되면 탐험이 끝나고 이번에 얻은 재료를 잃는다.
+## 재료 품질 = 성공률 ± 10 (맨몸 -10). give는 준 물약 품질, free는 FREE_QUALITY ± 10.
+## HP가 0이 되면 탐험이 끝나고 이번에 얻은 재료를 잃는다.
+## 표식(Game.flags)은 탐험이 끝나도 남는다. 표식이 생기면 그 후속 카드가 다음 탐험에 반드시 1장 나온다.
 
 const BARE_CHANCE := 25
 const POISON_PENALTY := 10
+const FREE_QUALITY := 60
 
 var dungeon: Dictionary
 var deck: Array = []
@@ -20,65 +25,111 @@ var finished := false
 func _init(dungeon_id: String, bag_items: Array) -> void:
 	dungeon = DB.dungeons[dungeon_id]
 	bag = bag_items
-	var pool: Array = dungeon["deck"].duplicate()
-	if not dungeon["boss"]:
-		pool.shuffle()
-	deck = pool.slice(0, dungeon["draw"])
+	if dungeon["boss"]:
+		deck = dungeon["deck"].slice(0, dungeon["draw"])
+	else:
+		deck = _build_deck()
 	if dungeon["fixed_last"] != "":
 		deck.append(dungeon["fixed_last"])
+
+
+func _build_deck() -> Array:
+	var follows: Array = dungeon["follow"].filter(_follow_open)
+	var base: Array = dungeon["deck"].filter(func(id): return not _hidden(id))
+	var out: Array = []
+	if not follows.is_empty():
+		out.append(follows[0])     ## 열린 후속 카드 1장은 반드시
+	var pool: Array = base + follows.slice(1)
+	pool.shuffle()
+	for id in pool:
+		if out.size() >= dungeon["draw"]:
+			break
+		out.append(id)
+	out.shuffle()
+	return out
+
+
+func _follow_open(id: String) -> bool:
+	var ev: Dictionary = DB.events[id]
+	return Game.flags.has(ev["requires_flag"]) and not Game.flags.has("seen:" + id)
+
+
+func _hidden(id: String) -> bool:
+	var f: String = DB.events[id]["hide_if_flag"]
+	return f != "" and Game.flags.has(f)
 
 
 func current_event() -> Dictionary:
 	return DB.events[deck[index]]
 
 
-## potion == {} 이면 맨몸.
+static func needs_potion(choice: Dictionary) -> bool:
+	return choice["kind"] == "potion" or choice["kind"] == "give"
+
+
+## 이 선택지에 이 물약을 쓸 수 있나.
+static func fits(choice: Dictionary, potion: Dictionary) -> bool:
+	match choice["kind"]:
+		"potion":
+			return PotionMath.has_tag(potion, choice["tag"])
+		"give":
+			return PotionMath.has_any_tag(potion, choice["tags"])
+	return false
+
+
+func difficulty(choice: Dictionary) -> int:
+	var d: int = choice.get("diff", 0)
+	var ev := current_event()
+	if ev.get("easier_flag", "") != "" and Game.flags.has(ev["easier_flag"]):
+		d -= int(ev["easier_amount"])
+	return d
+
+
+## 성공률 (%). give·free·pass는 100. potion == {} 이면 맨몸.
 func chance(choice: Dictionary, potion: Dictionary) -> int:
 	var c: float
-	if potion.is_empty():
-		c = BARE_CHANCE
-	else:
-		var eff := PotionMath.effect(potion)
-		if current_event()["element"] == "fire" and choice["tag"] == "냉기":
-			eff *= 2.0
-		c = 50.0 + (eff - choice["diff"]) * 2.0
+	match choice["kind"]:
+		"give", "free", "pass":
+			return 100
+		"bare":
+			c = BARE_CHANCE
+		_:
+			var eff := PotionMath.effect(potion)
+			if current_event()["element"] == "fire" and choice["tag"] == "냉기":
+				eff *= 2.0
+			c = 50.0 + (eff - difficulty(choice)) * 2.0
 	if poisoned:
 		c -= POISON_PENALTY
 	return clampi(roundi(c), 5, 95)
 
 
-## 판정. 결과 문장 반환.
+## 선택지를 실행한다. 결과 문장 반환.
 func resolve(choice: Dictionary, potion: Dictionary) -> String:
 	var ev := current_event()
+	var kind: String = choice["kind"]
+	var rolls := kind == "potion" or kind == "bare"
 	var rate := chance(choice, potion)
 	if not potion.is_empty():
 		Game.remove_same(bag, potion)
-	poisoned = false
-	var roll := randi_range(1, 100)
+	if rolls:
+		poisoned = false
+	Game.flags["seen:" + ev["id"]] = true
 	var lines: Array = []
-	if roll <= rate:
-		lines.append("성공! (%d%%)" % rate)
-		var q := rate + randi_range(-10, 10) - (10 if potion.is_empty() else 0)
-		for pair in ev["reward"]:
-			var n: int = pair[1]
-			if DB.ingredients[pair[0]].get("rich_slots", []).has(Clock.slot):
-				n += 1
-			_gain(pair[0], n, q, lines)
-		if ev["time_material"]:
-			_gain(_time_material(), 1, q, lines)
+	if kind == "pass":
+		lines.append(choice["text"])
+	elif not rolls or randi_range(1, 100) <= rate:
+		lines.append(choice["text"])
+		if rolls:
+			lines.append("성공! (%d%%)" % rate)
+		_give_reward(ev, choice, potion, rate, lines)
+		var flag: String = choice.get("sets_flag", "")
+		if flag != "":
+			Game.flags[flag] = true
 	else:
 		all_success = false
+		lines.append(choice["fail_text"])
 		lines.append("실패... (%d%%)" % rate)
-		var f: Dictionary = ev["fail"]
-		if f.has("hp"):
-			Game.set_hp(Game.hp - f["hp"])
-			lines.append("HP -%d" % f["hp"])
-		if f.get("poison", false):
-			poisoned = true
-			lines.append("중독됐다! 다음 판정 -10%")
-		if f.has("lose_ingredient") and not gathered.is_empty():
-			var lost: Dictionary = gathered.pop_at(randi() % gathered.size())
-			lines.append("%s을(를) 잃어버렸다." % DB.item_name(lost))
+		_apply_fail(choice.get("fail", ev["fail"]), lines)
 	index += 1
 	if Game.hp <= 0:
 		finished = true
@@ -90,6 +141,40 @@ func resolve(choice: Dictionary, potion: Dictionary) -> String:
 		finished = true
 		_finish_boss(lines)
 	return "\n".join(lines)
+
+
+func _give_reward(ev: Dictionary, choice: Dictionary, potion: Dictionary, rate: int, lines: Array) -> void:
+	var q: int
+	match choice["kind"]:
+		"give":
+			q = potion["quality"] if choice.get("quality", "") == "potion" else FREE_QUALITY + randi_range(-10, 10)
+		"free":
+			q = FREE_QUALITY + randi_range(-10, 10)
+		"bare":
+			q = rate + randi_range(-10, 10) - 10
+		_:
+			q = rate + randi_range(-10, 10)
+	var reward: Array = choice.get("reward", ev["reward"])
+	for pair in reward:
+		var n: int = pair[1]
+		if DB.ingredients[pair[0]].get("rich_slots", []).has(Clock.slot):
+			n += 1
+		_gain(pair[0], n, q, lines)
+	var tm: int = choice.get("time_material", ev["time_material"])
+	if tm > 0:
+		_gain(_time_material(), tm, q, lines)
+
+
+func _apply_fail(f: Dictionary, lines: Array) -> void:
+	if f.has("hp"):
+		Game.set_hp(Game.hp - f["hp"])
+		lines.append("HP -%d" % f["hp"])
+	if f.get("poison", false):
+		poisoned = true
+		lines.append("중독됐다! 다음 판정 -10%")
+	if f.has("lose_ingredient") and not gathered.is_empty():
+		var lost: Dictionary = gathered.pop_at(randi() % gathered.size())
+		lines.append("%s을(를) 잃어버렸다." % DB.item_name(lost))
 
 
 func drink(potion: Dictionary) -> String:
@@ -108,8 +193,11 @@ func _finish_boss(lines: Array) -> void:
 		return
 	for pair in dungeon["boss_reward"]:
 		_gain(pair[0], pair[1], 80, lines)
-	Game.add_fame(dungeon["boss_fame"])
-	lines.append("용암 골렘을 쓰러뜨렸다! 명성 +%d" % dungeon["boss_fame"])
+	lines.append("용암 골렘을 쓰러뜨렸다!")
+	for pid in dungeon.get("boss_recipes", []):
+		if Game.learn_recipe(pid):
+			lines.append("핵 밑에 깔린 그을린 양피지... %s 레시피를 배웠다!" % DB.potions[pid]["name"])
+			Game.today["notes"].append("레시피 배움: %s" % DB.potions[pid]["name"])
 
 
 func _gain(id: String, n: int, q: int, lines: Array) -> void:
@@ -132,6 +220,7 @@ func _time_material() -> String:
 func bring_home() -> void:
 	for item in gathered:
 		Game.items.append(item)
+		Game.log_gathered(item["id"])
 	for p in bag:
 		Game.items.append(p)
 	Game.changed.emit()

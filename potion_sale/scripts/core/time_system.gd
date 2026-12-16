@@ -1,5 +1,5 @@
 extends Node
-## 하루 4칸 시간 자동로드 (Clock). 잠·각성제·건조·주간 이자·의뢰 만료.
+## 하루 4칸 시간 자동로드 (Clock). 잠·각성제·건조·주간 이자·하루 결산.
 
 signal time_changed
 
@@ -86,9 +86,17 @@ func _check_forced_sleep() -> void:
 		_advance_one()
 
 
+## 새벽 칸이 끝남 = 하루 끝. 잘못 판 물약 항의를 정산하고 하루 결과를 알린다.
 func _end_day() -> void:
+	Selling.settle_complaints()
 	if day % 7 == 0:
 		DebtSystem.apply_weekly_interest()
+	var summary: Dictionary = Game.today.duplicate(true)
+	summary["day"] = day
+	summary["gold_end"] = Game.gold
+	summary["fame_end"] = Game.fame
+	Game.today = Game.new_day_log()
+	Game.day_ended.emit(summary)
 	if day >= LAST_DAY:
 		Game.end_game("prototype_end")
 		return
@@ -97,5 +105,4 @@ func _end_day() -> void:
 	slept_today = false
 	stimulant_yesterday = stimulant_today
 	stimulant_today = false
-	CustomRequests.expire_old()
 	Game.notify("%d일차 아침이 밝았다." % day)

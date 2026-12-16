@@ -39,6 +39,8 @@ func _ready() -> void:
 	size = SIZE
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	tooltip_text = "%s\n품질 %d" % [DB.item_name(item), item["quality"]]
+	if item["kind"] == "potion" and not DB.potions[item["id"]]["tags"].is_empty():
+		tooltip_text += "\n태그: %s" % ", ".join(DB.potions[item["id"]]["tags"])
 	var tex := texture_for(item)
 	if tex:
 		var tr := TextureRect.new()

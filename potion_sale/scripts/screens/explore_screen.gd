@@ -1,21 +1,28 @@
 extends Control
-## 탐험 화면. 이벤트 카드의 선택지에 가방 물약을 끌어다 놓거나 맨몸을 고른 뒤 "시도".
-## 이벤트 사이에 치유 물약을 HP 칸에 끌어다 놓으면 마신다.
+## 탐험 화면. 이벤트 카드의 선택지에 가방 물약을 끌어다 놓거나, 맨몸·받기·지나치기를 누른 뒤 "시도".
+## 판정이 끝나면 선택지 자리에 결과 문장이 나온다.
+## 이벤트 사이에 치유 물약을 마시기 칸에 끌어다 놓으면 마신다.
 
 signal request_screen(id: String, args: Dictionary)
 signal lock_nav(locked: bool)
 
 const BG := {"mist_forest": "forest", "lava_cave": "cave", "lava_golem": "golem"}
 const BG_COLOR := {"mist_forest": Color(0.22, 0.32, 0.28), "lava_cave": Color(0.35, 0.16, 0.12), "lava_golem": Color(0.42, 0.12, 0.08)}
+const TYPE_NAMES := {"check": "", "trade": "거래", "favor": "부탁", "follow": "다시 만남"}
+const CARD_RECT := Rect2(110, 58, 420, 206)
+const TEXT_W := 404.0
+const ROW_H := 18
 
 var run: Exploration
-var chosen := -1                 ## 고른 선택지 번호, 맨몸 = 99
+var chosen := -1                 ## 고른 선택지 번호
 var assigned: Dictionary = {}    ## 고른 선택지에 올린 물약
 var resolved := false
 
 var _card: Panel
+var _choices_box: Control
 var _bag_row: HBoxContainer
-var _result: Label
+var _status: Label
+var _try_btn: Button
 
 
 func _ready() -> void:
@@ -24,13 +31,13 @@ func _ready() -> void:
 	var d_id: String = run.dungeon["id"]
 	UI.bg("res://art/bg/%s.png" % BG[d_id], BG_COLOR[d_id], self)
 	UI.label(run.dungeon["name"], Vector2(16, 56), 12, self)
-	var bag_zone := UI.panel(Rect2(16, 268, 200, 64), self)
+	var bag_zone := UI.panel(Rect2(16, 270, 200, 62), self)
 	UI.label("가방", Vector2(6, 2), 9, bag_zone)
 	_bag_row = HBoxContainer.new()
 	_bag_row.position = Vector2(6, 18)
 	bag_zone.add_child(_bag_row)
-	var drink := UI.drop_zone(Rect2(228, 268, 100, 64),
-		func(it, src): return src == "bag" and resolved_or_start(),
+	var drink := UI.drop_zone(Rect2(228, 270, 100, 62),
+		func(it, src): return src == "bag" and (chosen == -1 or resolved),
 		func(it, _src):
 			Game.notify(run.drink(it))
 			_refresh_bag(),
@@ -39,8 +46,11 @@ func _ready() -> void:
 	_show_event()
 
 
-func resolved_or_start() -> bool:
-	return chosen == -1 or resolved
+func _wrap_label(text: String, pos: Vector2, w: float, parent: Node) -> Label:
+	var l := UI.label(text, pos, 9, parent)
+	l.size = Vector2(w, 0)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return l
 
 
 func _show_event() -> void:
@@ -49,37 +59,53 @@ func _show_event() -> void:
 	chosen = -1
 	assigned = {}
 	resolved = false
-	_card = UI.panel(Rect2(140, 72, 360, 190), self)
+	_card = UI.panel(CARD_RECT, self)
 	var ev := run.current_event()
-	UI.label("[%d/%d] %s%s" % [run.index + 1, run.deck.size(), ev["title"], "  (화염)" if ev["element"] == "fire" else ""], Vector2(8, 6), 11, _card)
-	var t := UI.label(ev["text"], Vector2(8, 24), 9, _card)
-	t.size = Vector2(344, 28)
-	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var tags := []
+	if TYPE_NAMES[ev["type"]] != "":
+		tags.append(TYPE_NAMES[ev["type"]])
+	if ev["element"] == "fire":
+		tags.append("화염")
+	var head := "[%d/%d] %s" % [run.index + 1, run.deck.size(), ev["title"]]
+	if not tags.is_empty():
+		head += "  (%s)" % ", ".join(tags)
+	UI.label(head, Vector2(8, 4), 11, _card)
 	if run.poisoned:
-		UI.label("중독 중: 판정 -10%", Vector2(250, 6), 9, _card)
-	var y := 56
+		UI.label("중독: 판정 -10%", Vector2(320, 6), 9, _card)
+	var intro := _wrap_label(ev["intro"], Vector2(8, 22), TEXT_W, _card)
+	intro.add_theme_color_override("font_color", Color(0.9, 0.86, 0.78))
+	_choices_box = Control.new()
+	_choices_box.position = Vector2(8, 92)
+	_choices_box.size = Vector2(TEXT_W, 86)
+	_card.add_child(_choices_box)
+	var y := 0
 	for i in ev["choices"].size():
-		var ch: Dictionary = ev["choices"][i]
-		var z := UI.drop_zone(Rect2(8, y, 344, 24),
-			func(it, src): return not resolved and src == "bag" and PotionMath.has_tag(it, ch["tag"]),
-			func(it, _src): _assign(i, it),
-			_card)
-		z.set_meta("choice", i)
-		UI.label("[%s] %s  난이도 %d" % [ch["tag"], ch["label"], ch["diff"]], Vector2(6, 4), 9, z)
-		y += 28
-	var bare := UI.button("맨몸으로", Vector2(8, y), func(): _assign(99, {}), _card)
-	bare.add_theme_font_size_override("font_size", 9)
-	_result = UI.label("선택지에 물약을 끌어다 놓거나 맨몸을 고른다.", Vector2(8, y + 26), 9, _card)
-	_result.size = Vector2(250, 60)
-	_result.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	UI.button("시도", Vector2(300, 160), _try, _card)
+		_add_choice_row(i, ev["choices"][i], y)
+		y += ROW_H + 2
+	_status = _wrap_label("", Vector2(8, 182), 300, _card)
+	_status.text = "선택지에 물약을 끌어다 놓거나 버튼을 누른다."
+	_try_btn = UI.button("시도", Vector2(352, 178), _try, _card)
 	_refresh_bag()
 
 
-func _choice(i: int) -> Dictionary:
-	if i == 99:
-		return {"tag": "", "label": "맨몸", "diff": 0}
-	return run.current_event()["choices"][i]
+func _add_choice_row(i: int, ch: Dictionary, y: int) -> void:
+	var rect := Rect2(0, y, TEXT_W, ROW_H)
+	if Exploration.needs_potion(ch):
+		var z := UI.drop_zone(rect,
+			func(it, src): return not resolved and src == "bag" and Exploration.fits(ch, it),
+			func(it, _src): _assign(i, it),
+			_choices_box)
+		var t: String
+		if ch["kind"] == "potion":
+			t = "[%s] %s  난이도 %d" % [ch["tag"], ch["label"], run.difficulty(ch)]
+		else:
+			t = "[%s 물약을 준다] %s" % ["·".join(ch["tags"]), ch["label"]]
+		UI.label(t, Vector2(6, 4), 9, z)
+	else:
+		var b := UI.button(ch["label"] + ("  (25%)" if ch["kind"] == "bare" else ""), rect.position, func(): _assign(i, {}), _choices_box)
+		b.size = rect.size
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.add_theme_font_size_override("font_size", 9)
 
 
 func _assign(i: int, potion: Dictionary) -> void:
@@ -87,9 +113,12 @@ func _assign(i: int, potion: Dictionary) -> void:
 		return
 	chosen = i
 	assigned = potion
-	var rate := run.chance(_choice(i), potion)
-	var what := "맨몸" if potion.is_empty() else DB.item_name(potion) + " (품질 %d)" % potion["quality"]
-	_result.text = "%s → %s\n성공률 %d%%  — \"시도\"를 누르면 판정" % [_choice(i)["label"], what, rate]
+	var ch: Dictionary = run.current_event()["choices"][i]
+	var what := "" if potion.is_empty() else " ← %s (품질 %d)" % [DB.item_name(potion), potion["quality"]]
+	var tail := ""
+	if ch["kind"] == "potion" or ch["kind"] == "bare":
+		tail = "  성공률 %d%%" % run.chance(ch, potion)
+	_status.text = "%s%s%s" % [ch["label"], what, tail]
 
 
 func _try() -> void:
@@ -100,10 +129,15 @@ func _try() -> void:
 		Game.notify("먼저 선택지를 고른다.")
 		return
 	resolved = true
-	_result.text = run.resolve(_choice(chosen), assigned)
+	var ch: Dictionary = run.current_event()["choices"][chosen]
+	var text := run.resolve(ch, assigned)
+	for c in _choices_box.get_children():
+		c.queue_free()
+	var l := _wrap_label(text, Vector2.ZERO, TEXT_W, _choices_box)
+	l.add_theme_color_override("font_outline_color", Color.BLACK)
+	_status.text = ""
 	_refresh_bag()
-	var btn: Button = _card.get_children().filter(func(c): return c is Button and c.text == "시도")[0]
-	btn.text = "공방으로" if run.finished else "다음"
+	_try_btn.text = "공방으로" if run.finished else "다음"
 
 
 func _next() -> void:

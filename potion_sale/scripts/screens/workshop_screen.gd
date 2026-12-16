@@ -1,14 +1,13 @@
 extends Control
-## 작업실. 재료를 칼·절구·냄비·건조대에 끌어다 놓아 손질하고, 솥에 넣어 물약을 만든다. (칸 안 씀)
+## 작업실. 재료를 절구·냄비·건조대에 끌어다 놓아 손질하고, 솥에 넣어 물약을 만든다. (칸 안 씀)
 
 signal request_screen(id: String, args: Dictionary)
 signal lock_nav(locked: bool)
 
 const TOOL_RECTS := {
-	"knife": Rect2(12, 152, 78, 76),
-	"mortar": Rect2(94, 152, 78, 76),
-	"pot": Rect2(176, 152, 78, 76),
-	"dryer": Rect2(258, 152, 78, 76),
+	"mortar": Rect2(12, 152, 100, 76),
+	"pot": Rect2(124, 152, 100, 76),
+	"dryer": Rect2(236, 152, 100, 76),
 }
 const ZONE_ALPHA := 0.55
 const CAULDRON_RECT := Rect2(400, 56, 224, 176)
@@ -32,7 +31,7 @@ func _ready() -> void:
 		z.self_modulate.a = ZONE_ALPHA
 		_tool_labels[tool] = UI.label("", Vector2(4, 4), 9, z)
 		_tool_labels[tool].autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_tool_labels[tool].size = Vector2(70, 60)
+		_tool_labels[tool].size = Vector2(92, 60)
 	_build_cauldron()
 	var inv := UI.panel(INVENTORY_RECT, self)
 	UI.label("서랍 (흰 점 = 손질됨)", Vector2(6, 2), 9, inv)

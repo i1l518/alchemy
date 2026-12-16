@@ -1,6 +1,7 @@
 class_name CustomRequests
-## 커스텀 의뢰: 표 순서대로 하나씩. 첫 의뢰는 FIRST_DAY 이후 첫 판매 칸에 오고,
-## 앞 의뢰가 끝나면(완료·기한 만료) 다음 판매 칸을 시작할 때 다음 의뢰가 온다. 기한은 의뢰마다 다르다 (days).
+## 커스텀 의뢰: 표 순서대로 하나씩 이어진다 (명세서 7-2-1). 첫 의뢰는 FIRST_DAY 이후 첫 판매 칸에 오고,
+## 앞 의뢰를 완료해야 다음 의뢰가 온다. 기한은 없다 (명세서 7-5).
+## 보상 레시피가 다음 의뢰의 정답이 된다.
 ## 정답 = require 태그를 모두 갖고 exclude 태그가 없는 물약. 보상 gold는 품질 배율을 받는다.
 
 const FIRST_DAY := 2
@@ -27,7 +28,7 @@ static func due_request() -> String:
 
 
 static func accept(id: String) -> void:
-	Game.active_requests.append({"id": id, "expires_day": Clock.day + int(DB.custom_requests[id]["days"])})
+	Game.active_requests.append({"id": id})
 	Game.notify("의뢰서를 받았다. 오른쪽 서랍에 넣어 두었다.")
 	Game.changed.emit()
 
@@ -59,12 +60,20 @@ static func deliver(item: Dictionary, id: String) -> void:
 	for pair in r["items"]:
 		for i in pair[1]:
 			Game.add_item(Game.make_ingredient(pair[0], REWARD_ITEM_QUALITY))
+		Game.log_gathered(pair[0], pair[1])
+	var learned: Array = []
+	for pid in r.get("recipes", []):
+		if Game.learn_recipe(pid):
+			learned.append(DB.potions[pid]["name"])
 	if r["equipment"] != "":
 		var e: Dictionary = DB.equipment[r["equipment"]]
 		if e["tier"] > DB.equipment[Game.equip[e["slot"]]]["tier"]:
 			Game.equip[e["slot"]] = r["equipment"]
 	_close(id)
 	Game.notify("의뢰 완료! +%d gold, 명성 +%d" % [gold, r["fame"]])
+	if not learned.is_empty():
+		Game.notify("레시피를 배웠다: %s" % ", ".join(learned))
+		Game.today["notes"].append("레시피 배움: %s" % ", ".join(learned))
 
 
 static func _close(id: String) -> void:
@@ -73,10 +82,3 @@ static func _close(id: String) -> void:
 			Game.active_requests.remove_at(i)
 	Game.done_requests.append(id)
 	Game.changed.emit()
-
-
-static func expire_old() -> void:
-	for r in Game.active_requests.duplicate():
-		if Clock.day > r["expires_day"]:
-			_close(r["id"])
-			Game.notify("의뢰 기한이 지나 의뢰서가 사라졌다.")

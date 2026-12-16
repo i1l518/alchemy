@@ -1,7 +1,7 @@
 extends Control
 ## 상점 화면. 종을 울리면 판매 칸 시작, 손님에게 물약을 끌어다 놓아 판다.
 ## 일반 손님은 증상을 말한다. 맞는 태그의 물약을 골라 준다 (틀리면 하루 끝에 항의).
-## 서랍: 왼쪽 = 재료, 가운데 = 물약, 오른쪽 = 의뢰서·장부 / 레시피북.
+## 서랍: 왼쪽 = 재료, 가운데 = 물약, 오른쪽 = 의뢰서·장부.
 
 signal request_screen(id: String, args: Dictionary)
 signal lock_nav(locked: bool)
@@ -16,7 +16,6 @@ var queue: Array = []
 var selling := false
 var current: Dictionary = {}
 var open_drawer := ""
-var right_tab := "requests"     ## "requests" | "recipes"
 
 var _drawers := {}
 var _customer_zone: DropZone
@@ -157,7 +156,7 @@ func _build_drawers() -> void:
 		var b := TextureButton.new()
 		b.texture_normal = load("res://art/ui/drawer_closed.png")
 		b.position = DRAWER_POS[id]
-		b.tooltip_text = {"left": "재료 서랍", "center": "물약 서랍", "right": "의뢰서·장부·레시피북 서랍"}[id]
+		b.tooltip_text = {"left": "재료 서랍", "center": "물약 서랍", "right": "의뢰서·장부 서랍"}[id]
 		b.pressed.connect(_toggle_drawer.bind(id))
 		add_child(b)
 		_drawers[id] = b
@@ -184,11 +183,7 @@ func _toggle_drawer(id: String) -> void:
 			_fill_items_panel("물약 (손님에게 끌어다 놓기)", func(it): return it["kind"] == "potion")
 			_add_drink_zone()
 		"right":
-			_add_right_tabs()
-			if right_tab == "recipes":
-				_fill_recipe_panel()
-			else:
-				_fill_ledger_panel()
+			_fill_ledger_panel()
 
 
 func _fill_items_panel(title: String, filter: Callable) -> void:
@@ -215,37 +210,6 @@ func _reopen_drawer() -> void:
 	var id := open_drawer
 	_toggle_drawer(id)
 	_toggle_drawer(id)
-
-
-func _add_right_tabs() -> void:
-	var x := 300
-	for pair in [["의뢰서·장부", "requests"], ["레시피북", "recipes"]]:
-		var b := UI.button(pair[0], Vector2(x, 1), func():
-			right_tab = pair[1]
-			_reopen_drawer(), _panel)
-		b.add_theme_font_size_override("font_size", 8)
-		b.disabled = right_tab == pair[1]
-		x += 72
-
-
-## 레시피북: 아는 레시피의 재료와 태그.
-func _fill_recipe_panel() -> void:
-	UI.label("레시피북 (아는 레시피 %d개)" % Game.known_recipes.size(), Vector2(6, 2), 9, _panel)
-	var scroll := ScrollContainer.new()
-	scroll.position = Vector2(6, 18)
-	scroll.size = Vector2(PANEL_RECT.size.x - 12, PANEL_RECT.size.y - 20)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_panel.add_child(scroll)
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 12)
-	scroll.add_child(grid)
-	for pid in Game.known_recipes:
-		var p: Dictionary = DB.potions[pid]
-		var parts: Array = p["recipe"].map(func(i): return DB.ingredients[i]["name"])
-		var l := UI.label("%s = %s  [%s]" % [p["name"], " + ".join(parts), ", ".join(p["tags"])], Vector2.ZERO, 8)
-		l.custom_minimum_size = Vector2(290, 0)
-		grid.add_child(l)
 
 
 func _fill_ledger_panel() -> void:

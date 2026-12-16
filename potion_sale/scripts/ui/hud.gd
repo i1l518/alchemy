@@ -22,8 +22,8 @@ func _ready() -> void:
 	bar.size = Vector2(640, 20)
 	add_child(bar)
 	_status = UI.label("", Vector2(4, 2), 10, self)
-	var x := 380
-	for pair in [["상점", "shop"], ["작업실", "workshop"], ["외출", "outing"]]:
+	var x := 328
+	for pair in [["상점", "shop"], ["작업실", "workshop"], ["제조실", "brewery"], ["외출", "outing"]]:
 		var b := UI.button(pair[0], Vector2(x, 1), func(): navigate.emit(pair[1]), self)
 		b.add_theme_font_size_override("font_size", 9)
 		_nav.append(b)

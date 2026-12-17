@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://cmk7xr5056sdi"]
 
-[ext_resource type="Script" path="res://scripts/screens/workshop_screen.gd" id="1"]
+[ext_resource type="Script" uid="uid://bgu82j1sslfqo" path="res://scripts/screens/workshop_screen.gd" id="1"]
 
-[node name="WorkshopScreen" type="Control"]
+[node name="WorkshopScreen" type="Control" unique_id=1991210609]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 640.0

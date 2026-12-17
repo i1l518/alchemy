@@ -1,18 +1,63 @@
-[gd_resource type="Resource" script_class="DataTable" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="DataTable" format=3 uid="uid://b6enpkmooysg6"]
 
-[ext_resource type="Script" path="res://scripts/core/data_table.gd" id="1"]
+[ext_resource type="Script" uid="uid://chh6gfw2n8kad" path="res://scripts/core/data_table.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
-entries = [
-{"id": "red_herb", "name": "붉은 약초", "tool": "pot", "price": 5},
-{"id": "antidote_herb", "name": "해독초", "tool": "knife", "price": 6, "rich_slots": [0, 1]},
-{"id": "forest_honey", "name": "숲 꿀", "tool": "", "price": 8},
-{"id": "boar_tusk", "name": "멧돼지 엄니", "tool": "knife", "price": 10, "rich_slots": [2]},
-{"id": "evening_primrose", "name": "달맞이꽃", "tool": "dryer", "price": 8},
-{"id": "moon_moss", "name": "달빛 이끼", "tool": "dryer", "price": 7, "rich_slots": [3]},
-{"id": "fire_stone", "name": "화염석", "tool": "mortar", "price": 12},
-{"id": "poison_mushroom", "name": "독버섯", "tool": "dryer", "price": 9, "rich_slots": [2]},
-{"id": "frost_crystal", "name": "서리 수정", "tool": "mortar", "price": 15, "rich_slots": [3]},
-{"id": "golem_core", "name": "골렘 핵", "tool": "pot", "price": 60, "catalyst": true}
-]
+entries = [{
+"id": "red_herb",
+"name": "붉은 약초",
+"price": 5,
+"tool": "pot"
+}, {
+"id": "antidote_herb",
+"name": "해독초",
+"price": 6,
+"rich_slots": [0, 1],
+"tool": "mortar"
+}, {
+"id": "forest_honey",
+"name": "숲 꿀",
+"price": 8,
+"tool": ""
+}, {
+"id": "boar_tusk",
+"name": "멧돼지 엄니",
+"price": 10,
+"rich_slots": [2],
+"tool": "mortar"
+}, {
+"id": "evening_primrose",
+"name": "달맞이꽃",
+"price": 8,
+"tool": "dryer"
+}, {
+"id": "moon_moss",
+"name": "달빛 이끼",
+"price": 7,
+"rich_slots": [3],
+"tool": "dryer"
+}, {
+"id": "fire_stone",
+"name": "화염석",
+"price": 12,
+"tool": "mortar"
+}, {
+"id": "poison_mushroom",
+"name": "독버섯",
+"price": 9,
+"rich_slots": [2],
+"tool": "dryer"
+}, {
+"id": "frost_crystal",
+"name": "서리 수정",
+"price": 15,
+"rich_slots": [3],
+"tool": "mortar"
+}, {
+"catalyst": true,
+"id": "golem_core",
+"name": "골렘 핵",
+"price": 60,
+"tool": "pot"
+}]

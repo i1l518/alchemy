@@ -1,5 +1,5 @@
 class_name Preprocess
-## 전처리: 칼·냄비는 바로, 건조대는 다음 칸에 끝난다. 좋은 도구는 품질 +10.
+## 전처리: 절구·냄비는 바로, 건조대는 다음 칸에 끝난다. 좋은 도구는 품질 +10.
 
 
 static func tool_bonus(tool: String) -> int:

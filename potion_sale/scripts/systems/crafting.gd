@@ -1,5 +1,5 @@
 class_name Crafting
-## 솥 제작. 재료 종류 조합으로 레시피를 찾고, 같은 조합을 여러 벌 넣으면 솥 용량만큼 한 번에 만든다.
+## 솥 제작. 재료 종류 조합으로 아는 레시피를 찾고 (모르는 조합은 실패한 물약), 같은 조합을 여러 벌 넣으면 솥 용량만큼 한 번에 만든다.
 ## 물약 품질 = 재료 품질 평균 × 솥 배율 (+ 골렘 핵이면 +20), 최대 100
 
 
@@ -57,7 +57,7 @@ static func brew(contents: Array) -> Dictionary:
 static func _find_recipe(ids: Array) -> String:
 	for p in DB.potions.values():
 		var rec: Array = p["recipe"]
-		if rec.is_empty() or rec.size() != ids.size():
+		if rec.is_empty() or rec.size() != ids.size() or not Game.known_recipes.has(p["id"]):
 			continue
 		var ok := true
 		for id in ids:

@@ -1,9 +1,10 @@
 extends Control
-## 화면 전환 담당. 상점·작업실·외출·탐험·결과 화면을 갈아 끼운다.
+## 화면 전환 담당. 상점·작업실·제조실·외출·탐험·결과 화면을 갈아 끼운다.
 
 const SCREENS := {
 	"shop": "res://scenes/shop/shop.tscn",
 	"workshop": "res://scenes/workshop/workshop.tscn",
+	"brewery": "res://scenes/brewery/brewery.tscn",
 	"outing": "res://scenes/outing/outing.tscn",
 	"explore": "res://scenes/explore/explore.tscn",
 	"result": "res://scenes/result/result.tscn",
@@ -20,7 +21,12 @@ func _ready() -> void:
 	Clock.reset()
 	hud.navigate.connect(show_screen)
 	Game.game_over.connect(_on_game_over)
+	Game.day_ended.connect(_on_day_ended)
 	show_screen("shop")
+
+
+func _on_day_ended(summary: Dictionary) -> void:
+	add_child(DayResult.create(summary))
 
 
 func show_screen(id: String, args := {}) -> void:

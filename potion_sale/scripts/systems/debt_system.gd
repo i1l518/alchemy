@@ -19,5 +19,6 @@ static func apply_weekly_interest() -> void:
 		return
 	var interest := roundi(Game.debt * WEEKLY_INTEREST)
 	Game.debt += interest
+	Game.today["notes"].append("주간 이자 +%d (남은 빚 %d)" % [interest, Game.debt])
 	Game.notify("주간 이자 %d gold가 붙었다. 남은 빚 %d" % [interest, Game.debt])
 	Game.changed.emit()

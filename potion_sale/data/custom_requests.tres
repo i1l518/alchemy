@@ -1,11 +1,61 @@
-[gd_resource type="Resource" script_class="DataTable" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="DataTable" format=3 uid="uid://d2ph1c4onde0d"]
 
-[ext_resource type="Script" path="res://scripts/core/data_table.gd" id="1"]
+[ext_resource type="Script" uid="uid://chh6gfw2n8kad" path="res://scripts/core/data_table.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
 entries = [
-{"id": "cold_nights", "client": "단골이 될 것 같은 여자", "text": "밤마다 추워서 잠을 못 자요. 이불을 몇 겹 덮어도 소용이 없네요.", "require": ["온기", "수면"], "days": 3, "exclude": [], "gold": 15, "fame": 5, "items": [["fire_stone", 5]], "equipment": ""},
-{"id": "tired_miner", "client": "광부의 아내", "text": "광산에서 일하는 남편이 매일 녹초가 되어 오는데, 요즘엔 기침까지 해요.", "require": ["활력", "치유"], "days": 3, "exclude": [], "gold": 10, "fame": 5, "items": [["forest_honey", 5]], "equipment": ""},
-{"id": "barn_rats", "client": "고양이를 안은 할머니", "text": "곳간에 쥐가 들끓어요. 그런데 우리 고양이가 쥐를 잡아먹으니 죽이는 약은 안 돼요.", "require": ["수면"], "days": 3, "exclude": ["독"], "gold": 12, "fame": 5, "items": [], "equipment": "good_dryer"}
+{
+"id": "snake_bite",
+"client": "아이를 업은 이웃",
+"text": "아이가 숲에서 뱀에 물렸어요. 다리가 퉁퉁 부었어요.",
+"require": [
+"해독"
+],
+"exclude": [],
+"gold": 10,
+"fame": 5,
+"items": [],
+"equipment": "",
+"recipes": [
+"poison",
+"sleep"
+]
+},
+{
+"id": "barn_rats",
+"client": "고양이를 안은 할머니",
+"text": "곳간에 쥐가 들끓어요. 그런데 우리 고양이가 쥐를 잡아먹으니 죽이는 약은 안 돼요.",
+"require": [
+"수면"
+],
+"exclude": [
+"독"
+],
+"gold": 12,
+"fame": 5,
+"items": [],
+"equipment": "good_dryer",
+"recipes": [
+"frost",
+"calm"
+]
+},
+{
+"id": "fever_smith",
+"client": "열이 오른 대장장이",
+"text": "대장간 일을 하다 쓰러졌어요. 몸이 불덩이 같아요.",
+"require": [
+"냉기"
+],
+"exclude": [],
+"gold": 15,
+"fame": 5,
+"items": [],
+"equipment": "",
+"recipes": [
+"strength",
+"stimulant"
+]
+}
 ]

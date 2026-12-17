@@ -1,11 +1,75 @@
-[gd_resource type="Resource" script_class="DataTable" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="DataTable" format=3 uid="uid://cn1yqvsk8knyj"]
 
-[ext_resource type="Script" path="res://scripts/core/data_table.gd" id="1"]
+[ext_resource type="Script" uid="uid://chh6gfw2n8kad" path="res://scripts/core/data_table.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
 entries = [
-{"id": "mist_forest", "name": "안개 숲", "cost": 1, "draw": 3, "deck": ["wolves", "spider_nest", "lost_in_mist", "bee_tree"], "fixed_last": "", "boss": false},
-{"id": "lava_cave", "name": "용암 동굴", "cost": 1, "draw": 3, "deck": ["salamanders", "fire_bats", "boiling_floor"], "fixed_last": "deep_entrance", "boss": false},
-{"id": "lava_golem", "name": "보스: 용암 골렘", "cost": 2, "draw": 3, "deck": ["golem_1", "golem_2", "golem_3"], "fixed_last": "", "boss": true, "boss_reward": [["golem_core", 1]], "boss_fame": 10}
+{
+"id": "mist_forest",
+"name": "안개 숲",
+"cost": 1,
+"boss": false,
+"draw": 3,
+"fixed_last": "",
+"deck": [
+"wolves",
+"spider_nest",
+"lost_in_mist",
+"bee_tree",
+"trapped_boar",
+"poison_marsh",
+"herbalist",
+"hunter"
+],
+"follow": [
+"wolf_cub_guide",
+"wolf_alpha",
+"hunter_return"
+]
+},
+{
+"id": "lava_cave",
+"name": "용암 동굴",
+"cost": 1,
+"boss": false,
+"draw": 3,
+"fixed_last": "deep_entrance",
+"deck": [
+"fire_lizards",
+"fire_bats",
+"boiling_floor",
+"cold_egg",
+"spore_cave",
+"miner"
+],
+"follow": [
+"lizard_hatchling",
+"lizard_mother",
+"miner_return"
+]
+},
+{
+"id": "lava_golem",
+"name": "보스: 용암 골렘",
+"cost": 2,
+"boss": true,
+"draw": 3,
+"fixed_last": "",
+"deck": [
+"golem_1",
+"golem_2",
+"golem_3"
+],
+"follow": [],
+"boss_reward": [
+[
+"golem_core",
+1
+]
+],
+"boss_recipes": [
+"warm_sleep"
+]
+}
 ]

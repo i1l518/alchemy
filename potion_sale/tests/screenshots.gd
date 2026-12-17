@@ -11,8 +11,8 @@ func _ready() -> void:
 		Game.add_item(Game.make_ingredient(id, 55))
 	for id in ["healing", "healing", "frost", "sleep", "stimulant"]:
 		Game.add_item(Game.make_potion(id, 60))
-	CustomRequests.accept("cold_nights")
-	var shots := [["shop", {}], ["workshop", {}], ["outing", {}],
+	CustomRequests.accept("snake_bite")
+	var shots := [["shop", {}], ["workshop", {}], ["brewery", {}], ["outing", {}],
 		["explore", {"run": Exploration.new("mist_forest", [Game.make_potion("calm", 50)])}]]
 	for s in shots:
 		main.show_screen(s[0], s[1])

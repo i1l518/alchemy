@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://c181b1b6ufofy"]
 
-[ext_resource type="Script" path="res://scripts/screens/explore_screen.gd" id="1"]
+[ext_resource type="Script" uid="uid://dws1hh7m1hhqk" path="res://scripts/screens/explore_screen.gd" id="1"]
 
-[node name="ExploreScreen" type="Control"]
+[node name="ExploreScreen" type="Control" unique_id=963423047]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 640.0

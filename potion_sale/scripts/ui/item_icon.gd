@@ -7,6 +7,8 @@ const SIZE := Vector2(32, 32)
 var item: Dictionary
 var source := "inventory"
 var draggable := true
+var passive := false       ## true면 마우스를 받지 않는다 (버튼 안에 넣을 때)
+var show_quality := true
 
 
 static func create(it: Dictionary, src := "inventory") -> ItemIcon:
@@ -37,8 +39,12 @@ static func placeholder_color(id: String) -> Color:
 func _ready() -> void:
 	custom_minimum_size = SIZE
 	size = SIZE
-	mouse_filter = Control.MOUSE_FILTER_STOP
-	tooltip_text = "%s\n품질 %d" % [DB.item_name(item), item["quality"]]
+	mouse_filter = Control.MOUSE_FILTER_IGNORE if passive else Control.MOUSE_FILTER_STOP
+	tooltip_text = DB.item_name(item)
+	if show_quality:
+		tooltip_text += "\n품질 %d" % item["quality"]
+	if item["kind"] == "potion" and not DB.potions[item["id"]]["tags"].is_empty():
+		tooltip_text += "\n태그: %s" % ", ".join(DB.potions[item["id"]]["tags"])
 	var tex := texture_for(item)
 	if tex:
 		var tr := TextureRect.new()
@@ -49,6 +55,8 @@ func _ready() -> void:
 		add_child(tr)
 	else:
 		_add_placeholder()
+	if not show_quality:
+		return
 	var q := Label.new()
 	q.text = str(item["quality"])
 	q.add_theme_font_size_override("font_size", 8)

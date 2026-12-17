@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://b17gp58a43exb"]
 
-[ext_resource type="Script" path="res://scripts/screens/shop_screen.gd" id="1"]
+[ext_resource type="Script" uid="uid://cdeauumltced1" path="res://scripts/screens/shop_screen.gd" id="1"]
 
-[node name="ShopScreen" type="Control"]
+[node name="ShopScreen" type="Control" unique_id=1597372589]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 640.0

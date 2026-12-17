@@ -1,18 +1,146 @@
-[gd_resource type="Resource" script_class="DataTable" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="DataTable" format=3 uid="uid://bnj36fi3wjqg3"]
 
-[ext_resource type="Script" path="res://scripts/core/data_table.gd" id="1"]
+[ext_resource type="Script" uid="uid://chh6gfw2n8kad" path="res://scripts/core/data_table.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
 entries = [
-{"id": "woodcutter", "name": "다친 나무꾼", "wants": "healing", "slots": [0, 1], "min_quality": 0, "line": "나무 베다가 팔을 찧었어요. 치유 물약 있나요?"},
-{"id": "adventurer", "name": "모험가", "wants": "healing", "slots": [0, 1, 2, 3], "min_quality": 40, "line": "치유 물약 하나. 싸구려는 사양이야. (품질 40 이상)"},
-{"id": "herbalist", "name": "약초꾼", "wants": "antidote", "slots": [0], "min_quality": 0, "line": "독풀을 잘못 만졌나 봐요. 해독 물약 주세요."},
-{"id": "porter", "name": "짐꾼", "wants": "strength", "slots": [0, 1], "min_quality": 0, "line": "오늘 짐이 산더미예요. 힘 물약 하나요!"},
-{"id": "guard", "name": "경비병", "wants": "stimulant", "slots": [2], "min_quality": 0, "line": "밤샘 근무라서... 각성제 있습니까?"},
-{"id": "blacksmith", "name": "대장장이", "wants": "frost", "slots": [1], "min_quality": 0, "line": "화로 앞이 너무 뜨거워. 냉기 물약 좀 주게."},
-{"id": "hunter", "name": "사냥꾼", "wants": "fire", "slots": [3], "min_quality": 0, "line": "새벽 사냥 나가요. 화염 물약 하나 챙겨 주세요."},
-{"id": "farmer", "name": "농부", "wants": "poison", "slots": [0], "min_quality": 0, "line": "밭에 해충이 들끓어요. 독 물약 주시오."},
-{"id": "student", "name": "시험을 앞둔 학생", "wants": "calm", "slots": [2], "min_quality": 0, "line": "내일 시험인데 손이 떨려요... 진정 물약 주세요."},
-{"id": "merchant", "name": "불면증 상인", "wants": "sleep", "slots": [2, 3], "min_quality": 0, "line": "사흘째 못 잤소. 수면 물약 있소?"}
+{
+"id": "woodcutter",
+"name": "다친 나무꾼",
+"slots": [
+0,
+1
+],
+"tag": "치유",
+"min_quality": 0,
+"symptoms": [
+"나무 베다가 도끼에 팔을 찧었어요. 피가 멈추질 않네요.",
+"통나무를 옮기다 등을 삐끗했는데 욱신거려요.",
+"가시덤불에 온몸이 긁혔어요. 쓰라려서 죽겠어요."
+]
+},
+{
+"id": "adventurer",
+"name": "모험가",
+"slots": [
+0,
+1,
+2,
+3
+],
+"tag": "치유",
+"min_quality": 40,
+"symptoms": [
+"던전에서 갈비뼈를 맞았어. 숨 쉴 때마다 아파. 싸구려는 사양이야.",
+"어제 고블린한테 베인 상처가 아직 안 아물어. 제대로 된 걸로 줘."
+]
+},
+{
+"id": "herbalist",
+"name": "약초꾼",
+"slots": [
+0
+],
+"tag": "해독",
+"min_quality": 0,
+"symptoms": [
+"풀을 캐다 손이 퉁퉁 부었어요. 독풀을 만진 것 같아요.",
+"산딸기인 줄 알고 먹었는데 속이 뒤집혀요.",
+"뱀이 발목을 스쳤어요. 저릿저릿해요."
+]
+},
+{
+"id": "porter",
+"name": "짐꾼",
+"slots": [
+0,
+1
+],
+"tag": "활력",
+"min_quality": 0,
+"symptoms": [
+"오늘 짐이 산더미인데 팔에 힘이 하나도 없어요.",
+"사흘째 짐을 날랐더니 다리가 후들거려요."
+]
+},
+{
+"id": "guard",
+"name": "경비병",
+"slots": [
+2
+],
+"tag": "활력",
+"min_quality": 0,
+"symptoms": [
+"밤샘 근무인데 눈꺼풀이 천근만근입니다.",
+"어제도 보초를 섰더니 기운이 하나도 없군요."
+]
+},
+{
+"id": "blacksmith",
+"name": "대장장이",
+"slots": [
+1
+],
+"tag": "냉기",
+"min_quality": 0,
+"symptoms": [
+"화로 앞에 하루 종일 있었더니 머리가 핑 도네. 몸이 펄펄 끓어.",
+"쇳물이 튀어서 팔을 데었소. 화끈거려 죽겠소."
+]
+},
+{
+"id": "hunter",
+"name": "사냥꾼",
+"slots": [
+3
+],
+"tag": "온기",
+"min_quality": 0,
+"symptoms": [
+"새벽 사냥 나가는데 손이 곱아서 활시위를 못 당기겠어요.",
+"어제 개울에 빠졌더니 아직도 뼛속까지 시려요."
+]
+},
+{
+"id": "farmer",
+"name": "농부",
+"slots": [
+0
+],
+"tag": "독",
+"min_quality": 0,
+"symptoms": [
+"밭에 벌레가 들끓어서 배추가 남아나질 않소.",
+"두더지 놈들이 감자밭을 다 파헤쳤소. 싹 없애 버리고 싶소."
+]
+},
+{
+"id": "student",
+"name": "시험을 앞둔 학생",
+"slots": [
+2
+],
+"tag": "진정",
+"min_quality": 0,
+"symptoms": [
+"내일 시험인데 손이 덜덜 떨려요. 심장이 터질 것 같아요.",
+"자꾸 불안해서 책이 눈에 안 들어와요."
+]
+},
+{
+"id": "merchant",
+"name": "불면증 상인",
+"slots": [
+2,
+3
+],
+"tag": "수면",
+"min_quality": 0,
+"symptoms": [
+"사흘째 한숨도 못 잤소. 눈을 감아도 장부 숫자가 떠다니오.",
+"누우면 정신이 더 말똥말똥해지오."
+]
+}
 ]

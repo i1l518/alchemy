@@ -1,19 +1,956 @@
-[gd_resource type="Resource" script_class="DataTable" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="DataTable" format=3 uid="uid://bjcl5e0fgwg3g"]
 
-[ext_resource type="Script" path="res://scripts/core/data_table.gd" id="1"]
+[ext_resource type="Script" uid="uid://chh6gfw2n8kad" path="res://scripts/core/data_table.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
 entries = [
-{"id": "wolves", "title": "늑대 무리", "text": "안개 너머로 낮은 으르렁 소리가 들린다.", "element": "", "choices": [{"tag": "진정", "label": "달래기", "diff": 20}, {"tag": "온기", "label": "불로 쫓기", "diff": 20}], "reward": [["boar_tusk", 1]], "time_material": false, "fail": {"hp": 15}},
-{"id": "spider_nest", "title": "독거미 둥지", "text": "끈적한 거미줄이 길을 막고 있다.", "element": "", "choices": [{"tag": "해독", "label": "돌파", "diff": 20}, {"tag": "온기", "label": "태우기", "diff": 25}], "reward": [["antidote_herb", 2]], "time_material": false, "fail": {"hp": 15, "poison": true}},
-{"id": "lost_in_mist", "title": "안개 속 길 잃음", "text": "어느새 온 길이 보이지 않는다.", "element": "", "choices": [{"tag": "활력", "label": "강행", "diff": 15}], "reward": [["red_herb", 2]], "time_material": true, "fail": {"lose_ingredient": 1}},
-{"id": "bee_tree", "title": "꿀벌 나무", "text": "윙윙거리는 나무에 꿀이 흘러넘친다.", "element": "", "choices": [{"tag": "수면", "label": "재우기", "diff": 20}, {"tag": "온기", "label": "연기 피우기", "diff": 15}], "reward": [["forest_honey", 2]], "time_material": false, "fail": {"hp": 10}},
-{"id": "salamanders", "title": "불도마뱀 떼", "text": "바위 틈에서 불도마뱀들이 기어 나온다.", "element": "fire", "choices": [{"tag": "냉기", "label": "얼리기", "diff": 30}, {"tag": "독", "label": "독 뿌리기", "diff": 30}], "reward": [["fire_stone", 2]], "time_material": false, "fail": {"hp": 20}},
-{"id": "fire_bats", "title": "불박쥐 둥지", "text": "천장에 불박쥐가 빽빽하게 매달려 있다.", "element": "", "choices": [{"tag": "수면", "label": "재우기", "diff": 25}, {"tag": "진정", "label": "달래기", "diff": 30}], "reward": [["poison_mushroom", 2]], "time_material": false, "fail": {"hp": 15}},
-{"id": "boiling_floor", "title": "끓는 바닥", "text": "발밑의 바위가 부글부글 끓고 있다.", "element": "fire", "choices": [{"tag": "냉기", "label": "식히기", "diff": 25}, {"tag": "활력", "label": "뛰어 건너기", "diff": 35}], "reward": [["fire_stone", 1], ["poison_mushroom", 1]], "time_material": false, "fail": {"hp": 25}},
-{"id": "deep_entrance", "title": "깊은 곳 입구", "text": "동굴 안쪽, 차가운 바람이 새어 나오는 입구를 거대한 무언가가 지키고 있다.", "element": "", "choices": [{"tag": "수면", "label": "재우기", "diff": 30}, {"tag": "독", "label": "독 뿌리기", "diff": 35}, {"tag": "냉기", "label": "얼리기", "diff": 25}], "reward": [["frost_crystal", 2]], "time_material": false, "fail": {"hp": 20}},
-{"id": "golem_1", "title": "용암 골렘 (1/3)", "text": "용암이 솟구치며 거대한 골렘이 일어선다.", "element": "fire", "choices": [{"tag": "냉기", "label": "얼리기", "diff": 40}, {"tag": "활력", "label": "버티기", "diff": 45}], "reward": [], "time_material": false, "fail": {"hp": 30}},
-{"id": "golem_2", "title": "용암 골렘 (2/3)", "text": "골렘이 주먹을 내리친다. 바닥이 갈라진다.", "element": "fire", "choices": [{"tag": "냉기", "label": "얼리기", "diff": 40}, {"tag": "활력", "label": "버티기", "diff": 45}], "reward": [], "time_material": false, "fail": {"hp": 30}},
-{"id": "golem_3", "title": "용암 골렘 (3/3)", "text": "골렘의 가슴 속 핵이 붉게 빛난다. 마지막 기회다.", "element": "fire", "choices": [{"tag": "냉기", "label": "얼리기", "diff": 40}, {"tag": "활력", "label": "버티기", "diff": 45}], "reward": [], "time_material": false, "fail": {"hp": 30}}
+{
+"id": "wolves",
+"title": "늑대 무리",
+"type": "check",
+"intro": "안개 너머로 낮은 으르렁 소리가 번진다. 잿빛 늑대 다섯 마리가 길을 막고 둘러선다. 맨 앞의 늑대는 앞다리를 절고 있다. 굶주린 눈이 네 가방을 향한다.",
+"choices": [
+{
+"kind": "potion",
+"label": "달래기",
+"tag": "진정",
+"diff": 20,
+"text": "약 냄새가 퍼지자 늑대들의 털이 가라앉는다. 다리를 절던 늑대가 한참 너를 바라보다가 무리를 이끌고 사라진다. 놈들이 버리고 간 사냥감 옆에 엄니가 떨어져 있다.",
+"fail_text": "약병이 빗나가 바위에 부딪힌다. 놀란 늑대가 달려들어 팔을 문다.",
+"sets_flag": "wolf_calmed"
+},
+{
+"kind": "potion",
+"label": "불로 쫓기",
+"tag": "온기",
+"diff": 20,
+"text": "병이 깨지면서 불꽃이 솟는다. 늑대들이 비명을 지르며 흩어진다. 놈들이 버리고 간 사냥감 옆에 엄니가 떨어져 있다.",
+"fail_text": "불꽃이 축축한 이끼에 닿자 꺼져 버린다. 늑대들이 덤벼든다."
+},
+{
+"kind": "bare",
+"label": "맨몸",
+"text": "나뭇가지를 휘두르며 소리를 지른다. 늑대들이 귀찮다는 듯 물러난다.",
+"fail_text": "등을 보이는 순간 늑대가 덮친다."
+}
+],
+"reward": [
+[
+"boar_tusk",
+1
+]
+],
+"fail": {
+"hp": 15
+},
+"element": "",
+"time_material": 0,
+"requires_flag": "",
+"hide_if_flag": ""
+},
+{
+"id": "spider_nest",
+"title": "독거미 둥지",
+"type": "check",
+"intro": "나무 사이에 은빛 거미줄이 겹겹이 쳐져 있다. 줄마다 맺힌 이슬이 독처럼 푸르게 빛난다. 거미줄 너머 그늘에 해독초가 무리 지어 자란다.",
+"choices": [
+{
+"kind": "potion",
+"label": "돌파",
+"tag": "해독",
+"diff": 20,
+"text": "해독 물약을 한 모금 마시고 거미줄을 헤치고 들어간다. 손등을 물렸지만 붓지 않는다.",
+"fail_text": "물약이 다 돌기 전에 거미 떼가 쏟아져 나온다. 목덜미가 화끈거린다."
+},
+{
+"kind": "potion",
+"label": "태우기",
+"tag": "온기",
+"diff": 25,
+"text": "거미줄이 불에 오그라들며 타들어 간다. 거미들은 땅속으로 숨는다.",
+"fail_text": "불이 거미줄 한쪽만 태운다. 나머지 줄이 너를 덮친다."
+},
+{
+"kind": "bare",
+"label": "맨몸",
+"text": "막대기로 거미줄을 감아 걷어 낸다. 운 좋게 거미는 나오지 않는다.",
+"fail_text": "거미줄에 얼굴을 처박는다. 무언가 기어오른다."
+}
+],
+"reward": [
+[
+"antidote_herb",
+2
+]
+],
+"fail": {
+"hp": 15,
+"poison": true
+},
+"element": "",
+"time_material": 0,
+"requires_flag": "",
+"hide_if_flag": ""
+},
+{
+"id": "lost_in_mist",
+"title": "안개 속 길 잃음",
+"type": "check",
+"intro": "안개가 짙어지더니 어느새 왔던 길이 보이지 않는다. 같은 바위를 세 번째 지나쳤다. 어디선가 물소리가 들리는 것 같기도 하다.",
+"choices": [
+{
+"kind": "potion",
+"label": "강행",
+"tag": "활력",
+"diff": 15,
+"text": "힘이 솟는다. 물소리를 따라 덤불을 헤치고 나가자 볕이 드는 빈터가 나온다. 약초가 가득하다.",
+"fail_text": "한참을 걷다 넘어져 가방이 쏟아진다. 안개 속에서 무언가를 잃어버렸다."
+},
+{
+"kind": "potion",
+"label": "마음 가라앉히기",
+"tag": "진정",
+"diff": 15,
+"text": "숨을 고르고 이끼가 자란 방향을 살핀다. 북쪽이다. 길이 다시 보인다.",
+"fail_text": "마음이 급해져 엉뚱한 쪽으로 뛰어간다."
+},
+{
+"kind": "bare",
+"label": "맨몸",
+"text": "운 좋게 아까 꺾어 둔 나뭇가지를 찾았다.",
+"fail_text": "헤매다 보니 가방이 가벼워져 있다."
+}
+],
+"reward": [
+[
+"red_herb",
+2
+]
+],
+"fail": {
+"lose_ingredient": 1
+},
+"element": "",
+"time_material": 1,
+"requires_flag": "",
+"hide_if_flag": ""
+},
+{
+"id": "bee_tree",
+"title": "꿀벌 나무",
+"type": "check",
+"intro": "속이 빈 고목에서 윙윙 소리가 울린다. 나무껍질 틈으로 황금빛 꿀이 흘러내린다. 벌 떼가 경계하듯 고목 둘레를 돌고 있다.",
+"choices": [
+{
+"kind": "potion",
+"label": "재우기",
+"tag": "수면",
+"diff": 20,
+"text": "물약 김이 퍼지자 벌들이 하나둘 고목 둘레에 내려앉아 잠든다. 천천히 꿀을 떠낸다.",
+"fail_text": "벌들이 잠들기 전에 너를 발견한다."
+},
+{
+"kind": "potion",
+"label": "연기 피우기",
+"tag": "온기",
+"diff": 15,
+"text": "젖은 풀에 불을 붙이자 매캐한 연기가 고목을 감싼다. 벌들이 얌전해진다.",
+"fail_text": "연기가 바람에 날려 네 쪽으로 온다. 콜록대는 사이 벌이 쏜다."
+},
+{
+"kind": "bare",
+"label": "맨몸",
+"text": "벌들이 꿀을 모으러 나간 틈을 탄다.",
+"fail_text": "손을 넣자마자 벌 떼가 쏟아진다."
+}
+],
+"reward": [
+[
+"forest_honey",
+2
+]
+],
+"fail": {
+"hp": 10
+},
+"element": "",
+"time_material": 0,
+"requires_flag": "",
+"hide_if_flag": ""
+},
+{
+"id": "trapped_boar",
+"title": "덫에 걸린 멧돼지",
+"type": "check",
+"intro": "녹슨 덫에 뒷다리가 물린 멧돼지가 미친 듯이 날뛴다. 엄니가 나무 둥치를 긁을 때마다 껍질이 벗겨져 나간다. 덫 주인은 보이지 않는다. 오래 방치된 것 같다.",
+"choices": [
+{
+"kind": "potion",
+"label": "치료하고 풀어 주기",
+"tag": "치유",
+"diff": 15,
+"text": "상처에 물약을 붓자 멧돼지가 잠잠해진다. 덫을 벌려 주니 절룩이며 숲으로 돌아간다. 날뛰다 부러진 엄니 조각과 짓밟힌 약초가 남았다.",
+"fail_text": "덫을 여는 순간 멧돼지가 몸부림친다. 엄니가 허벅지를 스친다.",
+"reward": [
+[
+"boar_tusk",
+1
+],
+[
+"red_herb",
+1
+]
+]
+},
+{
+"kind": "potion",
+"label": "재우기",
+"tag": "수면",
+"diff": 20,
+"text": "멧돼지가 비틀거리다 쓰러져 코를 곤다. 엄니를 조심스럽게 떼어 낸다.",
+"fail_text": "반쯤 잠든 멧돼지가 마지막 힘으로 돌진한다."
+},
+{
+"kind": "bare",
+"label": "맨몸",
+"text": "덫 사슬이 끊어지면서 멧돼지가 달아난다. 엄니 하나가 바닥에 박혀 있다.",
+"fail_text": "다가가자 사슬이 끊어진다. 멧돼지가 곧장 너를 향해 돌진한다."
+}
+],
+"reward": [
+[
+"boar_tusk",
+2
+]
+],
+"fail": {
+"hp": 20
+},
+"element": "",
+"time_material": 0,
+"requires_flag": "",
+"hide_if_flag": ""
+},
+{
+"id": "poison_marsh",
+"title": "독안개 늪",
+"type": "check",
+"intro": "발밑이 질척해지더니 보랏빛 안개가 낮게 깔린 늪이 나타난다. 숨을 들이쉴 때마다 혀끝이 저린다. 늪 건너편 바위에 달빛 이끼가 푸르게 빛난다.",
+"choices": [
+{
+"kind": "potion",
+"label": "해독하며 건너기",
+"tag": "해독",
+"diff": 15,
+"text": "물약을 마시자 저리던 혀끝이 풀린다. 천천히 늪을 건너 이끼를 긁어모은다.",
+"fail_text": "물약 기운이 늪 한가운데서 떨어진다. 머리가 빙빙 돈다."
+},
+{
+"kind": "potion",
+"label": "숨 참고 달리기",
+"tag": "활력",
+"diff": 25,
+"text": "크게 숨을 들이쉬고 진흙을 차며 달린다. 단숨에 건너편에 닿는다.",
+"fail_text": "진흙에 발이 빠진다. 참았던 숨이 터진다."
+},
+{
+"kind": "bare",
+"label": "맨몸",
+"text": "늪 가장자리의 돌을 밟고 겨우 건넌다.",
+"fail_text": "돌이 미끄러진다. 늪물을 한 모금 마셨다."
+}
+],
+"reward": [
+[
+"moon_moss",
+1
+],
+[
+"red_herb",
+1
+]
+],
+"fail": {
+"hp": 10,
+"poison": true
+},
+"element": "",
+"time_material": 1,
+"requires_flag": "",
+"hide_if_flag": ""
+},
+{
+"id": "herbalist",
+"title": "약초꾼 할머니",
+"type": "trade",
+"intro": "등이 굽은 할머니가 커다란 바구니를 지고 앉아 쉬고 있다. 바구니에는 이슬 젖은 약초가 그득하다. \"어이구, 젊은 연금술사 양반이구먼. 무릎이 쑤셔서 그러는데 약 하나 있수? 약초랑 바꿔 주지.\"",
+"choices": [
+{
+"kind": "give",
+"label": "물약 주기 (치유·진정)",
+"tags": [
+"치유",
+"진정"
+],
+"text": "\"아이고, 고맙수. 이거 가져가. 아침 이슬 맞은 놈들이라 좋을 거여.\"",
+"fail_text": "",
+"reward": [
+[
+"red_herb",
+3
+]
+],
+"time_material": 1,
+"quality": "potion"
+},
+{
+"kind": "pass",
+"label": "지나치기",
+"text": "\"그래, 조심히 가슈. 안개 깊은 데는 가지 말고.\"",
+"fail_text": ""
+}
+],
+"reward": [],
+"fail": {},
+"element": "",
+"time_material": 0,
+"requires_flag": "",
+"hide_if_flag": ""
+},
+{
+"id": "hunter",
+"title": "다친 사냥꾼",
+"type": "favor",
+"intro": "쓰러진 나무 아래 젊은 사냥꾼이 다리를 붙잡고 앉아 있다. 바지가 피로 검게 젖었다. \"멧돼지 놈한테 받혔어요. 마을까지 걸어갈 수가 없네요… 약 좀 나눠 주실 수 있어요? 꼭 갚을게요.\"",
+"choices": [
+{
+"kind": "give",
+"label": "치유 물약 주기",
+"tags": [
+"치유"
+],
+"text": "사냥꾼이 물약을 마시고 얼굴에 핏기가 돈다. \"이 은혜 잊지 않을게요. 다음에 숲에서 또 봐요.\"",
+"fail_text": "",
+"sets_flag": "hunter_helped"
+},
+{
+"kind": "bare",
+"label": "부목 대 주기",
+"text": "나뭇가지로 다리를 고정해 준다. 사냥꾼이 절뚝이며 일어선다.",
+"fail_text": "다리를 잘못 건드려 사냥꾼이 비명을 지른다. 사냥꾼은 혼자 가겠다며 손을 내젓는다.",
+"sets_flag": "hunter_helped",
+"reward": [],
+"fail": {}
+},
+{
+"kind": "pass",
+"label": "지나치기",
+"text": "사냥꾼은 말없이 고개를 떨군다.",
+"fail_text": ""
+}
+],
+"reward": [],
+"fail": {},
+"element": "",
+"time_material": 0,
+"requires_flag": "",
+"hide_if_flag": "hunter_helped"
+},
+{
+"id": "wolf_cub_guide",
+"title": "새끼 늑대의 안내",
+"type": "follow",
+"intro": "덤불에서 작은 잿빛 머리가 불쑥 나온다. 새끼 늑대다. 그때 다리를 절던 늑대의 냄새가 난다. 새끼는 몇 걸음 가다 돌아보고, 또 몇 걸음 가다 돌아본다. 따라오라는 것 같다.",
+"choices": [
+{
+"kind": "free",
+"label": "따라가기",
+"text": "새끼가 이끈 곳은 안개가 걷힌 작은 골짜기다. 사람 손이 닿지 않은 약초밭이 펼쳐져 있다.",
+"fail_text": ""
+},
+{
+"kind": "give",
+"label": "앞발 치료해 주기",
+"tags": [
+"치유"
+],
+"text": "새끼의 앞발에 가시가 박혀 있다. 가시를 빼고 물약을 발라 준다. 새끼가 네 손을 핥고는 약초밭으로 이끈다.",
+"fail_text": "",
+"sets_flag": "wolf_trust",
+"quality": "potion"
+}
+],
+"reward": [
+[
+"red_herb",
+1
+]
+],
+"fail": {},
+"element": "",
+"time_material": 2,
+"requires_flag": "wolf_calmed",
+"hide_if_flag": ""
+},
+{
+"id": "wolf_alpha",
+"title": "우두머리의 선물",
+"type": "follow",
+"intro": "안개 속에 커다란 늑대가 서 있다. 무리의 우두머리다. 그 곁에 새끼가 꼬리를 흔든다. 우두머리가 발치에 무언가를 내려놓고 물러선다. 멧돼지 엄니 세 개, 아직 피가 묻어 있다.",
+"choices": [
+{
+"kind": "free",
+"label": "받기",
+"text": "우두머리가 한 번 울부짖고 안개 속으로 사라진다.",
+"fail_text": ""
+}
+],
+"reward": [
+[
+"boar_tusk",
+3
+]
+],
+"fail": {},
+"element": "",
+"time_material": 0,
+"requires_flag": "wolf_trust",
+"hide_if_flag": ""
+},
+{
+"id": "hunter_return",
+"title": "사냥꾼의 보답",
+"type": "follow",
+"intro": "\"어이, 연금술사 양반!\" 나무 위에서 누가 손을 흔든다. 그 사냥꾼이다. 다리는 다 나았다. \"그때 진짜 죽는 줄 알았어요. 이거, 약속한 거예요.\"",
+"choices": [
+{
+"kind": "free",
+"label": "받기",
+"text": "사냥꾼이 가죽 자루를 건넨다. 엄니와 벌집 조각이 들어 있다. \"멧돼지 많은 데 알려 드릴게요. 저녁에 오면 더 많아요.\"",
+"fail_text": ""
+}
+],
+"reward": [
+[
+"boar_tusk",
+2
+],
+[
+"forest_honey",
+1
+]
+],
+"fail": {},
+"element": "",
+"time_material": 0,
+"requires_flag": "hunter_helped",
+"hide_if_flag": ""
+},
+{
+"id": "fire_lizards",
+"title": "불도마뱀 떼",
+"type": "check",
+"intro": "바위틈마다 붉은 눈이 번뜩인다. 손바닥만 한 불도마뱀 수십 마리가 꼬리에서 불티를 튀기며 기어 나온다. 놈들이 지나간 자리의 돌은 아직 빨갛게 달아 있다. 화염석이다.",
+"choices": [
+{
+"kind": "potion",
+"label": "얼리기",
+"tag": "냉기",
+"diff": 30,
+"text": "서리가 퍼지며 도마뱀들의 꼬리불이 꺼진다. 놈들이 굳어 있는 사이 달아오른 돌을 줍는다.",
+"fail_text": "냉기가 닿기도 전에 녹아 버린다. 불티가 소매에 옮겨붙는다."
+},
+{
+"kind": "potion",
+"label": "쫓아내기",
+"tag": "독",
+"diff": 30,
+"text": "독 연기가 바위틈으로 스며든다. 도마뱀들이 기침하듯 불을 뱉으며 도망친다.",
+"fail_text": "뜨거운 바람에 연기가 흩어진다."
+},
+{
+"kind": "bare",
+"label": "맨몸",
+"text": "놈들이 다른 먹잇감을 쫓아 우르르 몰려간다.",
+"fail_text": "발밑의 도마뱀을 밟는다. 순식간에 떼가 몰려든다."
+}
+],
+"reward": [
+[
+"fire_stone",
+2
+]
+],
+"fail": {
+"hp": 20
+},
+"element": "fire",
+"time_material": 0,
+"requires_flag": "",
+"hide_if_flag": ""
+},
+{
+"id": "fire_bats",
+"title": "불박쥐 둥지",
+"type": "check",
+"intro": "천장에 거꾸로 매달린 박쥐들의 날개가 숯불처럼 은은하게 빛난다. 바닥에는 박쥐 똥이 쌓여 있다. 똥 더미에서 검붉은 독버섯이 자란다.",
+"choices": [
+{
+"kind": "potion",
+"label": "재우기",
+"tag": "수면",
+"diff": 25,
+"text": "물약 김이 천장까지 올라가자 날갯짓이 잦아든다. 발소리를 죽이며 버섯을 딴다.",
+"fail_text": "박쥐 한 마리가 깨어나 비명을 지른다. 온 둥지가 날아오른다."
+},
+{
+"kind": "potion",
+"label": "달래기",
+"tag": "진정",
+"diff": 30,
+"text": "퍼덕이던 박쥐들이 차분해진다. 박쥐들이 너를 바위로 여기는 것 같다.",
+"fail_text": "박쥐들이 냄새를 싫어한다. 불붙은 날개로 너를 친다."
+},
+{
+"kind": "bare",
+"label": "맨몸",
+"text": "숨을 죽이고 기어서 지나간다. 다행히 아무도 깨지 않았다.",
+"fail_text": "돌멩이를 걷어찬다. 딱, 소리가 동굴에 울린다."
+}
+],
+"reward": [
+[
+"poison_mushroom",
+2
+]
+],
+"fail": {
+"hp": 15
+},
+"element": "",
+"time_material": 0,
+"requires_flag": "",
+"hide_if_flag": ""
+},
+{
+"id": "boiling_floor",
+"title": "끓는 바닥",
+"type": "check",
+"intro": "길 한가운데 바닥이 갈라져 용암이 부글부글 끓는다. 건너편까지 열 걸음. 신발 밑창이 녹는 냄새가 난다. 갈라진 틈 가장자리에 화염석과 버섯이 함께 붙어 있다.",
+"choices": [
+{
+"kind": "potion",
+"label": "식히기",
+"tag": "냉기",
+"diff": 25,
+"text": "물약을 쏟자 쉬익 소리와 함께 김이 치솟는다. 거뭇하게 굳은 길이 생긴다.",
+"fail_text": "굳은 껍질이 발밑에서 깨진다."
+},
+{
+"kind": "potion",
+"label": "뛰어넘기",
+"tag": "활력",
+"diff": 35,
+"text": "다리에 힘을 모아 단숨에 건너뛴다. 건너편에 닿으며 틈새의 돌과 버섯을 잡아챈다.",
+"fail_text": "발끝이 가장자리에 걸린다. 다리가 용암 열기에 데었다."
+},
+{
+"kind": "bare",
+"label": "맨몸",
+"text": "돌다리를 하나하나 디디며 건넌다.",
+"fail_text": "디딘 돌이 기울어진다."
+}
+],
+"reward": [
+[
+"fire_stone",
+1
+],
+[
+"poison_mushroom",
+1
+]
+],
+"fail": {
+"hp": 25
+},
+"element": "fire",
+"time_material": 0,
+"requires_flag": "",
+"hide_if_flag": ""
+},
+{
+"id": "cold_egg",
+"title": "식어 가는 알",
+"type": "check",
+"intro": "바위 구석에 주먹만 한 붉은 알이 놓여 있다. 불도마뱀 알이다. 껍질의 빛이 꺼져 가고, 만져 보니 미지근하다. 어미는 보이지 않는다. 이대로면 곧 식어 버릴 것이다.",
+"choices": [
+{
+"kind": "potion",
+"label": "데워 주기",
+"tag": "온기",
+"diff": 25,
+"text": "알을 물약으로 감싸자 껍질에 다시 붉은 빛이 돈다. 안에서 톡, 하고 무언가가 두드린다. 알 밑에 깔려 있던 화염석을 챙긴다.",
+"fail_text": "불이 너무 세다. 껍질에 금이 가더니 빛이 꺼진다. 마음이 무겁다.",
+"sets_flag": "egg_warmed"
+},
+{
+"kind": "pass",
+"label": "지나치기",
+"text": "갈 길이 바쁘다. 등 뒤에서 빛이 조금씩 꺼져 간다.",
+"fail_text": ""
+}
+],
+"reward": [
+[
+"fire_stone",
+1
+]
+],
+"fail": {},
+"element": "",
+"time_material": 0,
+"requires_flag": "",
+"hide_if_flag": "egg_warmed"
+},
+{
+"id": "spore_cave",
+"title": "포자 동굴",
+"type": "check",
+"intro": "좁은 통로를 지나자 천장까지 독버섯이 빽빽한 동굴이 나온다. 걸음마다 갓에서 노란 포자가 피어오른다. 포자를 마시면 끝장이다. 그래도 이렇게 많은 버섯은 처음 본다.",
+"choices": [
+{
+"kind": "potion",
+"label": "해독하며 따기",
+"tag": "해독",
+"diff": 25,
+"text": "해독 물약을 마시고 들어간다. 목이 따끔거리지만 버틸 만하다. 실한 놈들로 골라 딴다.",
+"fail_text": "포자가 생각보다 독하다. 눈앞이 노랗게 흐려진다."
+},
+{
+"kind": "potion",
+"label": "태우기",
+"tag": "온기",
+"diff": 30,
+"text": "불이 붙자 포자가 타며 터진다. 불길이 지나간 뒤 그을린 버섯 몇 개와 달아오른 돌이 남는다.",
+"fail_text": "불붙은 포자가 폭죽처럼 터진다.",
+"reward": [
+[
+"poison_mushroom",
+1
+],
+[
+"fire_stone",
+1
+]
+]
+},
+{
+"kind": "bare",
+"label": "맨몸",
+"text": "소매로 입을 막고 입구 쪽 버섯만 몇 개 딴다.",
+"fail_text": "숨이 막혀 기침을 한다. 포자를 잔뜩 마셨다."
+}
+],
+"reward": [
+[
+"poison_mushroom",
+3
+]
+],
+"fail": {
+"hp": 10,
+"poison": true
+},
+"element": "",
+"time_material": 0,
+"requires_flag": "",
+"hide_if_flag": ""
+},
+{
+"id": "miner",
+"title": "쓰러진 채굴꾼",
+"type": "favor",
+"intro": "곡괭이를 쥔 채 벽에 기대앉은 채굴꾼이 있다. 입술이 시퍼렇고 숨소리가 거칠다. 주위에 노란 포자가 묻어 있다. \"버섯 굴에… 잘못 들어갔소… 해독약 있으면… 내가 아는 길을 알려 드리리다…\"",
+"choices": [
+{
+"kind": "give",
+"label": "해독 물약 주기",
+"tags": [
+"해독"
+],
+"text": "채굴꾼이 물약을 들이켜고 한참 콜록인다. 이윽고 숨이 고르게 돌아온다. \"살았소. 다음에 오면 깊은 곳까지 안전하게 가는 길을 알려 드리지.\"",
+"fail_text": "",
+"sets_flag": "miner_helped"
+},
+{
+"kind": "bare",
+"label": "끌고 나가기",
+"text": "채굴꾼을 업고 바람 드는 곳까지 간다. 바깥바람을 쐬자 정신을 차린다.",
+"fail_text": "무거워서 몇 걸음 못 간다. 채굴꾼이 혼자 쉬겠다며 손을 내젓는다.",
+"sets_flag": "miner_helped",
+"reward": [],
+"fail": {
+"hp": 5
+}
+},
+{
+"kind": "pass",
+"label": "지나치기",
+"text": "거친 숨소리가 멀어진다.",
+"fail_text": ""
+}
+],
+"reward": [],
+"fail": {},
+"element": "",
+"time_material": 0,
+"requires_flag": "",
+"hide_if_flag": "miner_helped"
+},
+{
+"id": "deep_entrance",
+"title": "깊은 곳 입구",
+"type": "check",
+"intro": "동굴 끝에 아래로 뚫린 커다란 구멍이 있다. 아래에서 차가운 바람이 올라온다. 구멍 가장자리에 서리 수정이 고드름처럼 자라 있다. 그런데 그 앞에 거대한 화염 지네가 똬리를 틀고 있다.",
+"choices": [
+{
+"kind": "potion",
+"label": "재우기",
+"tag": "수면",
+"diff": 30,
+"text": "지네의 수많은 다리가 하나씩 멈춘다. 마지막 다리가 바닥에 늘어지자 숨을 죽이고 수정을 꺾는다.",
+"fail_text": "지네가 잠결에 몸을 뒤튼다. 꼬리에 맞아 날아간다."
+},
+{
+"kind": "potion",
+"label": "독 뿌리기",
+"tag": "독",
+"diff": 35,
+"text": "독이 퍼지자 지네가 몸부림치며 구멍 아래로 떨어진다. 길이 열렸다.",
+"fail_text": "지네의 껍질이 독을 튕겨 낸다. 지네가 고개를 든다."
+},
+{
+"kind": "potion",
+"label": "얼리기",
+"tag": "냉기",
+"diff": 25,
+"text": "아래에서 올라온 냉기에 물약까지 더해지자 지네가 굳어 버린다.",
+"fail_text": "지네가 열기를 뿜어 냉기를 녹인다."
+},
+{
+"kind": "bare",
+"label": "맨몸",
+"text": "지네가 먹이를 쫓아 구멍 아래로 기어 내려간 틈을 탄다.",
+"fail_text": "수정에 손을 뻗는 순간 지네의 턱이 닫힌다."
+}
+],
+"reward": [
+[
+"frost_crystal",
+2
+]
+],
+"fail": {
+"hp": 20
+},
+"element": "",
+"time_material": 0,
+"requires_flag": "",
+"hide_if_flag": "",
+"easier_flag": "miner_shortcut",
+"easier_amount": 5
+},
+{
+"id": "lizard_hatchling",
+"title": "알에서 깬 새끼",
+"type": "follow",
+"intro": "발밑에서 무언가 따끈한 것이 발목을 감는다. 손가락만 한 불도마뱀이다. 꼬리 끝에 작은 불씨가 반짝인다. 새끼는 네 신발 냄새를 맡더니 바위틈으로 쪼르르 달려간다. 그 안쪽이 붉게 빛난다.",
+"choices": [
+{
+"kind": "free",
+"label": "따라가기",
+"text": "바위틈 안쪽은 도마뱀들이 화염석을 모아 두는 곳이다. 새끼가 돌 하나를 물어 네 앞에 놓는다.",
+"fail_text": "",
+"sets_flag": "lizard_friend"
+}
+],
+"reward": [
+[
+"fire_stone",
+2
+]
+],
+"fail": {},
+"element": "",
+"time_material": 0,
+"requires_flag": "egg_warmed",
+"hide_if_flag": ""
+},
+{
+"id": "lizard_mother",
+"title": "어미의 길",
+"type": "follow",
+"intro": "땅이 울린다. 소만 한 불도마뱀이 바위를 타고 내려온다. 등 위에 그 새끼가 앉아 있다. 어미가 고개를 숙이자, 주위에서 몰려들던 도마뱀 떼가 일제히 물러난다.",
+"choices": [
+{
+"kind": "free",
+"label": "고개 숙이기",
+"text": "어미가 꼬리로 바위벽을 내리친다. 무너진 벽 너머에 달아오른 화염석이 그득하다.",
+"fail_text": ""
+}
+],
+"reward": [
+[
+"fire_stone",
+3
+]
+],
+"fail": {},
+"element": "",
+"time_material": 0,
+"requires_flag": "lizard_friend",
+"hide_if_flag": ""
+},
+{
+"id": "miner_return",
+"title": "채굴꾼의 지름길",
+"type": "follow",
+"intro": "\"여기요, 여기!\" 횃불을 든 채굴꾼이 손짓한다. 혈색이 돌아왔다. \"약속했지. 깊은 곳 입구로 가는 옛 갱도요. 지네 놈 뒤쪽으로 바로 나오니 훨씬 수월할 거요.\"",
+"choices": [
+{
+"kind": "free",
+"label": "따라가기",
+"text": "버려진 갱도에는 채굴꾼이 캐다 만 돌이 쌓여 있다. \"가져가시오. 무거워서 못 들고 나갔소.\" (이제 깊은 곳 입구 난이도 -5)",
+"fail_text": "",
+"sets_flag": "miner_shortcut"
+}
+],
+"reward": [
+[
+"fire_stone",
+2
+]
+],
+"fail": {},
+"element": "",
+"time_material": 0,
+"requires_flag": "miner_helped",
+"hide_if_flag": ""
+},
+{
+"id": "golem_1",
+"title": "깨어나는 골렘",
+"type": "check",
+"intro": "동굴 가장 깊은 방. 용암 호수 한가운데 바위산이 솟아 있다. 바위산이 움직인다. 갈라진 틈마다 용암이 흐르는 거인이 몸을 일으킨다. 가슴 한가운데서 붉은 핵이 심장처럼 뛴다.",
+"choices": [
+{
+"kind": "potion",
+"label": "다리 얼리기",
+"tag": "냉기",
+"diff": 40,
+"text": "골렘의 무릎에 서리가 번진다. 일어서던 거인이 한쪽 무릎을 꿇는다.",
+"fail_text": "냉기가 닿자마자 증기가 되어 흩어진다. 골렘이 주먹을 내리친다."
+},
+{
+"kind": "potion",
+"label": "버티기",
+"tag": "활력",
+"diff": 45,
+"text": "쏟아지는 바위 조각 사이를 뚫고 골렘 발밑까지 파고든다.",
+"fail_text": "주먹이 스치기만 했는데 몸이 날아간다."
+},
+{
+"kind": "bare",
+"label": "맨몸",
+"text": "골렘이 일어서는 사이 기둥 뒤로 숨어 들어간다.",
+"fail_text": "숨을 곳이 없다."
+}
+],
+"reward": [],
+"fail": {
+"hp": 30
+},
+"element": "fire",
+"time_material": 0,
+"requires_flag": "",
+"hide_if_flag": ""
+},
+{
+"id": "golem_2",
+"title": "용암 비",
+"type": "check",
+"intro": "골렘이 포효하자 천장에서 녹은 돌이 비처럼 쏟아진다. 바닥이 불바다가 된다. 골렘의 핵이 더 밝게 타오른다. 이대로 시간을 끌면 안 된다.",
+"choices": [
+{
+"kind": "potion",
+"label": "머리 위 얼리기",
+"tag": "냉기",
+"diff": 40,
+"text": "머리 위로 던진 물약이 얼음 지붕을 만든다. 용암 방울이 그 위에서 식어 떨어진다.",
+"fail_text": "얼음 지붕이 금세 녹아 무너진다."
+},
+{
+"kind": "potion",
+"label": "뚫고 달리기",
+"tag": "활력",
+"diff": 45,
+"text": "불비 사이로 몸을 던져 골렘의 옆구리에 닿는다.",
+"fail_text": "어깨에 용암 방울이 떨어진다."
+},
+{
+"kind": "bare",
+"label": "맨몸",
+"text": "바위 처마 밑으로 굴러 들어간다.",
+"fail_text": "처마가 무너진다."
+}
+],
+"reward": [],
+"fail": {
+"hp": 30
+},
+"element": "fire",
+"time_material": 0,
+"requires_flag": "",
+"hide_if_flag": ""
+},
+{
+"id": "golem_3",
+"title": "드러난 핵",
+"type": "check",
+"intro": "골렘의 가슴이 쩍 갈라지며 핵이 드러난다. 핵은 맥박처럼 깜박이며 점점 뜨거워진다. 지금이다. 다음 기회는 없다.",
+"choices": [
+{
+"kind": "potion",
+"label": "핵 얼리기",
+"tag": "냉기",
+"diff": 40,
+"text": "물약이 핵에 정통으로 꽂힌다. 붉은 빛이 검게 식더니 골렘의 온몸이 굳는다. 거인이 무너진다.",
+"fail_text": "핵의 열기가 냉기를 밀어낸다. 골렘이 마지막 힘으로 팔을 휘두른다."
+},
+{
+"kind": "potion",
+"label": "핵 뽑기",
+"tag": "활력",
+"diff": 45,
+"text": "갈라진 틈에 팔을 쑤셔 넣어 핵을 움켜쥔다. 손바닥이 타는 것 같지만 놓지 않는다. 뽑았다.",
+"fail_text": "핵이 너무 뜨겁다. 손을 놓치고 튕겨 나간다."
+},
+{
+"kind": "bare",
+"label": "맨몸",
+"text": "골렘이 스스로의 열을 못 이기고 무너져 내린다.",
+"fail_text": "무너지는 골렘의 팔에 깔린다."
+}
+],
+"reward": [],
+"fail": {
+"hp": 30
+},
+"element": "fire",
+"time_material": 0,
+"requires_flag": "",
+"hide_if_flag": ""
+}
 ]

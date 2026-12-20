@@ -19,6 +19,7 @@ var current: Node
 func _ready() -> void:
 	Game.reset()
 	Clock.reset()
+	Selling.reset()
 	hud.navigate.connect(show_screen)
 	Game.game_over.connect(_on_game_over)
 	Game.day_ended.connect(_on_day_ended)
@@ -27,6 +28,7 @@ func _ready() -> void:
 
 func _on_day_ended(summary: Dictionary) -> void:
 	add_child(DayResult.create(summary))
+	Clock.set_paused("day_result", true)
 
 
 func show_screen(id: String, args := {}) -> void:
@@ -41,11 +43,13 @@ func show_screen(id: String, args := {}) -> void:
 		current.lock_nav.connect(hud.set_locked)
 	hud.set_locked(false)
 	hud.visible = id != "result"
+	Clock.exploring = id == "explore"
 
 
 func restart() -> void:
 	Game.reset()
 	Clock.reset()
+	Selling.reset()
 	show_screen("shop")
 
 

@@ -6,6 +6,7 @@ extends RefCounted
 ## 판정 성공률 = 50% + (효과 − 난이도) × 2%  (5~95%), 맨몸 25%. 중독이면 다음 판정 -10%.
 ## 재료 품질 = 성공률 ± 10 (맨몸 -10). give는 준 물약 품질, free는 FREE_QUALITY ± 10.
 ## HP가 0이 되면 탐험이 끝나고 이번에 얻은 재료를 잃는다.
+## 이벤트 1장 = 게임 시간 event_minutes (보통 1시간, 보스 2시간). 안 잔 채 06:00이 되면 기절 (시간 명세서 4장).
 ## 표식(Game.flags)은 탐험이 끝나도 남는다. 표식이 생기면 그 후속 카드가 다음 탐험에 반드시 1장 나온다.
 
 const BARE_CHANCE := 25
@@ -57,6 +58,29 @@ func _follow_open(id: String) -> bool:
 func _hidden(id: String) -> bool:
 	var f: String = DB.events[id]["hide_if_flag"]
 	return f != "" and Game.flags.has(f)
+
+
+func event_minutes() -> int:
+	return int(dungeon["event_minutes"])
+
+
+func total_minutes() -> int:
+	return deck.size() * event_minutes()
+
+
+func stimulant_in_bag() -> Dictionary:
+	for p in bag:
+		if p["id"] == "stimulant":
+			return p
+	return {}
+
+
+## 기절: 이번 탐험에서 얻은 재료를 모두 잃고 끝난다. 들고 간 물약은 돌아온다.
+## (명성별 결과는 탐험 가방·기절 명세서 승인 후)
+func faint() -> String:
+	finished = true
+	gathered.clear()
+	return "날이 밝아 온다... 눈앞이 캄캄해지며 쓰러졌다.\n눈을 떠 보니 공방이다. 이번 탐험에서 얻은 재료를 모두 잃었다."
 
 
 func current_event() -> Dictionary:

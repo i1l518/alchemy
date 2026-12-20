@@ -1,6 +1,6 @@
 class_name HUD
 extends Control
-## 위쪽 상태 줄 + 화면 이동 버튼 + 잠자기 + 알림 기록.
+## 위쪽 상태 줄 (날짜·시각·시간대) + 화면 이동 버튼 + 잠자기 + 일시정지 + 알림 기록.
 
 signal navigate(screen: String)
 
@@ -11,6 +11,8 @@ var _log: Label
 var _lines: Array = []
 var _nav: Array = []
 var _sleep_btn: Button
+var _pause_btn: Button
+var _paused := false
 var locked := false
 
 
@@ -30,6 +32,8 @@ func _ready() -> void:
 		x += 52
 	_sleep_btn = UI.button("잠자기", Vector2(x + 8, 1), _on_sleep, self)
 	_sleep_btn.add_theme_font_size_override("font_size", 9)
+	_pause_btn = UI.button("∥", Vector2(x + 56, 1), _toggle_pause, self)
+	_pause_btn.add_theme_font_size_override("font_size", 9)
 	_log = UI.label("", Vector2(4, 22), 9, self)
 	_log.add_theme_color_override("font_outline_color", Color.BLACK)
 	_log.add_theme_constant_override("outline_size", 4)
@@ -45,16 +49,24 @@ func set_locked(value: bool) -> void:
 
 
 func refresh() -> void:
-	_status.text = "%d일차 %s   %d gold   빚 %d   명성 %.1f   HP %d%s" % [
-		Clock.day, Clock.slot_name(), Game.gold, Game.debt, Game.fame, Game.hp,
-		"   [각성]" if Clock.stimulant_today else ""]
+	_status.text = "%d일차 %s %s  %dg 빚%d 명성%.1f HP%d%s%s" % [
+		Clock.day, Clock.time_text(), Clock.slot_name(), Game.gold, Game.debt, Game.fame, Game.hp,
+		" [각성]" if Clock.stimulant_today else "",
+		" [정지]" if _paused else ""]
 	for b in _nav:
 		b.disabled = locked
-	_sleep_btn.disabled = locked or not Clock.needs_sleep() or Game.ended
+	_sleep_btn.disabled = locked or not Clock.can_sleep()
 
 
 func _on_sleep() -> void:
 	Clock.sleep()
+
+
+func _toggle_pause() -> void:
+	_paused = not _paused
+	Clock.set_paused("menu", _paused)
+	_pause_btn.text = "▶" if _paused else "∥"
+	refresh()
 
 
 func _on_message(text: String) -> void:

@@ -2,7 +2,6 @@ extends Node
 ## 데이터 표를 읽어 id로 찾게 해 주는 자동로드 (DB).
 
 const SLOT_NAMES := ["오전", "오후", "저녁", "새벽"]
-const TOOL_NAMES := {"mortar": "절구", "pot": "냄비", "dryer": "건조대"}
 const START_RECIPES := ["healing", "antidote", "fire"]
 
 var ingredients := {}

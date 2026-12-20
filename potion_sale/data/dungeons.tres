@@ -8,7 +8,7 @@ entries = [
 {
 "id": "mist_forest",
 "name": "안개 숲",
-"cost": 1,
+"event_minutes": 60,
 "boss": false,
 "draw": 3,
 "fixed_last": "",
@@ -31,7 +31,7 @@ entries = [
 {
 "id": "lava_cave",
 "name": "용암 동굴",
-"cost": 1,
+"event_minutes": 60,
 "boss": false,
 "draw": 3,
 "fixed_last": "deep_entrance",
@@ -52,7 +52,7 @@ entries = [
 {
 "id": "lava_golem",
 "name": "보스: 용암 골렘",
-"cost": 2,
+"event_minutes": 120,
 "boss": true,
 "draw": 3,
 "fixed_last": "",

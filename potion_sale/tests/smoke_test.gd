@@ -21,9 +21,35 @@ func _ready() -> void:
 	# 전처리 + 제작
 	var herb: Dictionary = Game.make_ingredient("red_herb", 60)
 	Game.add_item(herb)
-	check(Preprocess.apply(herb, "mortar") != "", "wrong tool rejected")
-	check(Preprocess.apply(herb, "pot") == "", "pot preprocess")
-	check(herb["processed"], "herb processed")
+	check(Preprocess.check(herb, "mortar") != "", "wrong tool rejected")
+	check(Preprocess.check(herb, "pot") == "", "pot ok")
+	# 나오는 양 버림: 찌그러진 냄비 0.5 → 1개 넣으면 0개, 최소 2개
+	check(Preprocess.output_count("pot", 1) == 0 and Preprocess.min_input("pot") == 2, "yield floor / min input")
+	check(Preprocess.output_count("pot", 3) == 1, "3 x 0.5 = 1")
+	var herb2: Dictionary = Game.make_ingredient("red_herb", 40)
+	Game.add_item(herb2)
+	var picked := Preprocess.pick(herb, 2)
+	check(picked.size() == 2 and is_same(picked[0], herb) and picked[1]["quality"] == 50, "pick dragged first, then best")
+	var batch := [herb, herb2]
+	check(Preprocess.result_quality(batch, "pot") == 50, "avg quality")
+	Preprocess.finish_manual(batch, "pot")
+	var cooked: Array = Game.items.filter(func(i): return i["id"] == "red_herb" and i["processed"])
+	check(cooked.size() == 1 and cooked[0]["quality"] == 50, "pot result 1 @50")
+	check(not Game.items.any(func(i): return is_same(i, herb2)), "inputs consumed")
+	herb = cooked[0]
+	herb["quality"] = 60
+	# 조작 패널: 절구 20바퀴, 닫으면 취소
+	var stones: Array = []
+	for i in 2:
+		stones.append(Game.make_ingredient("fire_stone", 50))
+	var mp := ManualPanel.open(main, "mortar", stones.slice(0, 2))
+	check(mp is CrankPanel and mp.need == 20, "crank panel 20 turns")
+	mp.add_progress(19.5)
+	check(is_instance_valid(mp) and not mp.is_queued_for_deletion(), "not done at 19.5")
+	mp.queue_free()
+	var cp := ManualPanel.open(main, "knife", [Game.make_ingredient("antidote_herb", 50), Game.make_ingredient("antidote_herb", 50)])
+	check(cp is ChopPanel, "knife panel")
+	cp.queue_free()
 	# 제조실 진행: 확정 → 작업대, 취소 → 서랍
 	var g := CraftGuide.new()
 	check(CraftGuide.max_count("healing") >= 1, "healing brewable")
@@ -38,10 +64,15 @@ func _ready() -> void:
 	Game.remove_item(herb)
 	var moss: Dictionary = Game.make_ingredient("moon_moss", 50)
 	Game.add_item(moss)
-	Preprocess.apply(moss, "dryer")
-	check(Game.drying.size() == 1, "drying")
-	Clock.spend(1)
-	check(Game.drying.is_empty() and moss["processed"], "dried after slot")
+	check(Preprocess.dryer_room() == 2, "rope dryer holds 2")
+	Preprocess.start_drying([moss])
+	check(Game.drying.size() == 1 and Preprocess.dryer_room() == 1, "drying")
+	Clock.advance(7 * 60)
+	check(not moss["processed"], "not dry after 7h")
+	Clock.advance(60)
+	check(Game.drying.is_empty() and moss["processed"], "dried after 8h")
+	# 시장: 다음 등급만
+	check(Market.can_buy("mortar_2") and not Market.can_buy("mortar_3"), "market next tier only")
 	# 시작 지급품
 	check(Game.known_recipes == ["healing", "antidote", "fire"], "start recipes")
 	check(Game.items.filter(func(i): return i["kind"] == "potion" and i["id"] == "healing").size() == 2 + 1, "start healing x2 (+1 brewed)")
@@ -57,9 +88,19 @@ func _ready() -> void:
 	Game.add_item(wrong)
 	check(Selling.try_sell(wrong, "woodcutter") == "", "wrong potion still sells")
 	check(Game.today["wrong_sales"].size() == 1, "wrong sale logged")
-	for q in Selling.build_queue():
-		if q["type"] == "normal":
-			check(PotionMath.tag_known(DB.customers[q["id"]]["tag"]), "customer tag known: %s" % q["id"])
+	# 판매: 가게를 열면 간격마다 손님 한 명, 떠나야 다음 손님
+	Selling.open_shop()
+	check(Selling.current.is_empty(), "no customer yet")
+	Selling.tick(ceili(Selling.interval()))
+	check(not Selling.current.is_empty(), "customer arrived")
+	if Selling.current.get("type", "") == "normal":
+		check(PotionMath.tag_known(DB.customers[Selling.current["id"]]["tag"]), "customer tag known")
+	var first: Dictionary = Selling.current
+	Selling.tick(1000)
+	check(is_same(Selling.current, first), "next waits for current to leave")
+	Selling.leave()
+	check(Selling.current.is_empty() and Selling.wait_left > 0, "leave resets timer")
+	Selling.close_shop()
 	# 의뢰 연쇄
 	Game.active_requests.clear()
 	check(CustomRequests.due_request() == "", "no request on day 1")
@@ -95,24 +136,55 @@ func _ready() -> void:
 	var cave := Exploration.new("lava_cave", [])
 	cave.index = 3
 	check(cave.difficulty(DB.events["deep_entrance"]["choices"][0]) == 25, "miner shortcut -5")
-	# 하루 끝 항의 정산
+	# 하루 끝 항의 정산 (06:00)
 	var fame0 := Game.fame
 	var gold0 := Game.gold
-	Clock.slot = 3
 	Clock.slept_today = true
-	Clock.spend(1)
+	var day0 := Clock.day
+	Clock.advance(Clock.minutes_to_dawn())
+	check(Clock.day == day0 + 1 and Clock.time_text() == "06:00", "dawn: new day %s" % Clock.time_text())
 	check(Game.gold == gold0 - 2 and is_equal_approx(Game.fame, fame0 - 1.5), "complaint settled: gold %d->%d fame %.1f->%.1f" % [gold0, Game.gold, fame0, Game.fame])
 	check(Game.today["wrong_sales"].is_empty(), "day log reset")
+	# 시간대
+	Clock.advance(6 * 60)
+	check(Clock.slot == 1 and Clock.slot_name() == "오후", "12:00 = 오후")
+	# 잠 8시간, 하루 한 번
+	var t0 := Clock.total_minutes
+	Clock.sleep()
+	check(Clock.total_minutes == t0 + 8 * 60 and Clock.slept_today, "sleep 8h")
+	check(not Clock.can_sleep(), "sleep once a day")
+	Clock.advance(Clock.minutes_to_dawn())   # 다음 날 06:00 (어제는 잤음)
+	check(Clock.time_text() == "06:00" and Clock.needs_sleep(), "new day needs sleep")
+	# 마을에서 안 자고 06:00 → 강제로 잠 (잠으로 침), 8시간 지나 14:00
+	Clock.advance(Clock.minutes_to_dawn())
+	check(Clock.time_text() == "14:00" and Game.hp == 100, "forced sleep at dawn → %s" % Clock.time_text())
+	# 탐험 중 06:00 → 기절 (잠으로 안 침, 재료 잃음)
+	var fr := Exploration.new("mist_forest", [])
+	check(fr.total_minutes() == 180, "forest 3h")
+	check(Exploration.new("lava_golem", []).total_minutes() == 360, "boss 6h")
+	Clock.advance(Clock.minutes_to_dawn() - 120)   # 04:00, 오늘 안 잠
+	check(Clock.would_faint_within(fr.total_minutes()), "departure warning")
+	Clock.exploring = true
+	fr.gathered.append(Game.make_ingredient("red_herb", 50))
+	var d1 := Clock.day
+	Clock.advance(Clock.minutes_to_dawn())
+	fr.faint()
+	Clock.exploring = false
+	check(Clock.day == d1 + 1 and fr.gathered.is_empty() and fr.finished, "faint at dawn")
+	check(Clock.needs_sleep(), "faint is not sleep")
 	main.show_screen("explore", {"run": Exploration.new("lava_golem", [])})
+	await get_tree().process_frame
+	check(not Clock.is_running(), "clock stops while exploring")
+	main.show_screen("shop")
 	await get_tree().process_frame
 	# 시간: 21일 끝까지
 	Game.set_hp(100)
 	var guard := 0
 	while not Game.ended and guard < 200:
-		if Clock.needs_sleep() and Clock.can_spend(1) and Clock.slot == 2:
+		if Clock.can_sleep():
 			Clock.sleep()
 		else:
-			Clock.spend(1)
+			Clock.advance(Clock.minutes_to_dawn())
 		guard += 1
 	check(Game.ended and Clock.day == 21, "game ends day 21 (day %d)" % Clock.day)
 	check(Game.debt > 500, "interest applied: %d" % Game.debt)

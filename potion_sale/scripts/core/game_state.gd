@@ -7,10 +7,12 @@ signal changed
 signal message(text: String)
 signal game_over(reason: String)
 signal day_ended(summary: Dictionary)
+signal shop_changed
 
 const START_DEBT := 500
 const MAX_HP := 100
 const BAG_SIZE := 4
+const START_EQUIP := {"cauldron": "old_cauldron", "knife": "knife_1", "mortar": "mortar_1", "pot": "pot_1", "dryer": "dryer_1"}
 
 var gold := 0
 var debt := START_DEBT
@@ -18,9 +20,9 @@ var fame := 0.0
 var earned := 0
 var hp := MAX_HP
 var items: Array = []        ## 서랍 속 재료와 물약
-var drying: Array = []       ## 건조대 위 재료 (다음 칸에 완성)
+var drying: Array = []       ## 건조대 위 묶음 {"items", "quality", "done_at"}
 var cauldron: Array = []     ## 솥에 넣어 둔 재료
-var equip := {"cauldron": "old_cauldron", "mortar": "mortar", "pot": "pot", "dryer": "dryer"}
+var equip := START_EQUIP.duplicate()
 var active_requests: Array = []   ## {"id"}
 var done_requests: Array = []
 var known_recipes: Array = []     ## 아는 물약 id
@@ -38,7 +40,7 @@ func reset() -> void:
 	items = []
 	drying = []
 	cauldron = []
-	equip = {"cauldron": "old_cauldron", "mortar": "mortar", "pot": "pot", "dryer": "dryer"}
+	equip = START_EQUIP.duplicate()
 	active_requests = []
 	done_requests = []
 	known_recipes = DB.START_RECIPES.duplicate()

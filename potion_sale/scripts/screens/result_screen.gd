@@ -17,7 +17,7 @@ func _ready() -> void:
 		title = "엔딩: 심장마비"
 		body = "이틀 연속 각성제를 마신 심장이 파업을 선언했다.\n\"오늘만 버티면...\"이 마지막 말이었다.\n\n"
 	body += "남은 빚: %d gold\n명성: %.1f\n번 돈: %d gold\n소지금: %d gold\n%d일차 %s" % [
-		Game.debt, Game.fame, Game.earned, Game.gold, Clock.day, Clock.slot_name()]
+		Game.debt, Game.fame, Game.earned, Game.gold, Clock.day, Clock.time_text()]
 	UI.label(title, Vector2(60, 50), 18, self)
 	UI.label(body, Vector2(60, 100), 11, self)
 	UI.button("다시 하기", Vector2(60, 280), func(): get_tree().current_scene.restart(), self)

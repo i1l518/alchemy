@@ -1,6 +1,7 @@
 extends Control
-## 상점 화면. 종을 울리면 판매 칸 시작, 손님에게 물약을 끌어다 놓아 판다.
+## 상점 화면. 종을 눌러 가게를 열고 닫는다 (시간 명세서 5장). 손님에게 물약을 끌어다 놓아 판다.
 ## 일반 손님은 증상을 말한다. 맞는 태그의 물약을 골라 준다 (틀리면 하루 끝에 항의).
+## 카운터 손님은 Selling에 남아 있어서, 다른 방에 다녀와도 그대로 기다린다.
 ## 서랍: 왼쪽 = 재료, 가운데 = 물약, 오른쪽 = 의뢰서·장부.
 
 signal request_screen(id: String, args: Dictionary)
@@ -12,9 +13,6 @@ const CUSTOMER_RECT := Rect2(272, 122, 96, 128)
 const BUBBLE_RECT := Rect2(130, 30, 380, 84)
 const PANEL_RECT := Rect2(16, 228, 608, 78)
 
-var queue: Array = []
-var selling := false
-var current: Dictionary = {}
 var open_drawer := ""
 
 var _drawers := {}
@@ -36,85 +34,75 @@ func _ready() -> void:
 	bell.flat = true
 	bell.position = Vector2(572, 246)
 	bell.size = Vector2(56, 44)
-	bell.tooltip_text = "종을 울려 가게 열기 (1칸)"
-	bell.pressed.connect(_start_sale)
+	bell.tooltip_text = "종: 가게 열기 / 닫기"
+	bell.pressed.connect(_toggle_shop)
 	add_child(bell)
-	_show_idle()
+	Game.shop_changed.connect(_show_counter)
+	Clock.time_changed.connect(_refresh_idle_text)
+	_show_counter()
 
 
 # ---------------- 판매 ----------------
 
-func _show_idle() -> void:
-	selling = false
-	current = {}
-	_set_customer_view({})
-	lock_nav.emit(false)
+func _toggle_shop() -> void:
+	if Selling.shop_open:
+		Selling.close_shop()
+	else:
+		Selling.open_shop()
+
+
+func _show_counter() -> void:
+	if not is_inside_tree():
+		return
+	var c: Dictionary = Selling.current
+	_set_customer_view(c)
 	_bubble.visible = true
-	_bubble_text.text = "오른쪽 종을 누르면 가게 문을 연다. (1칸)\n%s 손님 약 %d명 예상" % [
-		Clock.slot_name(), Selling.customer_count(Clock.slot)]
-	_bubble_btn.visible = false
-
-
-func _start_sale() -> void:
-	if selling:
+	if c.is_empty():
+		_bubble_btn.visible = false
+		_refresh_idle_text()
 		return
-	if not Clock.can_spend(1):
-		Game.notify("지금은 가게를 열 수 없다. (잠 잘 시간이 남아야 함)")
-		return
-	queue = Selling.build_queue()
-	selling = true
-	lock_nav.emit(true)
-	if queue.is_empty():
-		Game.notify("아무도 오지 않았다...")
-	_next_customer()
-
-
-func _next_customer() -> void:
-	if queue.is_empty():
-		_end_sale()
-		return
-	current = queue.pop_front()
-	_set_customer_view(current)
-	_bubble.visible = true
 	_bubble_btn.visible = true
-	if current["type"] == "request":
-		var r: Dictionary = DB.custom_requests[current["id"]]
+	if c["type"] == "request":
+		var r: Dictionary = DB.custom_requests[c["id"]]
 		_bubble_text.text = "[의뢰] %s\n\"%s\"" % [r["client"], r["text"]]
 		_bubble_btn.text = "의뢰 받기"
 	else:
-		var c: Dictionary = DB.customers[current["id"]]
-		_bubble_text.text = "%s  (남은 손님 %d)\n\"%s\"" % [c["name"], queue.size(), current["line"]]
+		var d: Dictionary = DB.customers[c["id"]]
+		_bubble_text.text = "%s\n\"%s\"" % [d["name"], c["line"]]
 		_bubble_btn.text = "돌려보내기"
 
 
-func _on_bubble_button() -> void:
-	if current.is_empty():
+func _refresh_idle_text() -> void:
+	if not is_inside_tree() or not Selling.current.is_empty():
 		return
-	if current["type"] == "request":
-		CustomRequests.accept(current["id"])
+	if Selling.shop_open:
+		_bubble_text.text = "가게 영업 중. 손님을 기다린다. (다음 손님까지 약 %d분)\n오른쪽 종을 누르면 문을 닫는다." % maxi(0, ceili(Selling.wait_left))
+	else:
+		_bubble_text.text = "오른쪽 종을 누르면 가게 문을 연다.\n%s: 손님이 약 %d분마다 온다." % [Clock.slot_name(), roundi(Selling.interval())]
+
+
+func _on_bubble_button() -> void:
+	var c: Dictionary = Selling.current
+	if c.is_empty():
+		return
+	if c["type"] == "request":
+		CustomRequests.accept(c["id"])
 	else:
 		Selling.send_away()
-	_next_customer()
+	Selling.leave()
 
 
 func _accept_for_customer(item: Dictionary, _src: String) -> bool:
-	return selling and not current.is_empty() and current["type"] == "normal" and item["kind"] == "potion"
+	var c: Dictionary = Selling.current
+	return not c.is_empty() and c["type"] == "normal" and item["kind"] == "potion"
 
 
 func _drop_on_customer(item: Dictionary, _src: String) -> void:
-	var err := Selling.try_sell(item, current["id"])
+	var err := Selling.try_sell(item, Selling.current["id"])
 	if err != "":
 		Game.notify(err)
 		return
-	_next_customer()
-
-
-func _end_sale() -> void:
-	selling = false
-	Game.notify("가게 문을 닫았다.")
-	Clock.spend(1)
-	if not Game.ended:
-		_show_idle()
+	Selling.leave()
 
 
 func _set_customer_view(c: Dictionary) -> void:

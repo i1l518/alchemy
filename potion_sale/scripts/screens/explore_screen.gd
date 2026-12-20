@@ -2,6 +2,7 @@ extends Control
 ## 탐험 화면. 이벤트 카드의 선택지에 가방 물약을 끌어다 놓거나, 맨몸·받기·지나치기를 누른 뒤 "시도".
 ## 판정이 끝나면 선택지 자리에 결과 문장이 나온다.
 ## 이벤트 사이에 치유 물약을 마시기 칸에 끌어다 놓으면 마신다.
+## 이벤트를 하나 끝낼 때마다 게임 시간이 넘어간다. 안 잔 채 06:00이 되면 각성제를 물어보고, 안 마시면 기절.
 
 signal request_screen(id: String, args: Dictionary)
 signal lock_nav(locked: bool)
@@ -131,6 +132,11 @@ func _try() -> void:
 	resolved = true
 	var ch: Dictionary = run.current_event()["choices"][chosen]
 	var text := run.resolve(ch, assigned)
+	_show_result(text)
+	_pass_time()
+
+
+func _show_result(text: String) -> void:
 	for c in _choices_box.get_children():
 		c.queue_free()
 	var l := _wrap_label(text, Vector2.ZERO, TEXT_W, _choices_box)
@@ -140,11 +146,38 @@ func _try() -> void:
 	_try_btn.text = "공방으로" if run.finished else "다음"
 
 
+## 이벤트 1장만큼 시간을 넘긴다. 안 잔 채 06:00을 넘기면 각성제 질문 → 기절.
+func _pass_time() -> void:
+	var m := run.event_minutes()
+	if not Clock.would_faint_within(m):
+		Clock.advance(m)
+		return
+	var stim := run.stimulant_in_bag()
+	if stim.is_empty() or Clock.stimulant_today:
+		_faint()
+		return
+	_try_btn.disabled = true
+	ConfirmPopup.open(self, "날이 밝아 온다. 이대로면 쓰러진다.\n가방의 각성제를 마실까?", func():
+		_try_btn.disabled = false
+		Game.remove_same(run.bag, stim)
+		Clock.drink_stimulant()
+		_refresh_bag()
+		if not Game.ended:
+			Clock.advance(m),
+	func():
+		_try_btn.disabled = false
+		_faint(), "마신다", "안 마신다")
+
+
+func _faint() -> void:
+	Clock.advance(Clock.minutes_to_dawn())
+	_show_result(run.faint())
+
+
 func _next() -> void:
 	if run.finished:
 		run.bring_home()
 		lock_nav.emit(false)
-		Clock.spend(run.dungeon["cost"])
 		if not Game.ended:
 			request_screen.emit("shop", {})
 		return

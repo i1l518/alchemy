@@ -1,58 +1,139 @@
 extends Node
-## 하루 4칸 시간 자동로드 (Clock). 잠·각성제·건조·주간 이자·하루 결산.
+## 게임 시계 자동로드 (Clock). 시간 명세서.md
+## 현실 1초 = 게임 1분. 하루는 06:00에 시작하고 다음 06:00에 끝난다.
+## 잠(8시간)과 탐험 이벤트는 시간을 한 번에 건너뛴다. 건너뛴 시간에도 건조·손님 타이머가 돈다.
+## 06:00에 아직 안 잤으면: 마을에서는 강제로 잔다(잠으로 침), 탐험 중이면 기절(잠으로 안 침).
 
 signal time_changed
+signal minute_passed(minutes: int)
 
-const SLOTS_PER_DAY := 4
+const MINUTES_PER_SECOND := 1.0
+const DAY_START := 6 * 60          ## 06:00
+const DAY_MINUTES := 24 * 60
+const SLEEP_MINUTES := 8 * 60
 const LAST_DAY := 21
+const SLOT_STARTS := [6 * 60, 12 * 60, 18 * 60, 0]   ## 오전·오후·저녁·새벽
 
 var day := 1
-var slot := 0                 ## 0 오전, 1 오후, 2 저녁, 3 새벽
+var total_minutes := 0             ## 게임 시작(1일 06:00)부터 흐른 분
 var slept_today := false
 var stimulant_today := false
 var stimulant_yesterday := false
+var exploring := false             ## 탐험 중: 실시간으로 흐르지 않고, 06:00에 기절
+var _pause_reasons := {}
+var _carry := 0.0
 
 
 func reset() -> void:
 	day = 1
-	slot = 0
+	total_minutes = 0
 	slept_today = false
 	stimulant_today = false
 	stimulant_yesterday = false
+	exploring = false
+	_pause_reasons = {}
+	_carry = 0.0
 	time_changed.emit()
 
 
+# ---------------- 읽기 ----------------
+
+## 하루 중 시각 (0~1439, 0 = 자정).
+func clock_minute() -> int:
+	return (DAY_START + total_minutes) % DAY_MINUTES
+
+
+func time_text() -> String:
+	var m := clock_minute()
+	return "%02d:%02d" % [m / 60, m % 60]
+
+
+## 0 오전(06~12) 1 오후(12~18) 2 저녁(18~24) 3 새벽(00~06)
+var slot: int:
+	get:
+		var h := clock_minute() / 60
+		if h >= 18:
+			return 2
+		if h >= 12:
+			return 1
+		if h >= 6:
+			return 0
+		return 3
+
+
 func slot_name() -> String:
-	return DB.SLOT_NAMES[mini(slot, SLOTS_PER_DAY - 1)]
+	return DB.SLOT_NAMES[slot]
+
+
+## 다음 06:00까지 남은 분 (지금이 06:00이면 하루 전체).
+func minutes_to_dawn() -> int:
+	return DAY_MINUTES - total_minutes % DAY_MINUTES
 
 
 func needs_sleep() -> bool:
 	return not slept_today and not stimulant_today
 
 
-## 이 행동(칸 수)을 지금 시작할 수 있나. 아직 안 잤으면 잠 1칸이 남아 있어야 한다.
-func can_spend(cost: int) -> bool:
-	if Game.ended:
-		return false
-	var remaining := SLOTS_PER_DAY - slot
-	var reserve := 1 if needs_sleep() else 0
-	return cost + reserve <= remaining
+func can_sleep() -> bool:
+	return needs_sleep() and not Game.ended
 
 
-func spend(cost: int) -> void:
-	for i in cost:
-		_advance_one()
-		if Game.ended:
-			return
-	_check_forced_sleep()
+## 이만큼 지나면 안 잔 채로 06:00을 넘기나 (탐험 경고·기절 판정).
+func would_faint_within(minutes: int) -> bool:
+	return needs_sleep() and minutes >= minutes_to_dawn()
+
+
+# ---------------- 흐름 ----------------
+
+func set_paused(reason: String, on: bool) -> void:
+	if on:
+		_pause_reasons[reason] = true
+	else:
+		_pause_reasons.erase(reason)
+
+
+func is_running() -> bool:
+	return _pause_reasons.is_empty() and not exploring and not Game.ended
+
+
+func _process(delta: float) -> void:
+	if not is_running():
+		return
+	_carry += delta * MINUTES_PER_SECOND
+	var whole := int(_carry)
+	if whole > 0:
+		_carry -= whole
+		advance(whole)
+
+
+## 시간을 minutes만큼 넘긴다. 06:00을 지날 때마다 하루를 끝낸다.
+func advance(minutes: int) -> void:
+	while minutes > 0 and not Game.ended:
+		var step := mini(minutes, minutes_to_dawn())
+		total_minutes += step
+		minutes -= step
+		Preprocess.tick()
+		Selling.tick(step)
+		minute_passed.emit(step)
+		if total_minutes % DAY_MINUTES == 0:
+			_dawn()
 	time_changed.emit()
 
 
+# ---------------- 잠·각성제 ----------------
+
 func sleep() -> void:
+	if not can_sleep():
+		return
+	Selling.close_shop()
+	_mark_slept()
+	Game.notify("푹 잤다. HP가 모두 회복됐다.")
+	advance(SLEEP_MINUTES)
+
+
+func _mark_slept() -> void:
 	slept_today = true
 	Game.set_hp(Game.MAX_HP)
-	Game.notify("푹 잤다. HP가 모두 회복됐다.")
-	spend(1)
 
 
 func drink_stimulant() -> bool:
@@ -68,25 +149,20 @@ func drink_stimulant() -> bool:
 	return true
 
 
-func _advance_one() -> void:
-	slot += 1
-	Preprocess.finish_drying()
-	if slot >= SLOTS_PER_DAY:
-		_end_day()
-
-
-## 아직 안 잤는데 새벽이 되면 강제로 잔다.
-func _check_forced_sleep() -> void:
-	if Game.ended:
-		return
-	if slot == SLOTS_PER_DAY - 1 and needs_sleep():
+## 06:00. 안 잤으면 마을에선 강제로 자고(잠으로 침), 탐험 중이면 기절한다(잠으로 안 침).
+func _dawn() -> void:
+	var forced := false
+	if needs_sleep() and not exploring:
 		Game.notify("너무 졸려서 쓰러지듯 잠들었다.")
-		slept_today = true
-		Game.set_hp(Game.MAX_HP)
-		_advance_one()
+		Selling.close_shop()
+		_mark_slept()
+		forced = true
+	_end_day()
+	if forced and not Game.ended:
+		advance(SLEEP_MINUTES)
 
 
-## 새벽 칸이 끝남 = 하루 끝. 잘못 판 물약 항의를 정산하고 하루 결과를 알린다.
+## 하루 끝: 잘못 판 물약 항의를 정산하고 하루 결과를 알린다.
 func _end_day() -> void:
 	Selling.settle_complaints()
 	if day % 7 == 0:
@@ -101,7 +177,6 @@ func _end_day() -> void:
 		Game.end_game("prototype_end")
 		return
 	day += 1
-	slot = 0
 	slept_today = false
 	stimulant_yesterday = stimulant_today
 	stimulant_today = false

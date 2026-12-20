@@ -1,6 +1,6 @@
 class_name DayResult
 extends Control
-## 하루 결과 창 (새벽 칸이 끝날 때). 얻은 재료, 돈·명성 변화, 잘못 준 물약 항의, 그 밖의 일.
+## 하루 결과 창 (06:00). 떠 있는 동안 시계가 멈춘다. 얻은 재료, 돈·명성 변화, 잘못 준 물약 항의, 그 밖의 일.
 ## 화면 위에 덮어 띄우고 "확인"을 누르면 닫힌다.
 
 const RECT := Rect2(120, 40, 400, 280)
@@ -28,6 +28,11 @@ func _ready() -> void:
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.clip_text = true
 	UI.button("확인", Vector2(RECT.size.x - 60, RECT.size.y - 28), queue_free, p)
+
+
+func _exit_tree() -> void:
+	if get_parent() and get_parent().get_children().filter(func(c): return c is DayResult and c != self).is_empty():
+		Clock.set_paused("day_result", false)
 
 
 func _body_text() -> String:

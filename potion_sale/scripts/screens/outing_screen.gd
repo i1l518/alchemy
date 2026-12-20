@@ -1,5 +1,6 @@
 extends Control
-## 외출 화면. 가방에 물약(최대 4개)을 담고 탐험지를 골라 출발. 오른쪽은 시장(장비 구매, 칸 안 씀).
+## 외출 화면. 가방에 물약(최대 4개)을 담고 탐험지를 골라 출발. 오른쪽은 시장(장비 구매).
+## 안 잔 채 탐험이 06:00을 넘길 것 같으면 경고하고, 그래도 나갈 수 있다.
 
 signal request_screen(id: String, args: Dictionary)
 signal lock_nav(locked: bool)
@@ -15,7 +16,8 @@ func _ready() -> void:
 	UI.label("탐험지", Vector2(16, 58), 11, self)
 	var y := 76
 	for d in DB.dungeons.values():
-		var b := UI.button("%s  (%d칸)" % [d["name"], d["cost"]], Vector2(16, y), _depart.bind(d["id"]), self)
+		var hours: int = int(d["event_minutes"]) * (int(d["draw"]) + (1 if d["fixed_last"] != "" else 0)) / 60
+		var b := UI.button("%s  (약 %d시간)" % [d["name"], hours], Vector2(16, y), _depart.bind(d["id"]), self)
 		b.size = Vector2(200, 24)
 		_dungeon_btns[d["id"]] = b
 		y += 30
@@ -41,8 +43,7 @@ func _ready() -> void:
 	inv.add_child(grid)
 	_build_market()
 	Game.changed.connect(_refresh_market)
-	Clock.time_changed.connect(_refresh_dungeons)
-	_refresh_dungeons()
+
 
 
 func _exit_tree() -> void:
@@ -67,17 +68,20 @@ func _empty_bag() -> void:
 		_refresh_bag()
 
 
-func _refresh_dungeons() -> void:
-	for id in _dungeon_btns:
-		_dungeon_btns[id].disabled = not Clock.can_spend(DB.dungeons[id]["cost"])
-
-
 func _depart(dungeon_id: String) -> void:
-	if not Clock.can_spend(DB.dungeons[dungeon_id]["cost"]):
-		Game.notify("시간이 모자란다. (잠 잘 칸이 남아야 함)")
+	if Game.ended:
 		return
 	var run := Exploration.new(dungeon_id, bag.duplicate())
+	if Clock.would_faint_within(run.total_minutes()):
+		ConfirmPopup.open(self, "아직 안 잤다. 탐험이 끝나기 전에 날이 밝는다.\n각성제가 없으면 06:00에 쓰러지고, 얻은 재료를 모두 잃는다.\n그래도 나갈까?",
+			_go.bind(run), func(): pass, "나간다", "그만둔다")
+		return
+	_go(run)
+
+
+func _go(run: Exploration) -> void:
 	bag.clear()
+	Selling.close_shop()
 	request_screen.emit("explore", {"run": run})
 
 
@@ -96,13 +100,10 @@ func _refresh_market() -> void:
 		return
 	for c in _market_box.get_children():
 		c.queue_free()
-	for e in DB.equipment.values():
-		if e["price"] <= 0:
-			continue
+	for e in Market.next_items():
 		var b := Button.new()
 		b.add_theme_font_size_override("font_size", 9)
-		var owned: bool = not Market.can_buy(e["id"])
-		b.text = "%s  %d gold%s" % [e["name"], e["price"], "  (보유)" if owned else ""]
-		b.disabled = owned
+		b.text = "%s  %d gold" % [e["name"], e["price"]]
+		b.disabled = Game.gold < e["price"]
 		b.pressed.connect(Market.buy.bind(e["id"]))
 		_market_box.add_child(b)

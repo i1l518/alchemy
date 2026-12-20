@@ -35,7 +35,7 @@ entries = [
 "gold": 12,
 "fame": 5,
 "items": [],
-"equipment": "good_dryer",
+"equipment": "dryer_2",
 "recipes": [
 "frost",
 "calm"

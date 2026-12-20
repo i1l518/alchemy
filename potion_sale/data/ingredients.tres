@@ -14,7 +14,7 @@ entries = [{
 "name": "해독초",
 "price": 6,
 "rich_slots": [0, 1],
-"tool": "mortar"
+"tool": "knife"
 }, {
 "id": "forest_honey",
 "name": "숲 꿀",
@@ -25,7 +25,7 @@ entries = [{
 "name": "멧돼지 엄니",
 "price": 10,
 "rich_slots": [2],
-"tool": "mortar"
+"tool": "knife"
 }, {
 "id": "evening_primrose",
 "name": "달맞이꽃",

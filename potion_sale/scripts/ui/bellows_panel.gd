@@ -1,0 +1,33 @@
+class_name BellowsPanel
+extends ManualPanel
+## 냄비: 냄비 아래 풀무를 누를 때마다 불이 세진다. 불 게이지를 채우면 끓어서 완료.
+
+const POT := Rect2(110, 40, 100, 60)
+const BELLOWS := Rect2(120, 130, 80, 40)
+const GAUGE := Rect2(240, 40, 16, 130)
+
+var _squeeze := false
+
+
+func hint() -> String:
+	return "풀무를 눌러 불을 키운다"
+
+
+func _area_input(e: InputEvent) -> void:
+	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+		_squeeze = e.pressed and BELLOWS.has_point(e.position)
+		if _squeeze:
+			add_progress(1.0)
+		area.queue_redraw()
+
+
+func _draw_area() -> void:
+	var heat := progress / need
+	area.draw_rect(Rect2(POT.position.x + 10, POT.end.y, POT.size.x - 20, 20), Color(1.0, 0.45 + heat * 0.3, 0.1, 0.3 + heat * 0.7))
+	area.draw_rect(POT, Color(0.3, 0.3, 0.32))
+	draw_material(POT.get_center() - Vector2(0, 10), 40)
+	var b := BELLOWS.grow(-4) if _squeeze else BELLOWS
+	area.draw_rect(b, Color(0.55, 0.35, 0.2))
+	area.draw_rect(GAUGE, Color(0.15, 0.1, 0.1))
+	var h := GAUGE.size.y * heat
+	area.draw_rect(Rect2(GAUGE.position.x, GAUGE.end.y - h, GAUGE.size.x, h), Color(1.0, 0.5, 0.15))

@@ -22,7 +22,6 @@ func _ready() -> void:
 	await _wait()
 	main.current._toggle_drawer("center")
 	Selling.open_shop()
-	Selling.tick(1000)
 	await _wait()
 	_save(out, "shop_selling")
 	main.current._toggle_drawer("right")

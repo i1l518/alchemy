@@ -1,7 +1,8 @@
 extends Node
 ## 게임 시계 자동로드 (Clock). 시간 명세서.md
 ## 현실 1초 = 게임 1분. 하루는 06:00에 시작하고 다음 06:00에 끝난다.
-## 잠(8시간)과 탐험 이벤트는 시간을 한 번에 건너뛴다. 건너뛴 시간에도 건조·손님 타이머가 돈다.
+## 잠(8시간), 탐험 이벤트, 영업(6시간)은 시간을 한 번에 건너뛴다. 건너뛴 시간에도 건조가 진행된다.
+## 영업 중에는 시계가 멈춘다 (일시정지 사유 "shop").
 ## 06:00에 아직 안 잤으면: 마을에서는 강제로 잔다(잠으로 침), 탐험 중이면 기절(잠으로 안 침).
 
 signal time_changed
@@ -113,7 +114,6 @@ func advance(minutes: int) -> void:
 		total_minutes += step
 		minutes -= step
 		Preprocess.tick()
-		Selling.tick(step)
 		minute_passed.emit(step)
 		if total_minutes % DAY_MINUTES == 0:
 			_dawn()
@@ -125,7 +125,6 @@ func advance(minutes: int) -> void:
 func sleep() -> void:
 	if not can_sleep():
 		return
-	Selling.close_shop()
 	_mark_slept()
 	Game.notify("푹 잤다. HP가 모두 회복됐다.")
 	advance(SLEEP_MINUTES)
@@ -154,7 +153,6 @@ func _dawn() -> void:
 	var forced := false
 	if needs_sleep() and not exploring:
 		Game.notify("너무 졸려서 쓰러지듯 잠들었다.")
-		Selling.close_shop()
 		_mark_slept()
 		forced = true
 	_end_day()

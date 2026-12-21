@@ -81,7 +81,6 @@ func _depart(dungeon_id: String) -> void:
 
 func _go(run: Exploration) -> void:
 	bag.clear()
-	Selling.close_shop()
 	request_screen.emit("explore", {"run": run})
 
 

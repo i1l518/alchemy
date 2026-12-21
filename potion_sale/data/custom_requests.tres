@@ -7,7 +7,7 @@ script = ExtResource("1")
 entries = [
 {
 "id": "snake_bite",
-"client": "아이를 업은 이웃",
+"client": "아이 아버지",
 "text": "아이가 숲에서 뱀에 물렸어요. 다리가 퉁퉁 부었어요.",
 "require": [
 "해독"
@@ -24,7 +24,7 @@ entries = [
 },
 {
 "id": "barn_rats",
-"client": "고양이를 안은 할머니",
+"client": "고양이를 안은 곳간 주인",
 "text": "곳간에 쥐가 들끓어요. 그런데 우리 고양이가 쥐를 잡아먹으니 죽이는 약은 안 돼요.",
 "require": [
 "수면"
@@ -43,7 +43,7 @@ entries = [
 },
 {
 "id": "fever_smith",
-"client": "열이 오른 대장장이",
+"client": "스승 대신 온 견습생",
 "text": "대장간 일을 하다 쓰러졌어요. 몸이 불덩이 같아요.",
 "require": [
 "냉기"

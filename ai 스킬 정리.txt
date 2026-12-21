@@ -1,0 +1,5 @@
+game studio -> 새 기능처럼 고민할 게 많을 때
+awesome gamedev -> 필요한 것만 하나씩
+pixelfx -> 타격 효과
+godogen -> 색감이 아쉬울 때
+sprite gen -> 크고 디테일 많은 캐릭터

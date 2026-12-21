@@ -1,7 +1,8 @@
 extends Control
-## 상점 화면. 종을 눌러 가게를 열고 닫는다 (시간 명세서 5장). 손님에게 물약을 끌어다 놓아 판다.
+## 상점 화면. 종을 눌러 영업을 시작한다 (시간 명세서 5장, v0.3). 손님에게 물약을 끌어다 놓아 판다.
 ## 일반 손님은 증상을 말한다. 맞는 태그의 물약을 골라 준다 (틀리면 하루 끝에 항의).
-## 카운터 손님은 Selling에 남아 있어서, 다른 방에 다녀와도 그대로 기다린다.
+## 왼쪽 위에 손님 수를 보여준다 (영업 전 예상, 영업 중 남은 수). 영업 중에는 방 이동·잠을 막는다 (lock_nav).
+## 마지막 손님이 떠난 뒤 "영업 종료"를 누르면 6시간이 지난다.
 ## 서랍: 왼쪽 = 재료, 가운데 = 물약, 오른쪽 = 의뢰서·장부.
 
 signal request_screen(id: String, args: Dictionary)
@@ -12,6 +13,7 @@ const DRAWER_OPEN_OFFSET := Vector2(0, -4)
 const CUSTOMER_RECT := Rect2(272, 122, 96, 128)
 const BUBBLE_RECT := Rect2(130, 30, 380, 84)
 const PANEL_RECT := Rect2(16, 228, 608, 78)
+const COUNT_RECT := Rect2(8, 62, 118, 16)   ## 왼쪽 위, 알림 기록 아래
 
 var open_drawer := ""
 
@@ -22,43 +24,51 @@ var _bubble: Panel
 var _bubble_text: Label
 var _bubble_btn: Button
 var _panel: Control
+var _count_label: Label
 
 
 func _ready() -> void:
 	UI.bg("res://art/bg/shop.png", Color(0.4, 0.3, 0.25), self)
 	_customer_zone = UI.drop_zone(CUSTOMER_RECT, _accept_for_customer, _drop_on_customer, self)
 	_customer_zone.self_modulate.a = 0.0
+	_build_count_label()
 	_build_bubble()
 	_build_drawers()
 	var bell := Button.new()
 	bell.flat = true
 	bell.position = Vector2(572, 246)
 	bell.size = Vector2(56, 44)
-	bell.tooltip_text = "종: 가게 열기 / 닫기"
-	bell.pressed.connect(_toggle_shop)
+	bell.tooltip_text = "종: 영업 시작"
+	bell.pressed.connect(_on_bell)
 	add_child(bell)
 	Game.shop_changed.connect(_show_counter)
+	Game.changed.connect(_refresh_idle_text)
 	Clock.time_changed.connect(_refresh_idle_text)
 	_show_counter()
 
 
 # ---------------- 판매 ----------------
 
-func _toggle_shop() -> void:
-	if Selling.shop_open:
-		Selling.close_shop()
-	else:
-		Selling.open_shop()
+## 영업 중에는 종이 아무것도 안 한다 (중간에 닫을 수 없음).
+func _on_bell() -> void:
+	if Selling.shop_open or Game.ended:
+		return
+	if Clock.would_faint_within(Selling.SESSION_MINUTES):
+		ConfirmPopup.open(self, "아직 안 잤다. 영업이 끝나기 전에 날이 밝는다.\n영업을 마치면 그대로 쓰러져 잠든다.\n그래도 영업할까?",
+			func(): Selling.open_shop(), func(): pass, "영업한다", "그만둔다")
+		return
+	Selling.open_shop()
 
 
 func _show_counter() -> void:
 	if not is_inside_tree():
 		return
+	lock_nav.emit(Selling.shop_open)
+	_refresh_count()
 	var c: Dictionary = Selling.current
 	_set_customer_view(c)
 	_bubble.visible = true
 	if c.is_empty():
-		_bubble_btn.visible = false
 		_refresh_idle_text()
 		return
 	_bubble_btn.visible = true
@@ -72,18 +82,31 @@ func _show_counter() -> void:
 		_bubble_btn.text = "돌려보내기"
 
 
+## 왼쪽 위 손님 수: 영업 전 = 예상, 영업 중 = 남은 손님 (카운터 손님 제외).
+func _refresh_count() -> void:
+	if Selling.shop_open:
+		_count_label.text = "남은 손님 %d명" % Selling.customers_left
+	else:
+		_count_label.text = "예상 손님 %d명" % Selling.expected_customers()
+
+
 func _refresh_idle_text() -> void:
 	if not is_inside_tree() or not Selling.current.is_empty():
 		return
-	if Selling.shop_open:
-		_bubble_text.text = "가게 영업 중. 손님을 기다린다. (다음 손님까지 약 %d분)\n오른쪽 종을 누르면 문을 닫는다." % maxi(0, ceili(Selling.wait_left))
-	else:
-		_bubble_text.text = "오른쪽 종을 누르면 가게 문을 연다.\n%s: 손님이 약 %d분마다 온다." % [Clock.slot_name(), roundi(Selling.interval())]
+	_refresh_count()
+	if Selling.can_close():
+		_bubble_text.text = "손님이 모두 다녀갔다.\n영업 종료를 누르면 6시간이 지난다."
+		_bubble_btn.text = "영업 종료"
+		_bubble_btn.visible = true
+		return
+	_bubble_btn.visible = false
+	_bubble_text.text = "오른쪽 종을 누르면 영업을 시작한다. (끝나면 6시간이 지난다)\n%s, 명성 %.1f: 손님 %d명이 올 것 같다." % [Clock.slot_name(), Game.fame, Selling.expected_customers()]
 
 
 func _on_bubble_button() -> void:
 	var c: Dictionary = Selling.current
 	if c.is_empty():
+		Selling.close_shop()
 		return
 	if c["type"] == "request":
 		CustomRequests.accept(c["id"])
@@ -127,6 +150,14 @@ func _set_customer_view(c: Dictionary) -> void:
 	_customer_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_customer_view)
 	move_child(_customer_view, _customer_zone.get_index())
+
+
+func _build_count_label() -> void:
+	_count_label = UI.label("", COUNT_RECT.position, 10, self)
+	_count_label.size = COUNT_RECT.size
+	_count_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	_count_label.add_theme_constant_override("outline_size", 4)
+	_count_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
 func _build_bubble() -> void:

@@ -88,19 +88,61 @@ func _ready() -> void:
 	Game.add_item(wrong)
 	check(Selling.try_sell(wrong, "woodcutter") == "", "wrong potion still sells")
 	check(Game.today["wrong_sales"].size() == 1, "wrong sale logged")
-	# 판매: 가게를 열면 간격마다 손님 한 명, 떠나야 다음 손님
+	# 판매: 영업 세션 (시간 명세서 5장 v0.3)
+	var sell_fame := Game.fame
+	Game.fame = 0.0
+	var afternoon := Clock.slot == 1   # 앞에서 건조로 8시간 흘러 14:00
+	check(afternoon and Selling.expected_customers() == 2, "afternoon fame0 = round(2.4) = 2")
+	Game.fame = 100.0
+	check(Selling.expected_customers() == 12, "afternoon max fame = 12")
+	Game.fame = 0.0
+	var t_open := Clock.total_minutes
 	Selling.open_shop()
-	check(Selling.current.is_empty(), "no customer yet")
-	Selling.tick(ceili(Selling.interval()))
-	check(not Selling.current.is_empty(), "customer arrived")
+	check(Selling.shop_open and not Clock.is_running(), "session pauses clock")
+	check(not Selling.current.is_empty() and Selling.customers_left == 1, "first customer at once, 1 left")
 	if Selling.current.get("type", "") == "normal":
 		check(PotionMath.tag_known(DB.customers[Selling.current["id"]]["tag"]), "customer tag known")
-	var first: Dictionary = Selling.current
-	Selling.tick(1000)
-	check(is_same(Selling.current, first), "next waits for current to leave")
+	Selling.send_away()
 	Selling.leave()
-	check(Selling.current.is_empty() and Selling.wait_left > 0, "leave resets timer")
+	check(Selling.shop_open and not Selling.current.is_empty() and Selling.customers_left == 0, "second customer at once")
+	check(Clock.total_minutes == t_open, "no time during session")
+	Selling.leave()
+	check(Selling.shop_open and Selling.can_close() and Clock.total_minutes == t_open, "last left: waits for close")
 	Selling.close_shop()
+	check(not Selling.shop_open and Clock.is_running(), "session over, clock runs")
+	check(Clock.total_minutes == t_open + Selling.SESSION_MINUTES, "session = 6h")
+	# 새벽 명성 0 → 0명, 바로 6시간
+	Clock.advance(Clock.minutes_to_dawn() - 6 * 60)   # 00:00
+	check(Clock.slot == 3 and Selling.expected_customers() == 0, "dawn fame0 = 0 customers")
+	# 새벽 영업은 06:00을 넘긴다: 항의 정산 테스트(아래)를 위해 잘못 판 기록을 잠시 빼 둔다
+	var stashed_wrong: Array = Game.today["wrong_sales"].duplicate()
+	Game.today["wrong_sales"].clear()
+	Clock.slept_today = true
+	var t_zero := Clock.total_minutes
+	Selling.open_shop()
+	check(Selling.can_close() and Clock.total_minutes == t_zero, "0 customers: close right away")
+	Selling.close_shop()
+	check(not Selling.shop_open and Clock.total_minutes == t_zero + Selling.SESSION_MINUTES, "0 customers: 6h pass")
+	Game.fame = sell_fame
+	# 의뢰 손님은 첫 손님, 0명이어도 온다
+	Game.fame = 0.0
+	Clock.advance(Clock.minutes_to_dawn() - 6 * 60)   # 다음 00:00
+	Clock.day = CustomRequests.FIRST_DAY
+	Clock.slept_today = true
+	Game.active_requests.clear()
+	check(Selling.expected_customers() == 1, "request makes dawn 0 → 1")
+	Selling.open_shop()
+	check(Selling.current.get("type", "") == "request", "request comes first")
+	CustomRequests.accept(Selling.current["id"])
+	Selling.leave()
+	Selling.close_shop()
+	check(not Selling.shop_open, "request-only session over")
+	Game.active_requests.clear()
+	Game.fame = sell_fame
+	Game.today["wrong_sales"].append_array(stashed_wrong)
+	Clock.day = 1
+	Clock.slept_today = false
+	Clock.set_paused("day_result", false)
 	# 의뢰 연쇄
 	Game.active_requests.clear()
 	check(CustomRequests.due_request() == "", "no request on day 1")

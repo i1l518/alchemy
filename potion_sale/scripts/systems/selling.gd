@@ -1,72 +1,92 @@
 class_name Selling
-## 판매 (시간 명세서 5장). 가게를 열면 게임 시간에 따라 손님이 한 명씩 온다.
-## 카운터의 손님이 떠나야 다음 손님 시간을 센다. 손님은 물약을 줄 때까지 기다린다.
-## 간격 = 시간대 기본 간격 ÷ 명성 배율. 다른 방에 있어도 손님은 와서 기다린다 (알림).
+## 판매 (시간 명세서 5장, v0.3). 영업은 한 번에 끝나는 세션이다.
+## 시작할 때 손님 수 = 시간대 기본 손님 수 × 명성 배율 (반올림). 손님은 한 명씩 바로 온다.
+## 영업 중에는 시계가 멈추고 방 이동·잠이 안 되며, 중간에 닫을 수 없다.
+## 마지막 손님이 떠난 뒤 "영업 종료"를 누르면 시계가 6시간 넘어간다 (0명이어도 같다).
+## 그날 올 의뢰 손님이 있으면 첫 손님으로 오고, 손님 수 1명에 포함된다 (0명이어도 온다).
 
-const BASE_INTERVAL := [72, 60, 120, 360]   ## 오전·오후·저녁·새벽 (게임 분)
+const BASE_CUSTOMERS := [5, 6, 3, 1]   ## 오전·오후·저녁·새벽 (영업 1회 기본 손님 수)
+const SESSION_MINUTES := 6 * 60
+const PAUSE_REASON := "shop"
 const PREFERRED_WEIGHT := 4   ## "주로 오는 시간"이면 가중치 4, 아니면 1
 const NO_POTION_FAME := -0.5
 const WRONG_FAME_EXTRA := 1.0   ## 항의 시 판매로 오른 명성에 더해 깎이는 명성
 
-static var shop_open := false
+static var shop_open := false   ## 영업 중
 static var current: Dictionary = {}   ## 카운터 손님. {"type": "normal", "id", "line"} 또는 {"type": "request", "id"}
-static var wait_left := 0.0
+static var customers_left := 0   ## 아직 안 온 손님 수 (카운터 손님 제외)
+static var _slot := 0   ## 영업을 시작한 시간대
+static var _arrived := 0   ## 이번 영업에 온 손님 수
 
 
 static func reset() -> void:
 	shop_open = false
 	current = {}
-	wait_left = 0.0
+	customers_left = 0
+	_slot = 0
+	_arrived = 0
 
 
 static func fame_multiplier() -> float:
 	return clampf(0.4 + Game.fame * 0.03, 0.4, 2.0)
 
 
-static func interval() -> float:
-	return BASE_INTERVAL[Clock.slot] / fame_multiplier()
+## 지금 영업을 시작하면 올 손님 수. 무작위 없음 → 실제 손님 수와 같다.
+static func expected_customers() -> int:
+	var n := roundi(BASE_CUSTOMERS[Clock.slot] * fame_multiplier())
+	if CustomRequests.due_request() != "":
+		n = maxi(n, 1)
+	return n
 
 
 static func open_shop() -> void:
 	if shop_open or Game.ended:
 		return
+	_slot = Clock.slot
+	customers_left = expected_customers()
+	_arrived = 0
 	shop_open = true
-	wait_left = interval()
-	Game.notify("가게 문을 열었다.")
+	Clock.set_paused(PAUSE_REASON, true)
+	Game.notify("영업을 시작했다. 손님 %d명." % customers_left)
 	Game.shop_changed.emit()
+	_next()
 
 
-## 닫으면 카운터 손님도 돌아간다 (명성 변화 없음).
-static func close_shop() -> void:
-	if not shop_open:
+## 다음 손님을 부른다. 더 없으면 "영업 종료"를 기다린다.
+static func _next() -> void:
+	if customers_left <= 0:
+		Game.shop_changed.emit()
 		return
-	shop_open = false
-	current = {}
-	Game.notify("가게 문을 닫았다.")
-	Game.shop_changed.emit()
-
-
-static func tick(minutes: int) -> void:
-	if not shop_open or not current.is_empty():
-		return
-	wait_left -= minutes
-	if wait_left <= 0:
-		_arrive()
-
-
-static func _arrive() -> void:
-	var req := CustomRequests.due_request()
+	customers_left -= 1
+	var req := CustomRequests.due_request() if _arrived == 0 else ""
+	_arrived += 1
 	if req != "":
 		current = {"type": "request", "id": req}
 	else:
-		var id := _pick_customer(Clock.slot)
+		var id := _pick_customer(_slot)
 		if id == "":
-			wait_left = interval()
+			_next()
 			return
 		var lines: Array = DB.customers[id]["symptoms"]
 		current = {"type": "normal", "id": id, "line": lines.pick_random()}
-	Game.notify("손님이 왔다!")
 	Game.shop_changed.emit()
+
+
+## 손님이 모두 다녀가서 영업을 끝낼 수 있나.
+static func can_close() -> bool:
+	return shop_open and current.is_empty() and customers_left <= 0
+
+
+## 영업 종료: 시계를 다시 흐르게 하고 6시간을 넘긴다. 손님이 남아 있으면 못 닫는다.
+static func close_shop() -> void:
+	if not can_close():
+		return
+	shop_open = false
+	current = {}
+	Clock.set_paused(PAUSE_REASON, false)
+	Game.notify("영업을 마쳤다.")
+	Game.shop_changed.emit()
+	Clock.advance(SESSION_MINUTES)
 
 
 ## 일반 손님은 아는 레시피로 고칠 수 있는 증상만 말한다.
@@ -89,11 +109,10 @@ static func _pick_customer(slot: int) -> String:
 	return weights.keys()[0]
 
 
-## 카운터 손님이 떠남 → 다음 손님 시간을 센다.
+## 카운터 손님이 떠남 → 다음 손님이 바로 온다.
 static func leave() -> void:
 	current = {}
-	wait_left = interval()
-	Game.shop_changed.emit()
+	_next()
 
 
 ## 물약을 손님에게 준다. 증상에 안 맞는 물약도 그 자리에선 팔리고, 하루가 끝날 때 항의가 들어온다.

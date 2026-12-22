@@ -6,6 +6,6 @@
 
 
 역할 분담
-- Claude: 명세서, 기획, 게임 로직 코드(GDScript), 씬(.tscn) 구성과 에셋 연결, Theme/AnimationPlayer 설정, codex 작업 지시서 작성
-- Codex: 에셋만 제작 — 스프라이트, UI 그림(버튼·패널·아이콘 PNG), 애니메이션 프레임 시트, 코드 검토
+- Claude: 명세서, 기획, 게임 로직 코드(GDScript), 씬(.tscn) 구성과 에셋 연결, Theme/AnimationPlayer 설정, codex 작업 지시서 작성, 그림 제작·수정(Codex 결과물 검토 후 직접 수정 포함)
+- Codex: 에셋 제작 — 스프라이트, UI 그림(버튼·패널·아이콘 PNG), 애니메이션 프레임 시트, 코드 검토
 - 그림이 필요하면 `pixel-art` 스킬(.claude/skills/pixel-art/SKILL.md)의 그림 규칙을 따른다.

@@ -1,0 +1,126 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/room_light.gd" id="s1"]
+[ext_resource type="Texture2D" path="res://art/bg/workshop/01_outside_day.png" id="01_outside_day"]
+[ext_resource type="Texture2D" path="res://art/bg/workshop/01_outside_sunset.png" id="01_outside_sunset"]
+[ext_resource type="Texture2D" path="res://art/bg/workshop/01_outside_evening.png" id="01_outside_evening"]
+[ext_resource type="Texture2D" path="res://art/bg/workshop/01_outside_dawn.png" id="01_outside_dawn"]
+[ext_resource type="Texture2D" path="res://art/bg/workshop/02_back_day.png" id="02_back_day"]
+[ext_resource type="Texture2D" path="res://art/bg/workshop/02_back_night.png" id="02_back_night"]
+[ext_resource type="Texture2D" path="res://art/bg/workshop/03_sun.png" id="03_sun"]
+[ext_resource type="Texture2D" path="res://art/bg/workshop/03_sunset.png" id="03_sunset"]
+[ext_resource type="Texture2D" path="res://art/bg/workshop/04_dryer_day.png" id="04_dryer_day"]
+[ext_resource type="Texture2D" path="res://art/bg/workshop/04_dryer_night.png" id="04_dryer_night"]
+[ext_resource type="Texture2D" path="res://art/bg/workshop/04_knife_day.png" id="04_knife_day"]
+[ext_resource type="Texture2D" path="res://art/bg/workshop/04_knife_night.png" id="04_knife_night"]
+[ext_resource type="Texture2D" path="res://art/bg/workshop/04_mortar_day.png" id="04_mortar_day"]
+[ext_resource type="Texture2D" path="res://art/bg/workshop/04_mortar_night.png" id="04_mortar_night"]
+[ext_resource type="Texture2D" path="res://art/bg/workshop/04_pot_day.png" id="04_pot_day"]
+[ext_resource type="Texture2D" path="res://art/bg/workshop/04_pot_night.png" id="04_pot_night"]
+[ext_resource type="Texture2D" path="res://art/bg/workshop/05_cauldron_day_sheet.png" id="05_cauldron_day_sheet"]
+[ext_resource type="Texture2D" path="res://art/bg/workshop/05_cauldron_night_sheet.png" id="05_cauldron_night_sheet"]
+[ext_resource type="Texture2D" path="res://art/bg/workshop/06_lamp_sheet.png" id="06_lamp_sheet"]
+
+[node name="Background" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+
+[node name="Outside" type="Sprite2D" parent="."]
+texture = ExtResource("01_outside_day")
+centered = false
+
+[node name="OutsideNext" type="Sprite2D" parent="."]
+texture = ExtResource("01_outside_day")
+centered = false
+
+[node name="BackDay" type="Sprite2D" parent="."]
+texture = ExtResource("02_back_day")
+centered = false
+
+[node name="BackNight" type="Sprite2D" parent="."]
+texture = ExtResource("02_back_night")
+centered = false
+
+[node name="Sun" type="Sprite2D" parent="."]
+texture = ExtResource("03_sun")
+centered = false
+
+[node name="Sunset" type="Sprite2D" parent="."]
+texture = ExtResource("03_sunset")
+centered = false
+
+[node name="DryerDay" type="Sprite2D" parent="."]
+position = Vector2(14, 94)
+texture = ExtResource("04_dryer_day")
+centered = false
+
+[node name="DryerNight" type="Sprite2D" parent="."]
+position = Vector2(14, 94)
+texture = ExtResource("04_dryer_night")
+centered = false
+
+[node name="KnifeDay" type="Sprite2D" parent="."]
+position = Vector2(20, 202)
+texture = ExtResource("04_knife_day")
+centered = false
+
+[node name="KnifeNight" type="Sprite2D" parent="."]
+position = Vector2(20, 202)
+texture = ExtResource("04_knife_night")
+centered = false
+
+[node name="MortarDay" type="Sprite2D" parent="."]
+position = Vector2(174, 156)
+texture = ExtResource("04_mortar_day")
+centered = false
+
+[node name="MortarNight" type="Sprite2D" parent="."]
+position = Vector2(174, 156)
+texture = ExtResource("04_mortar_night")
+centered = false
+
+[node name="PotDay" type="Sprite2D" parent="."]
+position = Vector2(288, 174)
+texture = ExtResource("04_pot_day")
+centered = false
+
+[node name="PotNight" type="Sprite2D" parent="."]
+position = Vector2(288, 174)
+texture = ExtResource("04_pot_night")
+centered = false
+
+[node name="CauldronDay" type="Sprite2D" parent="."]
+position = Vector2(484, 116)
+texture = ExtResource("05_cauldron_day_sheet")
+centered = false
+hframes = 2
+
+[node name="CauldronNight" type="Sprite2D" parent="."]
+position = Vector2(484, 116)
+texture = ExtResource("05_cauldron_night_sheet")
+centered = false
+hframes = 2
+
+[node name="Lamp" type="Sprite2D" parent="."]
+position = Vector2(168, 32)
+texture = ExtResource("06_lamp_sheet")
+centered = false
+hframes = 2
+
+[node name="Light" type="Node" parent="." node_paths=PackedStringArray("sun_layers", "sunset_layers", "night_layers", "outside", "outside_next", "lamp")]
+script = ExtResource("s1")
+outside_textures = {
+"dawn": ExtResource("01_outside_dawn"),
+"day": ExtResource("01_outside_day"),
+"evening": ExtResource("01_outside_evening"),
+"sunset": ExtResource("01_outside_sunset")
+}
+sun_layers = [NodePath("../Sun")]
+sunset_layers = [NodePath("../Sunset")]
+night_layers = [NodePath("../BackNight"), NodePath("../DryerNight"), NodePath("../KnifeNight"), NodePath("../MortarNight"), NodePath("../PotNight"), NodePath("../CauldronNight")]
+outside = NodePath("../Outside")
+outside_next = NodePath("../OutsideNext")
+lamp = NodePath("../Lamp")

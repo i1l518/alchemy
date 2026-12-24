@@ -15,7 +15,7 @@ func _ready() -> void:
 	get_tree().root.add_child.call_deferred(main)
 	await get_tree().process_frame
 	await get_tree().process_frame
-	for s in ["workshop", "brewery", "outing", "shop"]:
+	for s in ["workshop", "bedroom", "outing", "shop"]:
 		main.show_screen(s)
 		await get_tree().process_frame
 	# 전처리 + 제작
@@ -50,7 +50,7 @@ func _ready() -> void:
 	var cp := ManualPanel.open(main, "knife", [Game.make_ingredient("antidote_herb", 50), Game.make_ingredient("antidote_herb", 50)])
 	check(cp is ChopPanel, "knife panel")
 	cp.queue_free()
-	# 제조실 진행: 확정 → 작업대, 취소 → 서랍
+	# 제조 진행: 확정 → 작업대, 취소 → 서랍
 	var g := CraftGuide.new()
 	check(CraftGuide.max_count("healing") >= 1, "healing brewable")
 	g.start("healing", 1, [herb])

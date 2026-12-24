@@ -12,7 +12,7 @@ func _ready() -> void:
 	for id in ["healing", "healing", "frost", "sleep", "stimulant"]:
 		Game.add_item(Game.make_potion(id, 60))
 	CustomRequests.accept("snake_bite")
-	var shots := [["shop", {}], ["workshop", {}], ["brewery", {}], ["outing", {}],
+	var shots := [["shop", {}], ["workshop", {}], ["bedroom", {}], ["outing", {}],
 		["explore", {"run": Exploration.new("mist_forest", [Game.make_potion("calm", 50)])}]]
 	for s in shots:
 		main.show_screen(s[0], s[1])
@@ -44,6 +44,21 @@ func _ready() -> void:
 	ManualPanel.open(main.current, "pot", [Game.make_ingredient("red_herb", 50)]).add_progress(14)
 	await _wait()
 	_save(out, "panel_bellows")
+	main.show_screen("workshop")
+	await _wait()
+	var herbs: Array = []
+	for i in 2:
+		herbs.append(Game.make_ingredient("red_herb", 60))
+		herbs[i]["processed"] = true
+		Game.add_item(herbs[i])
+	main.current.station.guide.start("healing", 2, herbs)
+	main.current.station.guide.put_in_cauldron(herbs[0])
+	Clock.advance(15 * 60)
+	for child in main.get_children():
+		if child is DayResult:
+			child.free()
+	await _wait()
+	_save(out, "workshop_brewing")
 	get_tree().quit()
 
 

@@ -71,12 +71,14 @@ func minutes_to_dawn() -> int:
 	return DAY_MINUTES - total_minutes % DAY_MINUTES
 
 
+## 이대로 06:00이 되면 쓰러지나. 각성제를 마신 날은 안 쓰러진다.
 func needs_sleep() -> bool:
 	return not slept_today and not stimulant_today
 
 
+## 잠은 하루 한 번. 각성제를 마신 날에도 잘 수 있다.
 func can_sleep() -> bool:
-	return needs_sleep() and not Game.ended
+	return not slept_today and not Game.ended
 
 
 ## 이만큼 지나면 안 잔 채로 06:00을 넘기나 (탐험 경고·기절 판정).
@@ -143,7 +145,7 @@ func drink_stimulant() -> bool:
 	if stimulant_yesterday:
 		Game.end_game("heart_attack")
 		return true
-	Game.notify("정신이 번쩍 든다! 오늘은 잠을 건너뛴다. (HP 회복 없음)")
+	Game.notify("정신이 번쩍 든다! 오늘은 안 자도 06:00에 쓰러지지 않는다.")
 	time_changed.emit()
 	return true
 

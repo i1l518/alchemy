@@ -4,6 +4,9 @@
 [ext_resource type="Script" path="res://scripts/ui/shop/shop_door.gd" id="s2"]
 [ext_resource type="Script" path="res://scripts/ui/shop/customer_view.gd" id="s3"]
 [ext_resource type="Texture2D" path="res://art/bg/shop/01_outside_day.png" id="t1"]
+[ext_resource type="Texture2D" path="res://art/bg/shop/01_outside_sunset.png" id="o_sunset"]
+[ext_resource type="Texture2D" path="res://art/bg/shop/01_outside_evening.png" id="o_evening"]
+[ext_resource type="Texture2D" path="res://art/bg/shop/01_outside_dawn.png" id="o_dawn"]
 [ext_resource type="Texture2D" path="res://art/bg/shop/02_back_day.png" id="t2"]
 [ext_resource type="Texture2D" path="res://art/bg/shop/02_back_night.png" id="t3"]
 [ext_resource type="Texture2D" path="res://art/bg/shop/03_sun_floor.png" id="t4"]
@@ -130,6 +133,12 @@ sheets = [NodePath("../DoorDay"), NodePath("../DoorNight"), NodePath("../DoorSun
 
 [node name="Light" type="Node" parent="." node_paths=PackedStringArray("sun_layers", "sunset_layers", "night_layers", "outside", "outside_next", "lamp")]
 script = ExtResource("s1")
+outside_textures = {
+"dawn": ExtResource("o_dawn"),
+"day": ExtResource("t1"),
+"evening": ExtResource("o_evening"),
+"sunset": ExtResource("o_sunset")
+}
 sun_layers = [NodePath("../SunFloor"), NodePath("../DoorSunFloor"), NodePath("../SunCounter"), NodePath("../DoorSunCounter")]
 sunset_layers = [NodePath("../SunsetFloor"), NodePath("../DoorSunsetFloor"), NodePath("../SunsetCounter"), NodePath("../DoorSunsetCounter")]
 night_layers = [NodePath("../BackNight"), NodePath("../DoorNight"), NodePath("../CounterNight")]

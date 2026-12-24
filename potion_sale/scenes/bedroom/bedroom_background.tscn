@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/room_light.gd" id="s1"]
+[ext_resource type="Texture2D" path="res://art/bg/bedroom/01_outside_day.png" id="01_outside_day"]
+[ext_resource type="Texture2D" path="res://art/bg/bedroom/01_outside_sunset.png" id="01_outside_sunset"]
+[ext_resource type="Texture2D" path="res://art/bg/bedroom/01_outside_evening.png" id="01_outside_evening"]
+[ext_resource type="Texture2D" path="res://art/bg/bedroom/01_outside_dawn.png" id="01_outside_dawn"]
+[ext_resource type="Texture2D" path="res://art/bg/bedroom/02_back_day.png" id="02_back_day"]
+[ext_resource type="Texture2D" path="res://art/bg/bedroom/02_back_night.png" id="02_back_night"]
+[ext_resource type="Texture2D" path="res://art/bg/bedroom/03_sun.png" id="03_sun"]
+[ext_resource type="Texture2D" path="res://art/bg/bedroom/03_sunset.png" id="03_sunset"]
+[ext_resource type="Texture2D" path="res://art/bg/bedroom/04_lamp_sheet.png" id="04_lamp_sheet"]
+
+[node name="Background" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+
+[node name="Outside" type="Sprite2D" parent="."]
+texture = ExtResource("01_outside_day")
+centered = false
+
+[node name="OutsideNext" type="Sprite2D" parent="."]
+texture = ExtResource("01_outside_day")
+centered = false
+
+[node name="BackDay" type="Sprite2D" parent="."]
+texture = ExtResource("02_back_day")
+centered = false
+
+[node name="BackNight" type="Sprite2D" parent="."]
+texture = ExtResource("02_back_night")
+centered = false
+
+[node name="Sun" type="Sprite2D" parent="."]
+texture = ExtResource("03_sun")
+centered = false
+
+[node name="Sunset" type="Sprite2D" parent="."]
+texture = ExtResource("03_sunset")
+centered = false
+
+[node name="Lamp" type="Sprite2D" parent="."]
+position = Vector2(272, 158)
+texture = ExtResource("04_lamp_sheet")
+centered = false
+hframes = 2
+
+[node name="Light" type="Node" parent="." node_paths=PackedStringArray("sun_layers", "sunset_layers", "night_layers", "outside", "outside_next", "lamp")]
+script = ExtResource("s1")
+outside_textures = {
+"dawn": ExtResource("01_outside_dawn"),
+"day": ExtResource("01_outside_day"),
+"evening": ExtResource("01_outside_evening"),
+"sunset": ExtResource("01_outside_sunset")
+}
+sun_layers = [NodePath("../Sun")]
+sunset_layers = [NodePath("../Sunset")]
+night_layers = [NodePath("../BackNight")]
+outside = NodePath("../Outside")
+outside_next = NodePath("../OutsideNext")
+lamp = NodePath("../Lamp")

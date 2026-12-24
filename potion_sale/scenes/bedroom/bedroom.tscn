@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screens/bedroom_screen.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/bedroom/bedroom_background.tscn" id="2"]
+
+[node name="BedroomScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 640.0
+offset_bottom = 360.0
+script = ExtResource("1")
+
+[node name="Background" parent="." instance=ExtResource("2")]

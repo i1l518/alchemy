@@ -1,0 +1,107 @@
+class_name ToolSpot
+extends DropSpot
+## 손질 도구 하나 (칼·절구·냄비·건조대). 재료를 놓으면 개수를 고르고 손질을 시작한다.
+## 도구 설명은 마우스를 올리면 나온다. 건조대는 남은 시간을 그림 아래에 늘 보여 준다.
+
+const TIMES_SHOWN := 3    ## 건조대 아래에 보여 줄 묶음 수. 나머지는 "외 n묶음", 전체는 설명에서 본다
+const TIMES_Y := 40.0
+
+var tool := ""
+var host: Control         ## 개수 창과 조작 패널을 띄울 화면
+var _times: Label
+
+
+static func create(tool_id: String, rect: Rect2, screen: Control) -> ToolSpot:
+	var s := ToolSpot.new()
+	s.tool = tool_id
+	s.host = screen
+	s.position = rect.position
+	s.size = rect.size
+	return s
+
+
+func _ready() -> void:
+	accept = func(it, src): return src == "inventory" and it["kind"] == "ingredient" and not it["processed"]
+	suits = _suits
+	on_drop = func(it, _src): _on_item(it)
+	if tool == "dryer":
+		_times = UI.label("", Vector2(2, TIMES_Y), 8, self)
+		_times.add_theme_color_override("font_outline_color", Color.BLACK)
+		_times.add_theme_constant_override("outline_size", 4)
+		_times.mouse_filter = MOUSE_FILTER_IGNORE
+	Game.changed.connect(_refresh)
+	Clock.time_changed.connect(_refresh)
+	_refresh()
+
+
+## 맞는 도구이고 개수도 충분한가. 아니어도 놓을 수는 있고, 놓으면 이유를 알려 준다.
+func _suits(item: Dictionary) -> bool:
+	if Preprocess.check(item, tool) != "":
+		return false
+	return Preprocess.max_input(item, tool) >= (1 if tool == "dryer" else Preprocess.min_input(tool))
+
+
+func _on_item(item: Dictionary) -> void:
+	var err := Preprocess.check(item, tool)
+	if err != "":
+		Game.notify(err)
+	elif tool == "dryer":
+		_ask_drying(item)
+	else:
+		_ask_manual(item)
+
+
+func _ask_drying(item: Dictionary) -> void:
+	var maxv := Preprocess.max_input(item, tool)
+	if maxv < 1:
+		Game.notify("건조대가 꽉 찼다.")
+		return
+	CountPopup.open(host, "%s 몇 개 널까?" % _name_of(item), maxv,
+		func(n): Preprocess.start_drying(Preprocess.pick(item, n)), 1,
+		func(n): return "%d시간 뒤 %d개 (품질 %d)" % [int(Preprocess.tool_data(tool)["dry_minutes"]) / 60, n, Preprocess.result_quality(Preprocess.pick(item, n), tool)])
+
+
+func _ask_manual(item: Dictionary) -> void:
+	var maxv := Preprocess.max_input(item, tool)
+	var minv := Preprocess.min_input(tool)
+	if maxv < minv:
+		Game.notify("%s은(는) %d개 이상 넣어야 1개가 나온다." % [Preprocess.tool_data(tool)["name"], minv])
+		return
+	CountPopup.open(host, "%s 몇 개 넣을까?" % _name_of(item), maxv,
+		func(n): ManualPanel.open(host, tool, Preprocess.pick(item, n)), minv,
+		func(n): return "→ %d개 (품질 %d)" % [Preprocess.output_count(tool, n), Preprocess.result_quality(Preprocess.pick(item, n), tool)])
+
+
+func _name_of(item: Dictionary) -> String:
+	return DB.ingredients[item["id"]]["name"]
+
+
+func _refresh() -> void:
+	if not is_inside_tree():
+		return
+	var e := Preprocess.tool_data(tool)
+	var text: String = e["name"]
+	if tool == "dryer":
+		text += "\n%d시간, 한 번에 %d개" % [int(e["dry_minutes"]) / 60, e["capacity"]]
+	else:
+		text += "\n%d%s, 나오는 양 ×%s" % [e["count"], "바퀴" if tool == "mortar" else "번", str(e["yield"])]
+	if e["bonus"] > 0:
+		text += "\n품질 +%d" % e["bonus"]
+	if _times:
+		var lines := _drying_lines()
+		var shown := lines.slice(0, TIMES_SHOWN)
+		if lines.size() > TIMES_SHOWN:
+			shown.append("외 %d묶음" % (lines.size() - TIMES_SHOWN))
+		_times.text = "\n".join(shown)
+		if not lines.is_empty():
+			text += "\n" + "\n".join(lines)
+	tooltip_text = text
+
+
+## 빨리 끝나는 순서.
+func _drying_lines() -> Array:
+	var batches := Game.drying.duplicate()
+	batches.sort_custom(func(a, b): return a["done_at"] < b["done_at"])
+	return batches.map(func(b):
+		var left := Preprocess.minutes_left(b)
+		return "%s ×%d  %d:%02d 남음" % [_name_of(b["items"][0]), b["items"].size(), left / 60, left % 60])

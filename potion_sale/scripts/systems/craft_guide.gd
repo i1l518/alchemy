@@ -1,6 +1,6 @@
 class_name CraftGuide
 extends RefCounted
-## 제조실 진행 상태. 레시피북에서 물약·개수를 고르고, 재료를 골라 확정하면 작업대로 옮긴다.
+## 물약 제조 진행 상태 (작업실의 솥). 레시피북에서 물약·개수를 고르고, 재료를 골라 확정하면 작업대로 옮긴다.
 ## 단계: 작업대 → 솥에 넣기 → 끓이기 → 완성. 다른 행동을 하면 cancel()로 재료를 서랍에 돌려준다.
 ## 재료는 손질이 끝난 것만 쓴다. 레시피 한 벌 = 재료 종류마다 1개.
 
@@ -59,7 +59,7 @@ func step_text() -> String:
 		return ""
 	var pname: String = DB.potions[potion_id]["name"]
 	if not bench.is_empty():
-		return "%s ×%d: 작업대의 재료를 솥에 끌어다 놓기 (%d/%d)" % [pname, count, Game.cauldron.size(), _total]
+		return "%s ×%d: 재료를 솥에 끌어다 놓기 (%d/%d)" % [pname, count, Game.cauldron.size(), _total]
 	return "%s ×%d: 「끓이기」를 누르기" % [pname, count]
 
 

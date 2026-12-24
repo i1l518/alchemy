@@ -47,10 +47,12 @@ func _ready() -> void:
 	_show_event()
 
 
+## 글은 너비를 정한 뒤에 넣는다. 먼저 넣으면 상자가 글 길이만큼 늘어나 줄바꿈이 안 된다.
 func _wrap_label(text: String, pos: Vector2, w: float, parent: Node) -> Label:
-	var l := UI.label(text, pos, 9, parent)
-	l.size = Vector2(w, 0)
+	var l := UI.label("", pos, 9, parent)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.size = Vector2(w, 0)
+	l.text = text
 	return l
 
 

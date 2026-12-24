@@ -29,7 +29,7 @@ static func due_request() -> String:
 
 static func accept(id: String) -> void:
 	Game.active_requests.append({"id": id})
-	Game.notify("의뢰서를 받았다. 오른쪽 서랍에 넣어 두었다.")
+	Game.notify("의뢰서를 받았다. 장부에 넣어 두었다.")
 	Game.changed.emit()
 
 

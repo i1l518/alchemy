@@ -1,6 +1,6 @@
 class_name ItemGrid
 extends ScrollContainer
-## 서랍 속 아이템 목록. filter(item) -> bool 로 보일 것을 고른다. Game.changed 때 다시 그린다.
+## 가진 아이템 목록. filter(item) -> bool 로 보일 것을 고른다. Game.changed 때 다시 그린다.
 
 var filter: Callable = func(_it): return true
 var source := "inventory"

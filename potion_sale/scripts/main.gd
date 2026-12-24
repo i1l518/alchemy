@@ -14,6 +14,7 @@ const SCREENS := {
 @onready var hud: HUD = $HUD
 
 var current: Node
+var _held_results: Array = []   ## 빛 흐름이 끝날 때까지 미뤄 둔 하루 결과
 
 
 func _ready() -> void:
@@ -26,12 +27,28 @@ func _ready() -> void:
 	show_screen("shop")
 
 
+## 상점에서 빛이 흐르는 중이면 하루 결과 창을 그 뒤로 미룬다.
 func _on_day_ended(summary: Dictionary) -> void:
+	if current and current.has_method("holds_day_result") and current.holds_day_result():
+		_held_results.append(summary)
+		return
+	_show_day_result(summary)
+
+
+func _show_held_results() -> void:
+	for summary in _held_results:
+		_show_day_result(summary)
+	_held_results.clear()
+
+
+func _show_day_result(summary: Dictionary) -> void:
 	add_child(DayResult.create(summary))
 	Clock.set_paused("day_result", true)
 
 
 func show_screen(id: String, args := {}) -> void:
+	hud.close_ledger()
+	Clock.exploring = id == "explore"
 	if current:
 		current.queue_free()
 	current = load(SCREENS[id]).instantiate()
@@ -41,9 +58,11 @@ func show_screen(id: String, args := {}) -> void:
 		current.request_screen.connect(show_screen)
 	if current.has_signal("lock_nav"):
 		current.lock_nav.connect(hud.set_locked)
+	if current.has_signal("day_result_ready"):
+		current.day_result_ready.connect(_show_held_results)
 	hud.set_locked(false)
 	hud.visible = id != "result"
-	Clock.exploring = id == "explore"
+	_show_held_results()
 
 
 func restart() -> void:

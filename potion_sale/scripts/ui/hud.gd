@@ -1,15 +1,19 @@
 class_name HUD
 extends Control
-## 위쪽 상태 줄 (날짜·시각·시간대) + 화면 이동 버튼 + 잠자기 + 일시정지 + 알림 기록.
+## 위쪽 상태 줄 (날짜·시각·시간대) + 화면 이동 버튼 + 장부 + 잠자기 + 일시정지 + 알림 기록.
 
 signal navigate(screen: String)
 
 const LOG_LINES := 3
+const BUTTON_X := 328
+const BUTTON_STEP := 44
 
 var _status: Label
 var _log: Label
 var _lines: Array = []
 var _nav: Array = []
+var _ledger_btn: Button
+var _ledger: GameWindow
 var _sleep_btn: Button
 var _pause_btn: Button
 var _paused := false
@@ -24,15 +28,19 @@ func _ready() -> void:
 	bar.size = Vector2(640, 20)
 	add_child(bar)
 	_status = UI.label("", Vector2(4, 2), 10, self)
-	var x := 328
+	var x := BUTTON_X
 	for pair in [["상점", "shop"], ["작업실", "workshop"], ["제조실", "brewery"], ["외출", "outing"]]:
 		var b := UI.button(pair[0], Vector2(x, 1), func(): navigate.emit(pair[1]), self)
 		b.add_theme_font_size_override("font_size", 9)
 		_nav.append(b)
-		x += 52
-	_sleep_btn = UI.button("잠자기", Vector2(x + 8, 1), _on_sleep, self)
+		x += BUTTON_STEP
+	_ledger_btn = UI.button("장부", Vector2(x, 1), _toggle_ledger, self)
+	_ledger_btn.add_theme_font_size_override("font_size", 9)
+	_ledger_btn.focus_mode = FOCUS_NONE
+	x += BUTTON_STEP
+	_sleep_btn = UI.button("잠자기", Vector2(x, 1), _on_sleep, self)
 	_sleep_btn.add_theme_font_size_override("font_size", 9)
-	_pause_btn = UI.button("∥", Vector2(x + 56, 1), _toggle_pause, self)
+	_pause_btn = UI.button("∥", Vector2(x + BUTTON_STEP, 1), _toggle_pause, self)
 	_pause_btn.add_theme_font_size_override("font_size", 9)
 	_log = UI.label("", Vector2(4, 22), 9, self)
 	_log.add_theme_color_override("font_outline_color", Color.BLACK)
@@ -55,7 +63,18 @@ func refresh() -> void:
 		" [정지]" if _paused else ""]
 	for b in _nav:
 		b.disabled = locked
+	_ledger_btn.disabled = Clock.exploring   # 영업 중에는 열 수 있다
 	_sleep_btn.disabled = locked or not Clock.can_sleep()
+
+
+func _toggle_ledger() -> void:
+	_ledger = GameWindow.toggle(_ledger, LedgerWindow.new, self)
+
+
+## 방을 옮길 때 main이 부른다.
+func close_ledger() -> void:
+	if GameWindow.is_open(_ledger):
+		_ledger.close()
 
 
 func _on_sleep() -> void:

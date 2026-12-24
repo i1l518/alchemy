@@ -1,0 +1,138 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/shop/shop_light.gd" id="s1"]
+[ext_resource type="Script" path="res://scripts/ui/shop/shop_door.gd" id="s2"]
+[ext_resource type="Script" path="res://scripts/ui/shop/customer_view.gd" id="s3"]
+[ext_resource type="Texture2D" path="res://art/bg/shop/01_outside_day.png" id="t1"]
+[ext_resource type="Texture2D" path="res://art/bg/shop/02_back_day.png" id="t2"]
+[ext_resource type="Texture2D" path="res://art/bg/shop/02_back_night.png" id="t3"]
+[ext_resource type="Texture2D" path="res://art/bg/shop/03_sun_floor.png" id="t4"]
+[ext_resource type="Texture2D" path="res://art/bg/shop/03_sunset_floor.png" id="t5"]
+[ext_resource type="Texture2D" path="res://art/bg/shop/03_door_light_floor_sheet.png" id="t6"]
+[ext_resource type="Texture2D" path="res://art/bg/shop/03_door_sunset_floor_sheet.png" id="t7"]
+[ext_resource type="Texture2D" path="res://art/bg/shop/04_door_day_sheet.png" id="t8"]
+[ext_resource type="Texture2D" path="res://art/bg/shop/04_door_night_sheet.png" id="t9"]
+[ext_resource type="Texture2D" path="res://art/bg/shop/05_lamp_sheet.png" id="t10"]
+[ext_resource type="Texture2D" path="res://art/bg/shop/06_counter_day.png" id="t11"]
+[ext_resource type="Texture2D" path="res://art/bg/shop/06_counter_night.png" id="t12"]
+[ext_resource type="Texture2D" path="res://art/bg/shop/07_sun_counter.png" id="t13"]
+[ext_resource type="Texture2D" path="res://art/bg/shop/07_sunset_counter.png" id="t14"]
+[ext_resource type="Texture2D" path="res://art/bg/shop/07_door_light_counter_sheet.png" id="t15"]
+[ext_resource type="Texture2D" path="res://art/bg/shop/07_door_sunset_counter_sheet.png" id="t16"]
+
+[node name="Background" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+
+[node name="Outside" type="Sprite2D" parent="."]
+texture = ExtResource("t1")
+centered = false
+
+[node name="OutsideNext" type="Sprite2D" parent="."]
+texture = ExtResource("t1")
+centered = false
+
+[node name="BackDay" type="Sprite2D" parent="."]
+texture = ExtResource("t2")
+centered = false
+
+[node name="BackNight" type="Sprite2D" parent="."]
+texture = ExtResource("t3")
+centered = false
+
+[node name="SunFloor" type="Sprite2D" parent="."]
+texture = ExtResource("t4")
+centered = false
+
+[node name="SunsetFloor" type="Sprite2D" parent="."]
+texture = ExtResource("t5")
+centered = false
+
+[node name="DoorSunFloor" type="Sprite2D" parent="."]
+position = Vector2(466, 212)
+texture = ExtResource("t6")
+centered = false
+hframes = 5
+
+[node name="DoorSunsetFloor" type="Sprite2D" parent="."]
+position = Vector2(466, 212)
+texture = ExtResource("t7")
+centered = false
+hframes = 5
+
+[node name="DoorDay" type="Sprite2D" parent="."]
+position = Vector2(464, 48)
+texture = ExtResource("t8")
+centered = false
+hframes = 5
+
+[node name="DoorNight" type="Sprite2D" parent="."]
+position = Vector2(464, 48)
+texture = ExtResource("t9")
+centered = false
+hframes = 5
+
+[node name="Lamp" type="Sprite2D" parent="."]
+position = Vector2(294, 32)
+texture = ExtResource("t10")
+centered = false
+hframes = 2
+
+[node name="Customer" type="Control" parent="."]
+anchors_preset = 0
+offset_left = 272.0
+offset_top = 122.0
+offset_right = 368.0
+offset_bottom = 250.0
+mouse_filter = 2
+script = ExtResource("s3")
+
+[node name="CounterDay" type="Sprite2D" parent="."]
+texture = ExtResource("t11")
+centered = false
+
+[node name="CounterNight" type="Sprite2D" parent="."]
+texture = ExtResource("t12")
+centered = false
+
+[node name="SunCounter" type="Sprite2D" parent="."]
+texture = ExtResource("t13")
+centered = false
+
+[node name="SunsetCounter" type="Sprite2D" parent="."]
+texture = ExtResource("t14")
+centered = false
+
+[node name="DoorSunCounter" type="Sprite2D" parent="."]
+position = Vector2(488, 252)
+texture = ExtResource("t15")
+centered = false
+hframes = 5
+
+[node name="DoorSunsetCounter" type="Sprite2D" parent="."]
+position = Vector2(488, 252)
+texture = ExtResource("t16")
+centered = false
+hframes = 5
+
+[node name="Door" type="TextureButton" parent="." node_paths=PackedStringArray("sheets")]
+anchors_preset = 0
+offset_left = 464.0
+offset_top = 66.0
+offset_right = 538.0
+offset_bottom = 208.0
+focus_mode = 0
+script = ExtResource("s2")
+sheets = [NodePath("../DoorDay"), NodePath("../DoorNight"), NodePath("../DoorSunFloor"), NodePath("../DoorSunsetFloor"), NodePath("../DoorSunCounter"), NodePath("../DoorSunsetCounter")]
+
+[node name="Light" type="Node" parent="." node_paths=PackedStringArray("sun_layers", "sunset_layers", "night_layers", "outside", "outside_next", "lamp")]
+script = ExtResource("s1")
+sun_layers = [NodePath("../SunFloor"), NodePath("../DoorSunFloor"), NodePath("../SunCounter"), NodePath("../DoorSunCounter")]
+sunset_layers = [NodePath("../SunsetFloor"), NodePath("../DoorSunsetFloor"), NodePath("../SunsetCounter"), NodePath("../DoorSunsetCounter")]
+night_layers = [NodePath("../BackNight"), NodePath("../DoorNight"), NodePath("../CounterNight")]
+outside = NodePath("../Outside")
+outside_next = NodePath("../OutsideNext")
+lamp = NodePath("../Lamp")

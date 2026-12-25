@@ -89,19 +89,30 @@ static func finish_manual(batch: Array, tool: String) -> void:
 	Game.changed.emit()
 
 
-## 건조대에 넌다. 게임 시간 dry_minutes 뒤 완성.
+## 건조대에 넌다. 기본 건조 시간(dry_minutes)어치를 말려야 완성.
+## 햇빛은 작업실이 햇빛 칸에 있는 동안만 속도를 올린다 (집 배치 명세서 5장). 그래서 끝나는 시각 대신 남은 양을 둔다.
 static func start_drying(batch: Array) -> void:
 	var q := result_quality(batch, "dryer")
 	for i in batch:
 		Game.remove_same(Game.items, i)
-	Game.drying.append({"items": batch, "quality": q, "done_at": Clock.total_minutes + int(tool_data("dryer")["dry_minutes"])})
-	Game.notify("건조대에 %d개 널었다. %d시간 뒤에 마른다." % [batch.size(), int(tool_data("dryer")["dry_minutes"]) / 60])
+	var b := {"items": batch, "quality": q, "work_left": float(tool_data("dryer")["dry_minutes"])}
+	Game.drying.append(b)
+	Game.notify("건조대에 %d개 널었다. %s 뒤에 마른다." % [batch.size(), Clock.duration_text(minutes_left(b))])
 	Game.changed.emit()
 
 
-## 시계가 흐를 때마다 불린다. 다 마른 묶음을 서랍에 넣는다.
-static func tick() -> void:
-	var done: Array = Game.drying.filter(func(b): return b["done_at"] <= Clock.total_minutes)
+## 지금 배치에서 기본 건조 시간 minutes가 실제로 걸리는 분.
+static func dry_time(minutes: float) -> int:
+	return maxi(0, ceili(minutes / HouseLayout.dry_speed() - 0.001))
+
+
+## 시간이 minutes만큼 흐를 때마다 불린다. 다 마른 묶음을 서랍에 넣는다.
+## 건너뛴 시간(잠·탐험·영업) 동안은 배치를 못 바꾸므로 속도가 일정하다.
+static func tick(minutes: int) -> void:
+	var speed := HouseLayout.dry_speed()
+	for b in Game.drying:
+		b["work_left"] -= minutes * speed
+	var done: Array = Game.drying.filter(func(b): return b["work_left"] <= 0.001)
 	if done.is_empty():
 		return
 	for b in done:
@@ -114,5 +125,6 @@ static func tick() -> void:
 	Game.changed.emit()
 
 
+## 지금 배치 그대로라면 남은 분. 배치를 바꾸면 바로 달라진다.
 static func minutes_left(batch: Dictionary) -> int:
-	return maxi(0, batch["done_at"] - Clock.total_minutes)
+	return dry_time(batch["work_left"])

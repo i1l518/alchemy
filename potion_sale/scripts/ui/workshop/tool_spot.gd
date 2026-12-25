@@ -58,7 +58,7 @@ func _ask_drying(item: Dictionary) -> void:
 		return
 	CountPopup.open(host, "%s 몇 개 널까?" % _name_of(item), maxv,
 		func(n): Preprocess.start_drying(Preprocess.pick(item, n)), 1,
-		func(n): return "%d시간 뒤 %d개 (품질 %d)" % [int(Preprocess.tool_data(tool)["dry_minutes"]) / 60, n, Preprocess.result_quality(Preprocess.pick(item, n), tool)])
+		func(n): return "%s 뒤 %d개 (품질 %d)" % [Clock.duration_text(Preprocess.dry_time(Preprocess.tool_data(tool)["dry_minutes"])), n, Preprocess.result_quality(Preprocess.pick(item, n), tool)])
 
 
 func _ask_manual(item: Dictionary) -> void:
@@ -82,9 +82,9 @@ func _refresh() -> void:
 	var e := Preprocess.tool_data(tool)
 	var text: String = e["name"]
 	if tool == "dryer":
-		text += "\n%d시간, 한 번에 %d개" % [int(e["dry_minutes"]) / 60, e["capacity"]]
+		text += "\n%s, 한 번에 %d개" % [Clock.duration_text(Preprocess.dry_time(e["dry_minutes"])), e["capacity"]]
 	else:
-		text += "\n%d%s, 나오는 양 ×%s" % [e["count"], "바퀴" if tool == "mortar" else "번", str(e["yield"])]
+		text += "\n%d%s, 나오는 양 ×%s" % [HouseLayout.manual_count(int(e["count"])), "바퀴" if tool == "mortar" else "번", str(e["yield"])]
 	if e["bonus"] > 0:
 		text += "\n품질 +%d" % e["bonus"]
 	if _times:
@@ -101,7 +101,7 @@ func _refresh() -> void:
 ## 빨리 끝나는 순서.
 func _drying_lines() -> Array:
 	var batches := Game.drying.duplicate()
-	batches.sort_custom(func(a, b): return a["done_at"] < b["done_at"])
+	batches.sort_custom(func(a, b): return a["work_left"] < b["work_left"])
 	return batches.map(func(b):
 		var left := Preprocess.minutes_left(b)
 		return "%s ×%d  %d:%02d 남음" % [_name_of(b["items"][0]), b["items"].size(), left / 60, left % 60])

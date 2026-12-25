@@ -11,9 +11,13 @@ var custom_requests := {}
 var equipment := {}
 var dungeons := {}
 var events := {}
+var rooms := {}
+var room_links := {}
 
 
 func _ready() -> void:
+	rooms = _load("rooms")
+	room_links = _load("room_links")
 	ingredients = _load("ingredients")
 	potions = _load("potions")
 	customers = _load("customers")

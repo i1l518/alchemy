@@ -23,7 +23,7 @@ func _ready() -> void:
 	# 침대로 자기
 	Game.set_hp(40)
 	var t0 := Clock.total_minutes
-	check(room.bed.tooltip_text.begins_with("잠자기"), "bed says sleep")
+	check(room.bed.tooltip_text == "잠자기 (8시간, HP 모두 회복)", "bed says sleep 8h: %s" % room.bed.tooltip_text)
 	room.bed.pressed.emit()
 	check(Clock.total_minutes == t0 + Clock.SLEEP_MINUTES and Game.hp == Game.MAX_HP, "slept 8h, HP full")
 	# 하루 한 번

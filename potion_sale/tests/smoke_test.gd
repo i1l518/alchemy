@@ -43,9 +43,10 @@ func _ready() -> void:
 	for i in 2:
 		stones.append(Game.make_ingredient("fire_stone", 50))
 	var mp := ManualPanel.open(main, "mortar", stones.slice(0, 2))
-	check(mp is CrankPanel and mp.need == 20, "crank panel 20 turns")
-	mp.add_progress(19.5)
-	check(is_instance_valid(mp) and not mp.is_queued_for_deletion(), "not done at 19.5")
+	# 시작 배치는 작업실·침실이 붙어 있어 밤샘 작업 ×0.8 → 16바퀴
+	check(mp is CrankPanel and mp.need == HouseLayout.manual_count(20) and mp.need == 16, "crank panel 20 × 0.8 = 16 turns")
+	mp.add_progress(mp.need - 0.5)
+	check(is_instance_valid(mp) and not mp.is_queued_for_deletion(), "not done just before need")
 	mp.queue_free()
 	var cp := ManualPanel.open(main, "knife", [Game.make_ingredient("antidote_herb", 50), Game.make_ingredient("antidote_herb", 50)])
 	check(cp is ChopPanel, "knife panel")
@@ -88,7 +89,8 @@ func _ready() -> void:
 	Game.add_item(wrong)
 	check(Selling.try_sell(wrong, "woodcutter") == "", "wrong potion still sells")
 	check(Game.today["wrong_sales"].size() == 1, "wrong sale logged")
-	# 판매: 영업 세션 (시간 명세서 5장 v0.3)
+	# 판매: 영업 세션 (시간 명세서 5장 v0.3). 시작 배치는 상점이 아무 방과도 안 붙어 손님 보너스 없음
+	check(HouseLayout.extra_customers() == 0 and HouseLayout.sleep_minutes() == 8 * 60, "start layout: no customer/sleep change")
 	var sell_fame := Game.fame
 	Game.fame = 0.0
 	var afternoon := Clock.slot == 1   # 앞에서 건조로 8시간 흘러 14:00

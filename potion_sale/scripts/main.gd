@@ -14,6 +14,7 @@ const SCREENS := {
 @onready var hud: HUD = $HUD
 
 var current: Node
+var current_id := ""
 var _held_results: Array = []   ## 빛 흐름이 끝날 때까지 미뤄 둔 하루 결과
 
 
@@ -21,7 +22,7 @@ func _ready() -> void:
 	Game.reset()
 	Clock.reset()
 	Selling.reset()
-	hud.navigate.connect(show_screen)
+	hud.navigate.connect(_on_navigate)
 	Game.game_over.connect(_on_game_over)
 	Game.day_ended.connect(_on_day_ended)
 	show_screen("shop")
@@ -46,9 +47,16 @@ func _show_day_result(summary: Dictionary) -> void:
 	Clock.set_paused("day_result", true)
 
 
+## 상단 바·집 배치도·숫자 키로 이동. 지금 있는 방이면 다시 불러오지 않는다 (만들던 물약이 취소되지 않게).
+func _on_navigate(id: String) -> void:
+	if id != current_id:
+		show_screen(id)
+
+
 func show_screen(id: String, args := {}) -> void:
-	hud.close_ledger()
+	hud.close_windows()
 	Clock.exploring = id == "explore"
+	current_id = id
 	if current:
 		current.queue_free()
 	current = load(SCREENS[id]).instantiate()

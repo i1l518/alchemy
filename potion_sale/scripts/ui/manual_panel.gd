@@ -28,7 +28,7 @@ static func open(parent: Node, tool_id: String, items: Array) -> ManualPanel:
 			p = BellowsPanel.new()
 	p.tool = tool_id
 	p.batch = items
-	p.need = int(Preprocess.tool_data(tool_id)["count"])
+	p.need = HouseLayout.manual_count(int(Preprocess.tool_data(tool_id)["count"]))
 	parent.add_child(p)
 	return p
 

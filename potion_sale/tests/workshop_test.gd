@@ -71,7 +71,7 @@ func _test_drying_text() -> void:
 	var saved := Game.drying.duplicate()
 	Game.drying.clear()
 	for minutes in [300, 100, 400, 200]:
-		Game.drying.append({"items": [Game.make_ingredient("moon_moss", 50)], "quality": 50, "done_at": Clock.total_minutes + minutes})
+		Game.drying.append({"items": [Game.make_ingredient("moon_moss", 50)], "quality": 50, "work_left": float(minutes)})   # 시작 배치: 작업실 햇빛 0칸 → 남은 양 = 남은 분
 	var spot := _spot("dryer")
 	spot._refresh()
 	var lines := spot._times.text.split("\n")

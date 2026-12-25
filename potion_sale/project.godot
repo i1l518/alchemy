@@ -32,6 +32,7 @@ window/stretch/scale_mode="integer"
 
 [gui]
 
+theme/custom_font="res://art/fonts/Galmuri9.ttf"
 theme/default_font_antialiasing=0
 theme/default_font_size=10
 

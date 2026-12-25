@@ -1,17 +1,21 @@
 class_name HUD
 extends Control
-## 위쪽 상태 줄 (날짜·시각·시간대) + 화면 이동 버튼 + 장부 + 일시정지 + 알림 기록.
+## 위쪽 상태 줄 (날짜·시각·시간대) + 집·외출 버튼 + 장부 + 일시정지 + 알림 기록.
+## 방 이동은 집 배치도(집 버튼, M 키)에서 방을 클릭하거나, 단축키 칸에 정한 숫자 키로 한다 (집 배치 명세서 7장).
 
 signal navigate(screen: String)
 
 const LOG_LINES := 3
-const BUTTON_X := 372
+const BUTTON_X := 460
 const BUTTON_STEP := 44
+const HOUSE_KEY := KEY_M
 
 var _status: Label
 var _log: Label
 var _lines: Array = []
 var _nav: Array = []
+var _house_btn: Button
+var _house: HouseWindow
 var _ledger_btn: Button
 var _ledger: GameWindow
 var _pause_btn: Button
@@ -28,11 +32,14 @@ func _ready() -> void:
 	add_child(bar)
 	_status = UI.label("", Vector2(4, 2), 10, self)
 	var x := BUTTON_X
-	for pair in [["상점", "shop"], ["작업실", "workshop"], ["침실", "bedroom"], ["외출", "outing"]]:
-		var b := UI.button(pair[0], Vector2(x, 1), func(): navigate.emit(pair[1]), self)
-		b.add_theme_font_size_override("font_size", 9)
-		_nav.append(b)
-		x += BUTTON_STEP
+	_house_btn = UI.button("집", Vector2(x, 1), toggle_house, self)
+	_house_btn.add_theme_font_size_override("font_size", 9)
+	_house_btn.focus_mode = FOCUS_NONE
+	x += BUTTON_STEP
+	var out := UI.button("외출", Vector2(x, 1), func(): navigate.emit("outing"), self)
+	out.add_theme_font_size_override("font_size", 9)
+	_nav.append(out)
+	x += BUTTON_STEP
 	_ledger_btn = UI.button("장부", Vector2(x, 1), _toggle_ledger, self)
 	_ledger_btn.add_theme_font_size_override("font_size", 9)
 	_ledger_btn.focus_mode = FOCUS_NONE
@@ -67,10 +74,44 @@ func _toggle_ledger() -> void:
 	_ledger = GameWindow.toggle(_ledger, LedgerWindow.new, self)
 
 
+## 집 배치도. 잠겨 있어도(영업·탐험 중) 열어 볼 수 있다.
+func toggle_house() -> void:
+	_house = GameWindow.toggle(_house, _make_house, self) as HouseWindow
+
+
+func _make_house() -> HouseWindow:
+	var w := HouseWindow.new()
+	w.room_chosen.connect(go_to_room)
+	return w
+
+
+## 방으로 간다 (배치도 클릭, 숫자 키). 영업·탐험 중에는 못 간다.
+func go_to_room(room_id: String) -> void:
+	if locked:
+		Game.notify("지금은 다른 방으로 갈 수 없다.")
+		return
+	close_windows()
+	navigate.emit(room_id)
+
+
 ## 방을 옮길 때 main이 부른다.
-func close_ledger() -> void:
-	if GameWindow.is_open(_ledger):
-		_ledger.close()
+func close_windows() -> void:
+	for w in [_ledger, _house]:
+		if GameWindow.is_open(w):
+			w.close()
+
+
+func _unhandled_key_input(e: InputEvent) -> void:
+	if not visible or not (e is InputEventKey) or not e.pressed or e.echo:
+		return
+	if e.keycode == HOUSE_KEY:
+		toggle_house()
+		get_viewport().set_input_as_handled()
+	elif e.keycode >= KEY_1 and e.keycode <= KEY_9:
+		var room := HouseLayout.hotkey_room(e.keycode - KEY_1)
+		if room != "":
+			go_to_room(room)
+			get_viewport().set_input_as_handled()
 
 
 func _toggle_pause() -> void:

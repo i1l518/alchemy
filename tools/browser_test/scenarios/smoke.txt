@@ -1,0 +1,8 @@
+# 도구 확인용: 상점 → 물약 창 → 배치도(M)
+shot shop
+click 24 342        # 물약 버튼
+wait 500
+shot potions
+key M
+wait 500
+shot house

@@ -33,7 +33,7 @@ static func fame_multiplier() -> float:
 
 ## 지금 영업을 시작하면 올 손님 수. 무작위 없음 → 실제 손님 수와 같다.
 static func expected_customers() -> int:
-	var n := roundi(BASE_CUSTOMERS[Clock.slot] * fame_multiplier())
+	var n := roundi(BASE_CUSTOMERS[Clock.slot] * fame_multiplier()) + HouseLayout.extra_customers()
 	if CustomRequests.due_request() != "":
 		n = maxi(n, 1)
 	return n

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="DataTable" format=3]
+
+[ext_resource type="Script" uid="uid://chh6gfw2n8kad" path="res://scripts/core/data_table.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+entries = [
+{
+"id": "night_work",
+"name": "밤샘 작업",
+"rooms": ["workshop", "bedroom"],
+"effects": {"manual_count": 0.8}
+},
+{
+"id": "potion_smell",
+"name": "약 냄새",
+"rooms": ["workshop", "shop"],
+"effects": {"customers": 1}
+},
+{
+"id": "noisy_shop",
+"name": "시끄러운 손님",
+"rooms": ["bedroom", "shop"],
+"effects": {"sleep_minutes": 60}
+}
+]

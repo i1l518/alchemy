@@ -70,7 +70,7 @@ func _test_calendar() -> void:
 	check(DebtSystem.days_left(1) == 6 and DebtSystem.days_left(5) == 2 and DebtSystem.days_left(7) == 0, "days left")
 	_start(100)
 	var notes := {}
-	Game.day_ended.connect(func(s): notes[s["day"]] = s["notes"])
+	Game.day_ended.connect(func(s): notes[s["day"]] = s["notes"].filter(func(n): return "이자" in n))   # 시세 이벤트 글은 뺀다
 	while not Game.ended:
 		if Clock.can_sleep():
 			Clock.sleep()

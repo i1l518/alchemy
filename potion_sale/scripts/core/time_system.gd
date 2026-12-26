@@ -177,6 +177,7 @@ func _end_day() -> void:
 	Selling.settle_complaints()
 	DebtSystem.end_day(day)
 	DebtSystem.warn(day + 1)
+	MarketEvents.new_day(day + 1)
 	var summary: Dictionary = Game.today.duplicate(true)
 	summary["day"] = day
 	summary["gold_end"] = Game.gold

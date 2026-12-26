@@ -8,9 +8,9 @@ entries = [
 {
 "id": "skills",
 "list": [
-{"id": "novice", "name": "서툰", "mistake": 0.45, "speed": 1.4, "wrong_potion": 0.1, "reserve_days": 0, "smart_buy": false},
-{"id": "average", "name": "보통", "mistake": 0.25, "speed": 1.0, "wrong_potion": 0.03, "reserve_days": 2, "smart_buy": true},
-{"id": "expert", "name": "잘하는", "mistake": 0.08, "speed": 0.7, "wrong_potion": 0.0, "reserve_days": 4, "smart_buy": true}
+{"id": "novice", "name": "서툰", "mistake": 0.45, "speed": 1.4, "wrong_potion": 0.1, "reserve_days": 0, "smart_buy": false, "heeds_rumors": false, "buys_info": 0.3},
+{"id": "average", "name": "보통", "mistake": 0.25, "speed": 1.0, "wrong_potion": 0.03, "reserve_days": 2, "smart_buy": true, "heeds_rumors": true, "buys_info": 1.0},
+{"id": "expert", "name": "잘하는", "mistake": 0.08, "speed": 0.7, "wrong_potion": 0.0, "reserve_days": 4, "smart_buy": true, "heeds_rumors": true, "buys_info": 1.0}
 ]
 },
 {
@@ -39,6 +39,7 @@ entries = [
 "brew_new": 60,
 "market": 15,
 "wait": 60,
+"prepare_days": 2,
 "bedtime_left": 540
 },
 {
@@ -74,6 +75,7 @@ entries = [
 "group_gap": [0.15, 0.5],
 "average_seized": [0.1, 0.5],
 "novice_seized": [0.0, 0.05, 0.4, 0.8],
+"event_income": [1.0, 1.1, 1.5, 2.5],
 "idle_ratio": [0.1, 0.4],
 "repeat": [3.0, 8.0]
 }

@@ -9,8 +9,8 @@ func show_customer(c: Dictionary) -> void:
 		child.queue_free()
 	if c.is_empty():
 		return
-	var normal: bool = c["type"] == "normal"
-	var path := "res://art/customers/%s.png" % (c["id"] if normal else "request_" + c["id"])
+	var id: String = {"normal": c.get("id", ""), "request": "request_" + c.get("id", ""), "informant": "informant"}[c["type"]]
+	var path := "res://art/customers/%s.png" % id
 	if ResourceLoader.exists(path):
 		var picture := TextureRect.new()
 		picture.texture = load(path)
@@ -18,9 +18,17 @@ func show_customer(c: Dictionary) -> void:
 		add_child(picture)
 		return
 	var box := ColorRect.new()
-	box.color = ItemIcon.placeholder_color(c["id"]).darkened(0.2)
+	box.color = ItemIcon.placeholder_color(id).darkened(0.2)
 	box.size = size
 	box.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(box)
-	var who: String = DB.customers[c["id"]]["name"] if normal else DB.custom_requests[c["id"]]["client"]
-	UI.label(who, Vector2(4, 4), box)
+	UI.label(_name_of(c), Vector2(4, 4), box)
+
+
+static func _name_of(c: Dictionary) -> String:
+	match c["type"]:
+		"normal":
+			return DB.customers[c["id"]]["name"]
+		"request":
+			return DB.custom_requests[c["id"]]["client"]
+	return Informant.NAME

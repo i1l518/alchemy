@@ -12,6 +12,7 @@ func check(cond: bool, what: String) -> void:
 
 
 func _ready() -> void:
+	DB.balance["informant"]["chance_max"] = 0.0   # 정보 상인이 우연히 와서 손님 수가 달라지지 않게
 	main = load("res://scenes/main.tscn").instantiate()
 	get_tree().root.add_child.call_deferred(main)
 	await get_tree().process_frame

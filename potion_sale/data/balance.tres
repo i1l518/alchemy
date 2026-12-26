@@ -23,5 +23,24 @@ entries = [
 {
 "id": "time",
 "last_day": 21
+},
+{
+"id": "market",
+"first_day": [5, 8],
+"gap_days": [7, 10],
+"length": 3,
+"rumor_days": 2,
+"affinity_days": [[30, 1], [60, 3]],
+"up": 1.5,
+"down": 0.6,
+"guest_up": 2.0,
+"guest_down": 0.5
+},
+{
+"id": "informant",
+"price": 5,
+"chance_base": 0.1,
+"chance_per_fame": 0.005,
+"chance_max": 0.4
 }
 ]

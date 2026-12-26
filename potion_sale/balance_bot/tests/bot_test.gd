@@ -34,6 +34,7 @@ func _ready() -> void:
 	seed(1)
 	_test_mixes()
 	_test_actions()
+	_test_market()
 	_test_curve()
 	_test_cadence()
 	_test_other_scores()
@@ -103,6 +104,34 @@ func _test_actions() -> void:
 	check(bot.ctx.log.bought.is_empty(), "keeps 24 for interest")
 
 
+## 소문을 들으면 챙기는 봇은 이틀 전부터 오를 물약을 더 원하고, 서툰 봇은 시작된 뒤에야 원한다.
+func _test_market() -> void:
+	var wants: Array = []
+	for skill in [1, 0]:
+		var bot := _bot(skill)
+		Game.items.clear()
+		Game.fame = 50.0   # 손님이 많아야 올림에 안 묻힌다
+		Game.market = {"now": "", "ends": 0, "next": "cold_snap", "starts": 9, "heard": true}
+		Clock.day = 6
+		var early: int = bot.ctx.shortage()["온기"]
+		Clock.day = 7
+		var heard: int = bot.ctx.shortage()["온기"]
+		Game.market = {"now": "cold_snap", "ends": 12, "next": "plague", "starts": 17, "heard": false}
+		wants.append([early, heard, bot.ctx.shortage()["온기"], bot.ctx.outlook_price("fire")])
+	check(wants[0][1] > wants[0][0], "average prepares after the rumor: %s" % [wants])
+	check(wants[1][1] == wants[1][0] and wants[1][2] > wants[1][1], "novice reacts only when it starts: %s" % [wants])
+	check(wants[1][3] == 1.5, "values the raised price")
+	# 정보: 이자와 정보 값 두 배가 있어야 산다
+	var rich := _bot(1)
+	Game.market = {"now": "", "ends": 0, "next": "cold_snap", "starts": 9, "heard": false}
+	Game.gold = 33
+	rich.seller._hear_out()
+	check(not Game.market["heard"], "keeps interest money")
+	Game.gold = 34
+	rich.seller._hear_out()
+	check(Game.market["heard"] and Game.gold == 29 and rich.ctx.log.info.size() == 1, "buys info")
+
+
 func _test_curve() -> void:
 	check(Rating.slope(0.35, 0.3, 0.6) > 0.8 and Rating.slope(0.7, 0.3, 0.6) == 0.0 and Rating.slope(0.1, 0.3, 0.6) == 1.0, "slope down")
 	check(is_equal_approx(Rating.slope(0.25, 0.4, 0.1), 0.5), "slope up")
@@ -158,6 +187,10 @@ func _test_pipeline() -> void:
 	for l in logs:
 		if l.who["skill"]["id"] == "average":
 			l.interest.append({"at": 7 * 1440, "due": 24, "short": 4})
+	for l in logs:   # 이벤트 사흘 동안 수입 1.5배
+		l.events.append({"at": 6 * 1440, "id": "plague", "length": 3})
+		for d in [6, 7, 8]:
+			l.income[d]["gold"] = 9
 	var folder := OS.get_user_data_dir().path_join("bot_test")
 	DirAccess.make_dir_recursive_absolute(folder)
 	check(LogFile.save(folder.path_join("part_0.log.bin"), logs), "save")
@@ -166,6 +199,7 @@ func _test_pipeline() -> void:
 	var r := TotalScore.rate(loaded, table)
 	check(r["total"] > 0.0 and r["total"] <= 100.0 and r["types"].size() == 27, "total %.1f" % r["total"])
 	check(r["group"]["parts"]["styles"] == 1.0 and r["group"]["seized"]["average"] == 1.0, "group compare")
+	check(is_equal_approx(r["group"]["event_income"], 1.5) and r["group"]["parts"]["events"] == 1.0, "event income x1.5")
 	var bad := Disqualify.reasons(loaded, r["group"], mixes)
 	check(bad.size() == 1 and "이자" in bad[0], "only the interest rule fails: %s" % [bad])
 	ReportWriter.write(folder, loaded, r, bad, table)

@@ -28,6 +28,7 @@ func _ready() -> void:
 	customer_zone.self_modulate.a = 0.0
 	_bubble = CustomerBubble.new()
 	_bubble.answered.connect(_on_answered)
+	_bubble.bought.connect(_on_info_bought)
 	add_child(_bubble)
 	var potion_button := UI.button("물약", POTION_BUTTON_POS, _toggle_potions, self)
 	potion_button.focus_mode = FOCUS_NONE
@@ -106,9 +107,14 @@ func _on_answered() -> void:
 		return
 	if c["type"] == "request":
 		CustomRequests.accept(c["id"])
-	else:
+	elif c["type"] == "normal":
 		Selling.send_away()
 	Selling.leave()
+
+
+func _on_info_bought() -> void:
+	if Selling.current.get("type", "") == "informant" and Informant.buy():
+		Selling.leave()
 
 
 func _accept_for_customer(item: Dictionary, _src: String) -> bool:

@@ -7,7 +7,7 @@ const Growth := preload("res://balance_bot/score/growth.gd")
 const NAMES := {"cadence": "업그레이드 주기", "feel": "업그레이드 체감", "growth": "수입 성장", "chore": "손질 귀찮음",
 	"ending": "엔딩까지 길이", "variety": "물약 종류 수", "balance": "균형", "boredom": "지루함"}
 const PART_NAMES := {"styles": "성향끼리 번 돈", "spending": "업그레이드 먼저 / 빚 먼저", "average_seized": "보통 봇이 이자를 못 낸 비율",
-	"novice_seized": "서툰 봇이 이자를 못 낸 비율"}
+	"novice_seized": "서툰 봇이 이자를 못 낸 비율", "events": "시세 이벤트 때 수입"}
 const WORST := 5
 
 
@@ -37,6 +37,7 @@ static func _report(logs: Array, r: Dictionary, fails: Array, settings: Dictiona
 	lines.append_array(_types(r))
 	lines.append_array(_flow(logs, r))
 	lines.append_array(_potions(logs))
+	lines.append_array(_events(logs, r["group"]))
 	lines.append_array(_group(r["group"]))
 	return "\n".join(lines) + "\n"
 
@@ -123,13 +124,33 @@ static func _potions(logs: Array) -> Array:
 	return out
 
 
+static func _events(logs: Array, g: Dictionary) -> Array:
+	var counts := {}
+	var info := 0
+	for l in logs:
+		info += l.info.size()
+		for e in l.events:
+			counts[e["id"]] = counts.get(e["id"], 0) + 1
+	var total := 0
+	for id in counts:
+		total += counts[id]
+	var out := ["", "## 시세 이벤트", ""]
+	out.append("- 한 판에 %.1f번, 정보 산 것 %.1f번" % [total / float(logs.size()), info / float(logs.size())])
+	if g["event_income"] >= 0.0:
+		out.append("- 이벤트 때 하루 수입: 평소의 %.2f배" % g["event_income"])
+	for id in counts:
+		out.append("- %s %d번" % [DB.market_events[id]["name"], counts[id]])
+	return out
+
+
 static func _group(g: Dictionary) -> Array:
 	var out := ["", "## 봇끼리 견주기", ""]
 	out.append("- 성향별 21일 수입: " + _pairs(g["styles"], "%.0f"))
 	out.append("- 돈 쓰는 방식별 결과 (돈 + 산 것 + 줄인 빚): " + _pairs(g["spending"], "%.0f"))
 	out.append("- 이자를 못 낸 비율: " + _pairs(g["seized"], "%.2f"))
 	for key in PART_NAMES:
-		out.append("- %s: %d점 / 100" % [PART_NAMES[key], roundi(g["parts"][key] * 100)])
+		var part: float = g["parts"][key]
+		out.append("- %s: %s" % [PART_NAMES[key], "채점 안 함" if part == Rating.SKIP else "%d점 / 100" % roundi(part * 100)])
 	return out
 
 

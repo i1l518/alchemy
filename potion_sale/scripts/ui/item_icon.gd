@@ -83,7 +83,15 @@ func describe() -> String:
 		tags = tag_text(PrepTags.of(item))
 	if tags != "":
 		text += "\n태그: %s" % tags
+	if item["kind"] == "potion":
+		text += "\n값: %d gold%s" % [PotionMath.price(item), _price_mark()]
 	return text
+
+
+## 시세 이벤트로 오르면 ▲, 내리면 ▼.
+func _price_mark() -> String:
+	var f := MarketEvents.price_factor(item["id"])
+	return " ▲" if f > 1.0 else (" ▼" if f < 1.0 else "")
 
 
 func _draw_quality(frame: Control) -> void:

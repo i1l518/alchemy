@@ -140,7 +140,7 @@ func _rate(pid: String, mix: Array, need: int, have: Dictionary) -> Dictionary:
 		if p["ready"] < count:
 			time += p["time"]
 	time += ceilf(count / float(Crafting.cauldron()["capacity"])) * ctx.minutes["brew_known"]
-	return {"potion": pid, "mix": mix, "count": count, "value": count * float(DB.potions[pid]["price"]) / time}
+	return {"potion": pid, "mix": mix, "count": count, "value": count * float(DB.potions[pid]["price"]) * ctx.outlook_price(pid) / time}
 
 # ---------------- 손질 ----------------
 

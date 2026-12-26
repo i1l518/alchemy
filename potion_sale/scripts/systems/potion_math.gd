@@ -13,7 +13,7 @@ static func effect(item: Dictionary) -> float:
 static func price(item: Dictionary) -> int:
 	if item["id"] == "failed":
 		return 1
-	return maxi(1, roundi(float(DB.potions[item["id"]]["price"]) * quality_factor(item["quality"])))
+	return maxi(1, roundi(float(DB.potions[item["id"]]["price"]) * quality_factor(item["quality"]) * MarketEvents.price_factor(item["id"])))
 
 
 static func has_tag(item: Dictionary, tag: String) -> bool:

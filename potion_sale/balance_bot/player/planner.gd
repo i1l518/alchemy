@@ -17,6 +17,7 @@ var buyer: Buyer
 var gatherer: Gatherer
 var _known := 0
 var _stuck := 0
+var _event := ""
 var _reason := ""
 
 
@@ -96,6 +97,10 @@ func _on_day_ended(summary: Dictionary) -> void:
 	var empty: bool = Game.items.is_empty() and Game.drying.is_empty() and summary["income"] == 0
 	_stuck = _stuck + 1 if empty else 0
 	ctx.log.stuck_days = maxi(ctx.log.stuck_days, _stuck)
+	var now: String = Game.market["now"]
+	if now != "" and now != _event:
+		ctx.log.events.append({"at": ctx.now(), "id": now, "length": int(MarketEvents.rule()["length"])})
+	_event = now
 
 
 func _on_interest(due: int, short: int) -> void:

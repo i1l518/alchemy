@@ -12,6 +12,7 @@ var custom_requests := {}
 var equipment := {}
 var dungeons := {}
 var events := {}
+var market_events := {}
 var rooms := {}
 var room_links := {}
 
@@ -27,6 +28,7 @@ func _ready() -> void:
 	equipment = _load("equipment")
 	dungeons = _load("dungeons")
 	events = _load("events")
+	market_events = _load("market_events")
 
 
 func _load(table: String) -> Dictionary:

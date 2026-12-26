@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="DataTable" format=3]
+
+[ext_resource type="Script" uid="uid://chh6gfw2n8kad" path="res://scripts/core/data_table.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+entries = [
+{
+"id": "plague",
+"name": "전염병",
+"short": "역병",
+"up": ["치유"],
+"down": ["활력"],
+"faction": "church",
+"rumor": "옆 마을에 기침병이 돈대요."
+},
+{
+"id": "early_heat",
+"name": "때 이른 더위",
+"short": "더위",
+"up": ["냉기"],
+"down": ["온기"],
+"faction": "tower",
+"rumor": "올해는 벌써 땀이 나네요."
+},
+{
+"id": "cold_snap",
+"name": "갑작스러운 한파",
+"short": "한파",
+"up": ["온기"],
+"down": ["냉기"],
+"faction": "tower",
+"rumor": "북쪽 산에 눈이 쌓였다던데요."
+},
+{
+"id": "bad_meat",
+"name": "상한 고기 소동",
+"short": "식중독",
+"up": ["해독"],
+"down": [],
+"faction": "academy",
+"rumor": "시장 고기에서 냄새가 나더라고요."
+},
+{
+"id": "rats",
+"name": "쥐 떼",
+"short": "쥐 떼",
+"up": ["독"],
+"down": ["수면"],
+"faction": "academy",
+"rumor": "곳간마다 쥐구멍이 생겼어요."
+},
+{
+"id": "festival",
+"name": "마을 축제",
+"short": "축제",
+"up": ["활력"],
+"down": ["진정"],
+"faction": "knights",
+"rumor": "곧 축제라 다들 들떴어요."
+},
+{
+"id": "dark_rumor",
+"name": "흉흉한 소문",
+"short": "괴담",
+"up": ["진정", "수면"],
+"down": ["활력"],
+"faction": "knights",
+"rumor": "밤마다 이상한 소리가 들린대요."
+}
+]

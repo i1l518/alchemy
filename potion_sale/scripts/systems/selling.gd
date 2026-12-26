@@ -12,10 +12,11 @@ const NO_POTION_FAME := -0.5
 const WRONG_FAME_EXTRA := 1.0   ## 항의 시 판매로 오른 명성에 더해 깎이는 명성
 
 static var shop_open := false   ## 영업 중
-static var current: Dictionary = {}   ## 카운터 손님. {"type": "normal", "id", "line"} 또는 {"type": "request", "id"}
+static var current: Dictionary = {}   ## 카운터 손님. {"type": "normal", "id", "line"}, {"type": "request", "id"}, {"type": "informant"}
 static var customers_left := 0   ## 아직 안 온 손님 수 (카운터 손님 제외)
 static var _slot := 0   ## 영업을 시작한 시간대
 static var _arrived := 0   ## 이번 영업에 온 손님 수
+static var _informant := false   ## 마지막에 정보 상인이 온다 (손님 수에 안 든다)
 
 
 static func reset() -> void:
@@ -24,6 +25,7 @@ static func reset() -> void:
 	customers_left = 0
 	_slot = 0
 	_arrived = 0
+	_informant = false
 
 
 static func fame_multiplier() -> float:
@@ -50,6 +52,7 @@ static func open_shop() -> void:
 	_slot = Clock.slot
 	customers_left = expected_customers()
 	_arrived = 0
+	_informant = customers_left > 0 and Informant.will_come()
 	shop_open = true
 	Clock.set_paused(PAUSE_REASON, true)
 	Game.notify("영업을 시작했다. 손님 %d명." % customers_left)
@@ -60,6 +63,9 @@ static func open_shop() -> void:
 ## 다음 손님을 부른다. 더 없으면 "영업 종료"를 기다린다.
 static func _next() -> void:
 	if customers_left <= 0:
+		if _informant:
+			_informant = false
+			current = {"type": "informant"}
 		Game.shop_changed.emit()
 		return
 	customers_left -= 1
@@ -96,20 +102,20 @@ static func close_shop() -> void:
 
 ## 일반 손님은 아는 레시피로 고칠 수 있는 증상만 말한다.
 static func _pick_customer(slot: int) -> String:
-	var total := 0
+	var total := 0.0
 	var weights := {}
 	for c in DB.customers.values():
 		if not PotionMath.tag_known(c["tag"]):
 			continue
-		var w := PREFERRED_WEIGHT if c["slots"].has(slot) else 1
+		var w := (PREFERRED_WEIGHT if c["slots"].has(slot) else 1) * MarketEvents.guest_factor(c["tag"])
 		weights[c["id"]] = w
 		total += w
-	if total == 0:
+	if total <= 0.0:
 		return ""
-	var r := randi_range(1, total)
+	var r := randf() * total
 	for id in weights:
 		r -= weights[id]
-		if r <= 0:
+		if r <= 0.0:
 			return id
 	return weights.keys()[0]
 

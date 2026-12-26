@@ -20,6 +20,7 @@ var _debt: HudStat
 var _fame: HudStat
 var _hp: HudStat
 var _customers: HudStat
+var _market: Label        ## 시세 이벤트나 소문
 var _flags: Label         ## 각성·정지
 var _log: Label
 var _lines: Array = []
@@ -66,6 +67,9 @@ func _build_stats(bar: Control) -> void:
 	_customers = HudStat.create("손님", "customer", 62)
 	for stat in [_clock, _gold, _debt, _fame, _hp, _customers]:
 		row.add_child(stat)
+	_market = UI.label("", Vector2.ZERO, row, "TitleLabel")
+	_market.size_flags_vertical = SIZE_SHRINK_CENTER
+	_market.mouse_filter = MOUSE_FILTER_PASS   # 툴팁
 	_flags = UI.label("", Vector2.ZERO, row, "TitleLabel")
 	_flags.size_flags_vertical = SIZE_SHRINK_CENTER
 
@@ -98,6 +102,9 @@ func refresh() -> void:
 	_debt.set_title("빚 (%s)" % DebtSystem.due_text(Clock.day))
 	_fame.show_text("%.1f" % Game.fame)
 	_hp.show_text(str(Game.hp))
+	_market.text = MarketEvents.short_text()
+	_market.tooltip_text = MarketEvents.long_text(Clock.day)
+	_market.visible = _market.text != ""
 	var flags: Array[String] = []
 	if Clock.stimulant_today:
 		flags.append("각성")

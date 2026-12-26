@@ -32,7 +32,7 @@ func worth_opening(must: bool) -> bool:
 	if Clock.would_faint_within(Selling.SESSION_MINUTES):
 		return false
 	var covered := 0.0
-	var share := Context.demand()
+	var share := Context.demand(MarketEvents.current())
 	for t in share:
 		if not Context.with_tag(stock, t).is_empty():
 			covered += share[t]
@@ -46,10 +46,21 @@ func open() -> void:
 		var c: Dictionary = Selling.current
 		if c["type"] == "request":
 			CustomRequests.accept(c["id"])
+		elif c["type"] == "informant":
+			_hear_out()
 		else:
 			_serve(DB.customers[c["id"]])
 		Selling.leave()
 	Selling.close_shop()
+
+
+## 정보 상인: 이자 낼 돈은 남기고, 정보 값의 두 배는 있을 때만 산다.
+func _hear_out() -> void:
+	var spare := Game.gold - DebtSystem.interest()
+	if spare < Informant.price() * 2 or randf() >= float(ctx.skill["buys_info"]):
+		return
+	if Informant.buy():
+		ctx.log.info.append({"at": ctx.now(), "price": Informant.price()})
 
 
 func _serve(customer: Dictionary) -> void:

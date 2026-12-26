@@ -31,6 +31,8 @@ var done_requests: Array = []
 var known_recipes: Array = []     ## 아는 물약 id
 var brew_log := {}                ## 제조 기록 {물약 id: [기록]} (BrewLog)
 var flags := {}                   ## 탐험 표식 (탐험이 끝나도 남음)
+var market := {}                  ## 시세 이벤트 상태 (MarketEvents)
+var affinity := {}                ## 세력 우호도 {세력 id: 수치}. 올리는 방법은 세력 시스템이 들어올 때 생긴다
 var today := {}                   ## 오늘 기록 (new_day_log 참고)
 var ended := false
 
@@ -52,6 +54,8 @@ func reset() -> void:
 	known_recipes = DB.START_RECIPES.duplicate()
 	brew_log = {}
 	flags = {}
+	affinity = {}
+	market = MarketEvents.fresh()
 	ended = false
 	_give_start_kit()
 	today = new_day_log()

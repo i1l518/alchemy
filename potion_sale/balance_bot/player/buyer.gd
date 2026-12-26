@@ -84,4 +84,5 @@ func _recipe_gain(p: Dictionary) -> float:
 	for c in DB.customers.values():
 		if p["tags"].has(c["tag"]) and not PotionMath.tag_known(c["tag"]):
 			gained += 1
-	return 0.05 + gained / float(DB.customers.size()) * 2.0
+	var gain := 0.05 + gained / float(DB.customers.size()) * 2.0
+	return gain * maxf(1.0, ctx.outlook_price(p["id"]))   # 곧 오를 물약이면 더 탐난다

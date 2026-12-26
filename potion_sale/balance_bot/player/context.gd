@@ -55,13 +55,13 @@ static func ready_part(id: String, tool: String) -> Array:
 
 # ---------------- 필요한 물약 ----------------
 
-## 지금 아는 레시피로 받는 손님 중 태그마다의 비율 {tag: 0~1}. 시간대는 가리지 않는다.
-static func demand() -> Dictionary:
+## 지금 아는 레시피로 받는 손님 중 태그마다의 비율 {tag: 0~1}. 시간대는 가리지 않는다. event = 손님을 바꾸는 시세 이벤트.
+static func demand(event: Dictionary) -> Dictionary:
 	var out := {}
 	var sum := 0.0
 	for c in DB.customers.values():
 		if PotionMath.tag_known(c["tag"]):
-			var w: float = c["slots"].size() * (Selling.PREFERRED_WEIGHT - 1) + 4
+			var w: float = (c["slots"].size() * (Selling.PREFERRED_WEIGHT - 1) + 4) * MarketEvents.factor_in(event, [c["tag"]], "guest_up", "guest_down")
 			out[c["tag"]] = out.get(c["tag"], 0.0) + w
 			sum += w
 	for t in out:
@@ -82,11 +82,24 @@ static func open_request() -> Dictionary:
 	return {}
 
 
+## 물약을 준비할 때 보는 시세 이벤트. 곧 올 것을 알고 챙기는 봇이면 다음 것, 아니면 지금 것. 없으면 {}.
+func outlook() -> Dictionary:
+	var m := Game.market
+	if skill["heeds_rumors"] and m["heard"] and m["starts"] - Clock.day <= int(minutes["prepare_days"]):
+		return DB.market_events[m["next"]]
+	return DB.market_events.get(m["now"], {})
+
+
+## 준비할 이벤트에서 이 물약 값에 곱해질 수.
+func outlook_price(potion_id: String) -> float:
+	return MarketEvents.factor_in(outlook(), DB.potions[potion_id]["tags"], "up", "down")
+
+
 ## 태그마다 더 필요한 물약 수. 0 이하인 태그는 빠진다.
 func shortage() -> Dictionary:
 	var stock := potions()
 	var want := {}
-	var share := demand()
+	var share := demand(outlook())
 	for t in share:
 		want[t] = ceilf(share[t] * session_size() * float(style["stock"]))
 	if int(style["bag"]) >= 3:   # 탐험에 들고 갈 몫

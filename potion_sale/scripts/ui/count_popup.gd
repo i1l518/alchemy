@@ -3,7 +3,7 @@ extends Control
 ## 「몇 개 쓸까?」 팝업. 화면 전체를 덮어 뒤를 막고, − n + 로 min_value~max_value 중 고른다.
 ## describe(n)이 있으면 숫자 아래에 설명(예: 결과 개수)을 보여 준다.
 
-const BOX := Rect2(220, 126, 200, 94)
+const BOX := Rect2(210, 120, 220, 114)
 
 var title := ""
 var max_value := 1
@@ -40,10 +40,10 @@ func _ready() -> void:
 	_num = UI.label("", Vector2(88, 28), 12, box)
 	UI.button("+", Vector2(136, 26), func(): _set_value(_value + 1), box)
 	_desc = UI.label("", Vector2(8, 44), 8, box)
-	UI.button("확인", Vector2(40, 64), func():
+	UI.button("확인", Vector2(40, 86), func():
 		on_ok.call(_value)
 		queue_free(), box)
-	UI.button("취소", Vector2(112, 64), queue_free, box)
+	UI.button("취소", Vector2(112, 86), queue_free, box)
 	_set_value(max_value)
 
 

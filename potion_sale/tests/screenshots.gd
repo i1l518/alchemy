@@ -46,13 +46,16 @@ func _ready() -> void:
 	_save(out, "panel_bellows")
 	main.show_screen("workshop")
 	await _wait()
-	var herbs: Array = []
-	for i in 2:
-		herbs.append(Game.make_ingredient("red_herb", 60))
-		herbs[i]["processed"] = true
-		Game.add_item(herbs[i])
-	main.current.station.guide.start("healing", 2, herbs)
-	main.current.station.guide.put_in_cauldron(herbs[0])
+	var herb: Dictionary = Game.make_ingredient("red_herb", 60)
+	herb["processed"] = true
+	herb["prep"] = 70
+	herb["tool"] = "pot"
+	var honey: Dictionary = Game.make_ingredient("forest_honey", 50)
+	Game.add_item(herb)
+	Game.add_item(honey)
+	main.current.station.set_goal("healing")
+	var pot: PotPanel = main.current.station.open_pot()
+	pot._put(herb)
 	Clock.advance(15 * 60)
 	for child in main.get_children():
 		if child is DayResult:

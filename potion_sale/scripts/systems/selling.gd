@@ -123,7 +123,7 @@ static func try_sell(item: Dictionary, customer_id: String) -> String:
 		return "물약만 팔 수 있다."
 	var right := PotionMath.has_tag(item, c["tag"])
 	if right and item["quality"] < c["min_quality"]:
-		return "\"품질이 너무 낮네요. %d 이상이어야 해요.\"" % c["min_quality"]
+		return "\"품질이 너무 낮네요. %s 이상이어야 해요.\"" % Quality.name_of(c["min_quality"])
 	var p := PotionMath.price(item)
 	Game.remove_item(item)
 	Game.add_gold(p)

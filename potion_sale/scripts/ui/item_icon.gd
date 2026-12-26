@@ -1,8 +1,11 @@
 class_name ItemIcon
 extends Control
 ## 아이템 아이콘 하나. 끌어다 놓을 수 있다. 그림이 없으면 색 박스 + 글자 임시 그림.
+## 품질은 칸 테두리 색과 점 1~5개로 보여 준다 (물약 제조·품질 명세서 3장).
 
 const SIZE := Vector2(32, 32)
+const DOT := 2.0
+const DARK := Color("433455")
 
 var item: Dictionary
 var source := "inventory"
@@ -22,7 +25,7 @@ static func texture_for(it: Dictionary) -> Texture2D:
 	var path: String
 	if it["kind"] == "potion":
 		path = "res://art/potions/%s.png" % it["id"]
-	elif it.get("processed", false) and DB.ingredients[it["id"]]["tool"] != "":
+	elif it.get("processed", false) and DB.ingredients[it["id"]]["needs_prep"]:
 		path = "res://art/ingredients/%s_processed.png" % it["id"]
 	else:
 		path = "res://art/ingredients/%s.png" % it["id"]
@@ -36,15 +39,20 @@ static func placeholder_color(id: String) -> Color:
 	return Color.from_hsv(h, 0.55, 0.85)
 
 
+## 태그 수치를 한 줄로: "치유 +3, 독 -1".
+static func tag_text(sum: Dictionary) -> String:
+	var lines: Array = []
+	for t in sum:
+		if sum[t] != 0:
+			lines.append("%s %+d" % [t, sum[t]])
+	return ", ".join(lines)
+
+
 func _ready() -> void:
 	custom_minimum_size = SIZE
 	size = SIZE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE if passive else Control.MOUSE_FILTER_STOP
-	tooltip_text = DB.item_name(item)
-	if show_quality:
-		tooltip_text += "\n품질 %d" % item["quality"]
-	if item["kind"] == "potion" and not DB.potions[item["id"]]["tags"].is_empty():
-		tooltip_text += "\n태그: %s" % ", ".join(DB.potions[item["id"]]["tags"])
+	tooltip_text = describe()
 	var tex := texture_for(item)
 	if tex:
 		var tr := TextureRect.new()
@@ -55,42 +63,69 @@ func _ready() -> void:
 		add_child(tr)
 	else:
 		_add_placeholder()
-	if not show_quality:
-		return
-	var q := Label.new()
-	q.text = str(item["quality"])
-	q.add_theme_font_size_override("font_size", 8)
-	q.add_theme_color_override("font_outline_color", Color.BLACK)
-	q.add_theme_constant_override("outline_size", 3)
-	q.position = Vector2(1, 20)
-	q.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(q)
+	if item.get("tool", "") != "":
+		_add_tool_mark()
+	if show_quality:
+		var frame := Control.new()   # 그림보다 앞에 그린다
+		frame.size = SIZE
+		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		frame.draw.connect(_draw_quality.bind(frame))
+		add_child(frame)
+
+
+## 마우스를 올렸을 때 나오는 글.
+func describe() -> String:
+	var text := DB.item_name(item)
+	if show_quality:
+		text += "\n%s: %s" % ["품질" if item["kind"] == "potion" else "재료", Quality.name_of(item["quality"])]
+		if item.get("prep", -1) >= 0:
+			text += "\n손질: %s" % Quality.name_of(item["prep"])
+	var tags := ""
+	if item["kind"] == "potion":
+		tags = ", ".join(DB.potions[item["id"]]["tags"])
+	else:
+		tags = tag_text(PrepTags.of(item))
+	if tags != "":
+		text += "\n태그: %s" % tags
+	return text
+
+
+func _draw_quality(frame: Control) -> void:
+	var grade := Quality.grade_of(item["quality"])
+	frame.draw_rect(Rect2(Vector2.ONE, SIZE - Vector2(2, 2)), Quality.COLORS[grade], false, 2.0)
+	var w := (grade + 1) * (DOT + 2.0) + 2.0
+	frame.draw_rect(Rect2(SIZE.x - w - 2.0, SIZE.y - 8.0, w, 6.0), DARK)
+	for i in grade + 1:
+		frame.draw_rect(Rect2(SIZE.x - w + i * (DOT + 2.0), SIZE.y - 6.0, DOT, DOT), Quality.COLORS[grade])
 
 
 func _add_placeholder() -> void:
+	var rect := Rect2(6, 2, 20, 28) if item["kind"] == "potion" else Rect2(2, 2, 28, 28)
 	var box := ColorRect.new()
 	box.color = placeholder_color(item["id"])
-	box.position = Vector2(2, 2)
-	box.size = SIZE - Vector2(4, 4)
+	box.position = rect.position
+	box.size = rect.size
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if item["kind"] == "potion":
-		box.position = Vector2(6, 2)
-		box.size = Vector2(20, 28)
 	add_child(box)
 	var l := Label.new()
 	l.text = DB.item_name(item).substr(0, 2)
+	l.position = Vector2(4, 9)
 	l.add_theme_font_size_override("font_size", 8)
 	l.add_theme_color_override("font_color", Color.BLACK)
-	l.position = Vector2(4, 3)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(l)
-	if item["kind"] == "ingredient" and item["processed"] and DB.ingredients[item["id"]]["tool"] != "":
-		var mark := ColorRect.new()
-		mark.color = Color.WHITE
-		mark.position = Vector2(24, 2)
-		mark.size = Vector2(6, 6)
-		mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(mark)
+
+
+## 손질한 도구 표시 (왼쪽 위). 그림이 나오기 전까지는 도구 이름 첫 글자.
+func _add_tool_mark() -> void:
+	var back := ColorRect.new()
+	back.color = DARK
+	back.position = Vector2(2, 2)
+	back.size = Vector2(10, 10)
+	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(back)
+	var l := UI.label(Preprocess.TOOL_NAMES[item["tool"]].substr(0, 1), Vector2(1, -1), 8, back)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
 func _get_drag_data(_pos: Vector2) -> Variant:

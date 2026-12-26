@@ -4,14 +4,14 @@ extends RefCounted
 ## 선택지 종류: potion(태그 물약으로 판정) / bare(맨몸 25%) / give(물약을 주면 성공, 판정 없음)
 ##              / free(그냥 받음) / pass(지나치기)
 ## 판정 성공률 = 50% + (효과 − 난이도) × 2%  (5~95%), 맨몸 25%. 중독이면 다음 판정 -10%.
-## 재료 품질 = 성공률 ± 10 (맨몸 -10). give는 준 물약 품질, free는 FREE_QUALITY ± 10.
+## 재료 품질 = 성공률이 들어가는 단계 (무작위 없음). give는 준 물약 품질, free는 FREE_QUALITY.
 ## HP가 0이 되면 탐험이 끝나고 이번에 얻은 재료를 잃는다.
 ## 이벤트 1장 = 게임 시간 event_minutes (보통 1시간, 보스 2시간). 안 잔 채 06:00이 되면 기절 (시간 명세서 4장).
 ## 표식(Game.flags)은 탐험이 끝나도 남는다. 표식이 생기면 그 후속 카드가 다음 탐험에 반드시 1장 나온다.
 
 const BARE_CHANCE := 25
 const POISON_PENALTY := 10
-const FREE_QUALITY := 60
+const FREE_QUALITY := 50
 
 var dungeon: Dictionary
 var deck: Array = []
@@ -171,13 +171,11 @@ func _give_reward(ev: Dictionary, choice: Dictionary, potion: Dictionary, rate: 
 	var q: int
 	match choice["kind"]:
 		"give":
-			q = potion["quality"] if choice.get("quality", "") == "potion" else FREE_QUALITY + randi_range(-10, 10)
+			q = potion["quality"] if choice.get("quality", "") == "potion" else FREE_QUALITY
 		"free":
-			q = FREE_QUALITY + randi_range(-10, 10)
-		"bare":
-			q = rate + randi_range(-10, 10) - 10
+			q = FREE_QUALITY
 		_:
-			q = rate + randi_range(-10, 10)
+			q = rate
 	var reward: Array = choice.get("reward", ev["reward"])
 	for pair in reward:
 		var n: int = pair[1]
@@ -227,7 +225,7 @@ func _finish_boss(lines: Array) -> void:
 func _gain(id: String, n: int, q: int, lines: Array) -> void:
 	for i in n:
 		gathered.append(Game.make_ingredient(id, q))
-	lines.append("%s ×%d 획득 (품질 %d)" % [DB.ingredients[id]["name"], n, clampi(q, 1, 100)])
+	lines.append("%s ×%d 획득 (%s)" % [DB.ingredients[id]["name"], n, Quality.name_of(q)])
 
 
 func _time_material() -> String:

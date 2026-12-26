@@ -1,5 +1,5 @@
 extends Control
-## 외출 화면. 가방에 물약(최대 4개)을 담고 탐험지를 골라 출발. 오른쪽은 시장(장비 구매).
+## 외출 화면. 가방에 물약(최대 4개)을 담고 탐험지를 골라 출발. 오른쪽은 시장(장비와 레시피 구매).
 ## 안 잔 채 탐험이 06:00을 넘길 것 같으면 경고하고, 그래도 나갈 수 있다.
 
 signal request_screen(id: String, args: Dictionary)
@@ -9,6 +9,7 @@ var bag: Array = []
 var _bag_row: HBoxContainer
 var _dungeon_btns := {}
 var _market_box: VBoxContainer
+var _market_recipes := false   ## 시장에서 레시피를 보는 중
 
 
 func _ready() -> void:
@@ -86,11 +87,18 @@ func _go(run: Exploration) -> void:
 
 func _build_market() -> void:
 	var p := UI.panel(Rect2(392, 52, 232, 174), self)
-	UI.label("시장 - 장비", Vector2(6, 2), 10, p)
+	UI.label("시장", Vector2(6, 2), 10, p)
+	UI.button("장비", Vector2(120, 1), _show_market.bind(false), p)
+	UI.button("레시피", Vector2(168, 1), _show_market.bind(true), p)
 	_market_box = VBoxContainer.new()
-	_market_box.position = Vector2(6, 20)
+	_market_box.position = Vector2(6, 24)
 	_market_box.add_theme_constant_override("separation", 1)
 	p.add_child(_market_box)
+	_refresh_market()
+
+
+func _show_market(recipes: bool) -> void:
+	_market_recipes = recipes
 	_refresh_market()
 
 
@@ -99,10 +107,22 @@ func _refresh_market() -> void:
 		return
 	for c in _market_box.get_children():
 		c.queue_free()
+	if _market_recipes:
+		for p in Market.recipes_for_sale():
+			_market_button("%s [%s]  %d gold" % [p["name"], ", ".join(p["tags"]), p["recipe_price"]], p["recipe_price"],
+				"만드는 법은 사면 레시피북에 나온다", Market.buy_recipe.bind(p["id"]))
+		if _market_box.get_children().all(func(c): return c.is_queued_for_deletion()):
+			_market_box.add_child(UI.label("살 수 있는 레시피가 없다.", Vector2.ZERO, 9))
+		return
 	for e in Market.next_items():
-		var b := Button.new()
-		b.add_theme_font_size_override("font_size", 9)
-		b.text = "%s  %d gold" % [e["name"], e["price"]]
-		b.disabled = Game.gold < e["price"]
-		b.pressed.connect(Market.buy.bind(e["id"]))
-		_market_box.add_child(b)
+		_market_button("%s  %d gold" % [e["name"], e["price"]], e["price"], Market.compare_text(e["id"]), Market.buy.bind(e["id"]))
+
+
+func _market_button(text: String, price: int, tooltip: String, on_press: Callable) -> void:
+	var b := Button.new()
+	b.add_theme_font_size_override("font_size", 9)
+	b.text = text
+	b.tooltip_text = tooltip
+	b.disabled = Game.gold < price
+	b.pressed.connect(on_press)
+	_market_box.add_child(b)

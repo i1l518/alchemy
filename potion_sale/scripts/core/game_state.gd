@@ -1,6 +1,7 @@
 extends Node
 ## 플레이어 상태 자동로드 (Game). 돈·빚·명성·HP·인벤토리·장비.
-## 아이템 = {"kind": "ingredient"|"potion", "id": String, "quality": int, "processed": bool}
+## 아이템 = {"kind": "ingredient"|"potion", "id": String, "quality": int, "processed": bool, "prep": int, "tool": String}
+## quality는 단계마다 정해진 숫자 (Quality). prep은 손질 점수, 손질 전이거나 손질이 필요 없으면 -1. tool은 손질한 도구, 없으면 "".
 ## 하루 기록(today)은 새벽이 끝날 때 하루 결과 화면에 보여 주고 비운다.
 
 signal changed
@@ -20,7 +21,7 @@ var fame := 0.0
 var earned := 0
 var hp := MAX_HP
 var items: Array = []        ## 서랍 속 재료와 물약
-var drying: Array = []       ## 건조대 위 묶음 {"items", "quality", "work_left"} (남은 기본 건조 분)
+var drying: Array = []       ## 건조대 위 묶음 {"items", "quality", "prep", "work_left"} (남은 기본 건조 분)
 var house := {}              ## 집 배치 {방 id: {"x", "y", "rot"}} (HouseLayout)
 var hotkeys: Array = []      ## 단축키 칸 9개, 방 id 또는 ""
 var cauldron: Array = []     ## 솥에 넣어 둔 재료
@@ -28,6 +29,7 @@ var equip := START_EQUIP.duplicate()
 var active_requests: Array = []   ## {"id"}
 var done_requests: Array = []
 var known_recipes: Array = []     ## 아는 물약 id
+var brew_log := {}                ## 제조 기록 {물약 id: [기록]} (BrewLog)
 var flags := {}                   ## 탐험 표식 (탐험이 끝나도 남음)
 var today := {}                   ## 오늘 기록 (new_day_log 참고)
 var ended := false
@@ -48,6 +50,7 @@ func reset() -> void:
 	active_requests = []
 	done_requests = []
 	known_recipes = DB.START_RECIPES.duplicate()
+	brew_log = {}
 	flags = {}
 	ended = false
 	_give_start_kit()
@@ -57,7 +60,7 @@ func reset() -> void:
 
 ## 시작 지급품 (명세서 7-2). 품질 50, 손질 안 됨.
 func _give_start_kit() -> void:
-	for pair in [["red_herb", 3], ["antidote_herb", 2], ["fire_stone", 2]]:
+	for pair in [["red_herb", 3], ["antidote_herb", 2], ["fire_stone", 2], ["forest_honey", 3]]:
 		for i in pair[1]:
 			items.append(make_ingredient(pair[0], 50))
 	for i in 2:
@@ -107,12 +110,12 @@ func remove_item(item: Dictionary) -> bool:
 
 
 func make_ingredient(id: String, quality: int) -> Dictionary:
-	var processed: bool = DB.ingredients[id]["tool"] == ""
-	return {"kind": "ingredient", "id": id, "quality": clampi(quality, 1, 100), "processed": processed}
+	return {"kind": "ingredient", "id": id, "quality": Quality.snap(quality),
+		"processed": not DB.ingredients[id]["needs_prep"], "prep": -1, "tool": ""}
 
 
 func make_potion(id: String, quality: int) -> Dictionary:
-	return {"kind": "potion", "id": id, "quality": clampi(quality, 1, 100)}
+	return {"kind": "potion", "id": id, "quality": Quality.snap(quality)}
 
 
 func add_gold(amount: int) -> void:

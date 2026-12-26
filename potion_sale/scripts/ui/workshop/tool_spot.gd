@@ -1,6 +1,7 @@
 class_name ToolSpot
 extends DropSpot
 ## 손질 도구 하나 (칼·절구·냄비·건조대). 재료를 놓으면 개수를 고르고 손질을 시작한다.
+## 누르면 넣을 재료 창(ToolWindow)이 옆에 뜬다.
 ## 도구 설명은 마우스를 올리면 나온다. 건조대는 남은 시간을 그림 아래에 늘 보여 준다.
 
 const TIMES_SHOWN := 3    ## 건조대 아래에 보여 줄 묶음 수. 나머지는 "외 n묶음", 전체는 설명에서 본다
@@ -8,6 +9,8 @@ const TIMES_Y := 40.0
 
 var tool := ""
 var host: Control         ## 개수 창과 조작 패널을 띄울 화면
+var plan: Callable = func(): return {}   ## 레시피북에서 고른 제조 기록 (없으면 {})
+var _window: GameWindow
 var _times: Label
 
 
@@ -24,6 +27,8 @@ func _ready() -> void:
 	accept = func(it, src): return src == "inventory" and it["kind"] == "ingredient" and not it["processed"]
 	suits = _suits
 	on_drop = func(it, _src): _on_item(it)
+	mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	gui_input.connect(_on_input)
 	if tool == "dryer":
 		_times = UI.label("", Vector2(2, TIMES_Y), 8, self)
 		_times.add_theme_color_override("font_outline_color", Color.BLACK)
@@ -34,15 +39,20 @@ func _ready() -> void:
 	_refresh()
 
 
-## 맞는 도구이고 개수도 충분한가. 아니어도 놓을 수는 있고, 놓으면 이유를 알려 준다.
+func _on_input(e: InputEvent) -> void:
+	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and e.pressed:
+		_window = GameWindow.toggle(_window, func(): return ToolWindow.create(tool, Rect2(position, size), plan.call()), host)
+
+
+## 손질할 수 있고 개수도 충분한가. 아니어도 놓을 수는 있고, 놓으면 이유를 알려 준다.
 func _suits(item: Dictionary) -> bool:
-	if Preprocess.check(item, tool) != "":
+	if Preprocess.check(item) != "":
 		return false
 	return Preprocess.max_input(item, tool) >= (1 if tool == "dryer" else Preprocess.min_input(tool))
 
 
 func _on_item(item: Dictionary) -> void:
-	var err := Preprocess.check(item, tool)
+	var err := Preprocess.check(item)
 	if err != "":
 		Game.notify(err)
 	elif tool == "dryer":
@@ -58,7 +68,7 @@ func _ask_drying(item: Dictionary) -> void:
 		return
 	CountPopup.open(host, "%s 몇 개 널까?" % _name_of(item), maxv,
 		func(n): Preprocess.start_drying(Preprocess.pick(item, n)), 1,
-		func(n): return "%s 뒤 %d개 (품질 %d)" % [Clock.duration_text(Preprocess.dry_time(Preprocess.tool_data(tool)["dry_minutes"])), n, Preprocess.result_quality(Preprocess.pick(item, n), tool)])
+		func(n): return "%s 뒤 %d개 (재료 %s)\n%s" % [Clock.duration_text(Preprocess.dry_time(Preprocess.tool_data(tool)["dry_minutes"])), n, Quality.name_of(Preprocess.result_quality(Preprocess.pick(item, n))), _tag_change(item)])
 
 
 func _ask_manual(item: Dictionary) -> void:
@@ -69,7 +79,13 @@ func _ask_manual(item: Dictionary) -> void:
 		return
 	CountPopup.open(host, "%s 몇 개 넣을까?" % _name_of(item), maxv,
 		func(n): ManualPanel.open(host, tool, Preprocess.pick(item, n)), minv,
-		func(n): return "→ %d개 (품질 %d)" % [Preprocess.output_count(tool, n), Preprocess.result_quality(Preprocess.pick(item, n), tool)])
+		func(n): return "→ %d개 (재료 %s)\n%s" % [Preprocess.output_count(tool, n), Quality.name_of(Preprocess.result_quality(Preprocess.pick(item, n))), _tag_change(item)])
+
+
+## 손질하면 바뀔 태그.
+func _tag_change(item: Dictionary) -> String:
+	var tags: Dictionary = DB.ingredients[item["id"]]["tags"]
+	return "지금: %s\n손질 뒤: %s" % [ItemIcon.tag_text(tags), ItemIcon.tag_text(PrepTags.apply(tags, tool))]
 
 
 func _name_of(item: Dictionary) -> String:
@@ -80,13 +96,14 @@ func _refresh() -> void:
 	if not is_inside_tree():
 		return
 	var e := Preprocess.tool_data(tool)
-	var text: String = e["name"]
+	var text := "%s\n%s" % [e["name"], PrepTags.EFFECT_TEXT[tool]]
 	if tool == "dryer":
 		text += "\n%s, 한 번에 %d개" % [Clock.duration_text(Preprocess.dry_time(e["dry_minutes"])), e["capacity"]]
+		text += "\n손질 %s" % Quality.name_of(int(e["score"]))
 	else:
 		text += "\n%d%s, 나오는 양 ×%s" % [HouseLayout.manual_count(int(e["count"])), "바퀴" if tool == "mortar" else "번", str(e["yield"])]
-	if e["bonus"] > 0:
-		text += "\n품질 +%d" % e["bonus"]
+		if e["ease"] > 0:
+			text += "\n실수 여유 +%d" % e["ease"]
 	if _times:
 		var lines := _drying_lines()
 		var shown := lines.slice(0, TIMES_SHOWN)

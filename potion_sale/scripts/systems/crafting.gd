@@ -1,68 +1,106 @@
 class_name Crafting
-## 솥 제작. 재료 종류 조합으로 아는 레시피를 찾고 (모르는 조합은 실패한 물약), 같은 조합을 여러 벌 넣으면 솥 용량만큼 한 번에 만든다.
-## 물약 품질 = 재료 품질 평균 × 솥 배율 (+ 골렘 핵이면 +20), 최대 100
+## 솥 제작 (물약 제조·품질 명세서 2~3장). 재료의 태그 수치를 더해 모든 태그가 범위 안인 물약이 나온다.
+## 레시피를 안 배웠어도 만들어진다. 품질 = (재료 + 손질) ÷ 2. 같은 재료는 한 번만 들어간다 (PotSession).
+
+const OTHER_MAX := 2       ## 물약의 범위(ranges)에 안 적힌 태그는 이 수치까지만
+const NO_LIMIT := 99       ## 범위의 최대가 이 이상이면 위로 제한 없음
+const MIN_KINDS := 2
+const MAX_KINDS := 4
 
 
 static func cauldron() -> Dictionary:
 	return DB.equipment[Game.equip["cauldron"]]
 
 
-## 솥에 넣은 재료 목록으로 결과를 미리 계산한다. {"potion": id, "count": n, "quality": q, "error": ""}
-static func preview(contents: Array) -> Dictionary:
-	if contents.is_empty():
-		return {"error": "솥이 비어 있다."}
-	var counts := {}
-	var catalysts := 0
-	var total_q := 0.0
-	var n_q := 0
-	var unprocessed := false
+## 여러 개를 만들 때 함께 묶이는가: 재료와 손질한 도구가 모두 같다.
+static func same_part(a: Dictionary, b: Dictionary) -> bool:
+	return a["id"] == b["id"] and a["tool"] == b["tool"]
+
+
+## 재료마다 하나씩. 여러 개를 만들어도 태그는 한 벌만 센다.
+static func one_set(contents: Array) -> Array:
+	var out: Array = []
 	for item in contents:
-		if not item["processed"]:
-			unprocessed = true
-		if DB.ingredients[item["id"]].get("catalyst", false):
-			catalysts += 1
-			continue
-		counts[item["id"]] = counts.get(item["id"], 0) + 1
-		total_q += item["quality"]
-		n_q += 1
-	if unprocessed or counts.is_empty():
-		return {"potion": "failed", "count": 1, "quality": 1, "error": ""}
-	var recipe_id := _find_recipe(counts.keys())
-	var sets: int = counts.values()[0]
-	for c in counts.values():
-		if c != sets:
-			recipe_id = ""
-	if recipe_id == "":
-		return {"potion": "failed", "count": 1, "quality": 1, "error": ""}
-	var cap: int = cauldron()["capacity"]
-	if sets > cap:
-		return {"error": "%s은(는) 한 번에 %d개까지만 만들 수 있다." % [cauldron()["name"], cap]}
-	if catalysts > 1:
-		return {"error": "골렘 핵은 한 번에 하나만 넣는다."}
-	var q := total_q / n_q * float(cauldron()["multiplier"])
-	if catalysts == 1:
-		q += 20
-	return {"potion": recipe_id, "count": sets, "quality": clampi(roundi(q), 1, 100), "error": ""}
+		if not out.any(func(o): return same_part(o, item)):
+			out.append(item)
+	return out
 
 
-static func brew(contents: Array) -> Dictionary:
-	var r := preview(contents)
-	if r["error"] != "":
-		return r
-	for i in r["count"]:
-		Game.add_item(Game.make_potion(r["potion"], r["quality"]))
-	return r
+static func tag_sum(contents: Array) -> Dictionary:
+	var sum := {}
+	for item in one_set(contents):
+		var tags := PrepTags.of(item)
+		for t in tags:
+			sum[t] = sum.get(t, 0) + int(tags[t])
+	return sum
 
 
-static func _find_recipe(ids: Array) -> String:
-	for p in DB.potions.values():
-		var rec: Array = p["recipe"]
-		if rec.is_empty() or rec.size() != ids.size() or not Game.known_recipes.has(p["id"]):
-			continue
-		var ok := true
-		for id in ids:
-			if not rec.has(id):
-				ok = false
-		if ok:
-			return p["id"]
+## 태그 하나의 허용 범위 [최소, 최대]. 적히지 않은 태그는 최소가 없다.
+static func range_of(potion_id: String, tag: String) -> Array:
+	return DB.potions[potion_id]["ranges"].get(tag, [-NO_LIMIT, OTHER_MAX])
+
+
+static func tag_ok(potion_id: String, tag: String, value: int) -> bool:
+	var r := range_of(potion_id, tag)
+	return value >= r[0] and value <= r[1]
+
+
+static func matches(potion_id: String, sum: Dictionary) -> bool:
+	var ranges: Dictionary = DB.potions[potion_id]["ranges"]
+	if ranges.is_empty():
+		return false
+	for t in ranges:
+		if not tag_ok(potion_id, t, sum.get(t, 0)):
+			return false
+	for t in sum:
+		if not tag_ok(potion_id, t, sum[t]):
+			return false
+	return true
+
+
+## 이 재료들로 만들어지는 물약 id. 없으면 "".
+static func find_potion(contents: Array) -> String:
+	var kinds := one_set(contents).size()
+	if kinds < MIN_KINDS or kinds > MAX_KINDS:
+		return ""
+	var sum := tag_sum(contents)
+	for id in DB.potions:
+		if matches(id, sum):
+			return id
 	return ""
+
+
+## 조건 글: "치유 3 이상, 나머지 2 이하".
+static func condition_text(potion_id: String) -> String:
+	var parts: Array = []
+	var ranges: Dictionary = DB.potions[potion_id]["ranges"]
+	for t in ranges:
+		var r: Array = ranges[t]
+		parts.append("%s %d 이상" % [t, r[0]] if r[1] >= NO_LIMIT else "%s %d~%d" % [t, r[0], r[1]])
+	parts.append("나머지 %d 이하" % OTHER_MAX)
+	return ", ".join(parts)
+
+
+## 결과를 계산한다. sets = 한꺼번에 만드는 개수. {"potion", "count", "quality", "material", "prep", "total"}
+## 손질이 필요 없는 재료(prep -1)는 손질 평균에서 뺀다. 전부 그러면 prep은 -1이고 재료 점수만 쓴다.
+static func evaluate(contents: Array, sets: int) -> Dictionary:
+	var pid := find_potion(contents)
+	if pid == "":
+		return {"potion": "failed", "count": 1, "quality": Quality.VALUES[0], "material": 0, "prep": -1, "total": 0}
+	var prepped := contents.filter(func(i): return i["prep"] >= 0)
+	var material := _average(contents, "quality")
+	var total := material
+	var prep := -1.0
+	if not prepped.is_empty():
+		prep = _average(prepped, "prep")
+		total = (material + prep) / 2.0
+	var points := clampi(roundi(total), 1, 100)
+	return {"potion": pid, "count": sets, "quality": Quality.snap(points), "material": roundi(material),
+		"prep": roundi(prep), "total": points}
+
+
+static func _average(list: Array, key: String) -> float:
+	var sum := 0.0
+	for i in list:
+		sum += i[key]
+	return sum / list.size()

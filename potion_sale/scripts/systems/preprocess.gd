@@ -1,7 +1,8 @@
 class_name Preprocess
-## 전처리. 전처리 명세서.md (v0.4)
+## 전처리. 전처리 명세서.md (v0.5). 어떤 도구로든 손질할 수 있고, 도구마다 태그가 다르게 바뀐다 (PrepTags).
 ## 같은 재료 여러 개를 한 번에 넣는다. 결과 개수 = 넣은 개수 × 나오는 양 (버림), 1 이상일 때만 시작.
-## 결과 품질 = 넣은 재료 품질 평균 + 도구 품질 보너스 (최대 100).
+## 재료 단계는 그대로다 (다른 단계를 섞으면 평균을 넘지 않는 단계). 손질 점수(prep)는 조작 점수가 들어간 단계의 숫자,
+## 건조대는 등급마다 정해진 점수 (물약 제조·품질 명세서 4장).
 ## 칼·절구·냄비는 수동 조작 패널을 끝내면 완성. 건조대는 게임 시간이 지나면 완성.
 
 const MAX_BATCH := 10
@@ -33,15 +34,14 @@ static func dryer_room() -> int:
 	return int(tool_data("dryer")["capacity"]) - used
 
 
-## 이 재료를 이 도구로 손질할 수 있나. 안 되면 이유.
-static func check(item: Dictionary, tool: String) -> String:
+## 이 재료를 손질할 수 있나. 안 되면 이유. 도구는 가리지 않는다.
+static func check(item: Dictionary) -> String:
 	if item["kind"] != "ingredient":
 		return "물약은 손질할 수 없다."
+	if not DB.ingredients[item["id"]]["needs_prep"]:
+		return "%s은(는) 손질하지 않고 바로 솥에 넣는다." % DB.ingredients[item["id"]]["name"]
 	if item["processed"]:
 		return "이미 손질한 재료다."
-	var need: String = DB.ingredients[item["id"]]["tool"]
-	if need != tool:
-		return "%s은(는) %s(으)로 손질해야 한다." % [DB.ingredients[item["id"]]["name"], TOOL_NAMES.get(need, need)]
 	return ""
 
 
@@ -66,36 +66,37 @@ static func pick(item: Dictionary, n: int) -> Array:
 	return same_items(item).slice(0, n)
 
 
-static func result_quality(batch: Array, tool: String) -> int:
+static func result_quality(batch: Array) -> int:
 	var sum := 0
 	for i in batch:
 		sum += i["quality"]
-	var avg := roundi(float(sum) / batch.size())
-	return clampi(avg + int(tool_data(tool)["bonus"]), 1, 100)
+	return Quality.snap_down(float(sum) / batch.size())
 
 
-## 수동 조작을 끝냈을 때: 재료를 빼고 결과를 넣는다.
-static func finish_manual(batch: Array, tool: String) -> void:
+## 수동 조작을 끝냈을 때: 재료를 빼고 결과를 넣는다. score = 조작 점수 (CraftScore).
+static func finish_manual(batch: Array, tool: String, score: int) -> void:
 	var out := output_count(tool, batch.size())
-	var q := result_quality(batch, tool)
+	var q := result_quality(batch)
 	var id: String = batch[0]["id"]
 	for i in batch:
 		Game.remove_same(Game.items, i)
 	for k in out:
 		var it := Game.make_ingredient(id, q)
 		it["processed"] = true
+		it["prep"] = Quality.snap(score)
+		it["tool"] = tool
 		Game.items.append(it)
-	Game.notify("%s %d개 → 손질 %d개 (품질 %d)" % [DB.ingredients[id]["name"], batch.size(), out, q])
+	Game.notify("%s %d개 → %d개. 손질 %s" % [DB.ingredients[id]["name"], batch.size(), out, Quality.name_of(score)])
 	Game.changed.emit()
 
 
 ## 건조대에 넌다. 기본 건조 시간(dry_minutes)어치를 말려야 완성.
 ## 햇빛은 작업실이 햇빛 칸에 있는 동안만 속도를 올린다 (집 배치 명세서 5장). 그래서 끝나는 시각 대신 남은 양을 둔다.
 static func start_drying(batch: Array) -> void:
-	var q := result_quality(batch, "dryer")
+	var q := result_quality(batch)
 	for i in batch:
 		Game.remove_same(Game.items, i)
-	var b := {"items": batch, "quality": q, "work_left": float(tool_data("dryer")["dry_minutes"])}
+	var b := {"items": batch, "quality": q, "prep": Quality.snap(int(tool_data("dryer")["score"])), "work_left": float(tool_data("dryer")["dry_minutes"])}
 	Game.drying.append(b)
 	Game.notify("건조대에 %d개 널었다. %s 뒤에 마른다." % [batch.size(), Clock.duration_text(minutes_left(b))])
 	Game.changed.emit()
@@ -120,6 +121,8 @@ static func tick(minutes: int) -> void:
 		for i in b["items"]:
 			i["processed"] = true
 			i["quality"] = b["quality"]
+			i["prep"] = b["prep"]
+			i["tool"] = "dryer"
 			Game.items.append(i)
 		Game.notify("건조대의 %s %d개가 다 말랐다." % [DB.ingredients[b["items"][0]["id"]]["name"], b["items"].size()])
 	Game.changed.emit()

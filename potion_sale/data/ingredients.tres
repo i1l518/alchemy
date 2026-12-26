@@ -6,58 +6,67 @@
 script = ExtResource("1")
 entries = [{
 "id": "red_herb",
+"tags": {"치유": 3, "독": -1},
 "name": "붉은 약초",
 "price": 5,
-"tool": "pot"
+"needs_prep": true
 }, {
 "id": "antidote_herb",
+"tags": {"해독": 3, "독": -3},
 "name": "해독초",
 "price": 6,
 "rich_slots": [0, 1],
-"tool": "knife"
+"needs_prep": true
 }, {
 "id": "forest_honey",
+"tags": {"활력": 2, "치유": 1},
 "name": "숲 꿀",
 "price": 8,
-"tool": ""
+"needs_prep": false
 }, {
 "id": "boar_tusk",
+"tags": {"활력": 3, "진정": -2},
 "name": "멧돼지 엄니",
 "price": 10,
 "rich_slots": [2],
-"tool": "knife"
+"needs_prep": true
 }, {
 "id": "evening_primrose",
+"tags": {"수면": 3, "진정": 2, "활력": -2},
 "name": "달맞이꽃",
 "price": 8,
-"tool": "dryer"
+"needs_prep": true
 }, {
 "id": "moon_moss",
+"tags": {"진정": 3, "활력": -2},
 "name": "달빛 이끼",
 "price": 7,
 "rich_slots": [3],
-"tool": "dryer"
+"needs_prep": true
 }, {
 "id": "fire_stone",
+"tags": {"온기": 4, "냉기": -4, "진정": -2},
 "name": "화염석",
 "price": 12,
-"tool": "mortar"
+"needs_prep": true
 }, {
 "id": "poison_mushroom",
+"tags": {"독": 4, "치유": -3},
 "name": "독버섯",
 "price": 9,
 "rich_slots": [2],
-"tool": "dryer"
+"needs_prep": true
 }, {
 "id": "frost_crystal",
+"tags": {"냉기": 4, "온기": -4, "활력": -2},
 "name": "서리 수정",
 "price": 15,
 "rich_slots": [3],
-"tool": "mortar"
+"needs_prep": true
 }, {
-"catalyst": true,
 "id": "golem_core",
+"tags": {"활력": 4, "치유": 3, "수면": -3},
 "name": "골렘 핵",
 "price": 60,
-"tool": "pot"
+"needs_prep": true
 }]

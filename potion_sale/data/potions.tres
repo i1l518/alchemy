@@ -9,76 +9,87 @@ entries = [{
 "id": "healing",
 "name": "치유 물약",
 "price": 1,
-"recipe": ["red_herb"],
+"recipe_price": 0,
+"ranges": {"치유": [3, 99]},
 "tags": ["치유"]
 }, {
 "effect": 30,
 "id": "antidote",
 "name": "해독 물약",
 "price": 2,
-"recipe": ["antidote_herb", "red_herb"],
+"recipe_price": 0,
+"ranges": {"해독": [3, 99], "치유": [3, 99]},
 "tags": ["해독", "치유"]
 }, {
 "effect": 30,
 "id": "strength",
 "name": "힘 물약",
 "price": 2,
-"recipe": ["boar_tusk", "forest_honey"],
+"recipe_price": 15,
+"ranges": {"활력": [3, 99]},
 "tags": ["활력"]
 }, {
 "effect": 20,
 "id": "stimulant",
 "name": "각성제",
 "price": 2,
-"recipe": ["forest_honey", "red_herb"],
+"recipe_price": 15,
+"ranges": {"활력": [3, 99], "치유": [3, 99]},
 "tags": ["활력", "치유"]
 }, {
 "effect": 25,
 "id": "fire",
 "name": "화염 물약",
 "price": 2,
-"recipe": ["fire_stone"],
+"recipe_price": 0,
+"ranges": {"온기": [3, 99]},
 "tags": ["온기"]
 }, {
 "effect": 25,
 "id": "frost",
 "name": "냉기 물약",
 "price": 3,
-"recipe": ["frost_crystal"],
+"recipe_price": 20,
+"ranges": {"냉기": [3, 99]},
 "tags": ["냉기"]
 }, {
 "effect": 25,
 "id": "poison",
 "name": "독 물약",
 "price": 2,
-"recipe": ["poison_mushroom"],
+"recipe_price": 10,
+"ranges": {"독": [3, 99]},
 "tags": ["독"]
 }, {
 "effect": 20,
 "id": "calm",
 "name": "진정 물약",
 "price": 1,
-"recipe": ["moon_moss"],
+"recipe_price": 10,
+"ranges": {"진정": [3, 99]},
 "tags": ["진정"]
 }, {
 "effect": 30,
 "id": "sleep",
 "name": "수면 물약",
 "price": 2,
-"recipe": ["evening_primrose", "moon_moss"],
+"recipe_price": 15,
+"ranges": {"수면": [3, 99], "진정": [3, 99]},
 "tags": ["진정", "수면"]
 }, {
 "effect": 30,
 "id": "warm_sleep",
 "name": "따뜻한 수면 물약",
 "price": 3,
-"recipe": ["evening_primrose", "moon_moss", "fire_stone"],
+"recipe_price": 0,
+"ranges": {"온기": [3, 99], "진정": [3, 99], "수면": [3, 99]},
 "tags": ["온기", "진정", "수면"]
 }, {
 "effect": 0,
 "id": "failed",
 "name": "실패한 물약",
 "price": 1,
-"recipe": [],
+"recipe_price": 0,
+"ranges": {},
 "tags": []
 }]

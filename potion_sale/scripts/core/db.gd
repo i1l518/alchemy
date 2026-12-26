@@ -38,7 +38,4 @@ func _load(table: String) -> Dictionary:
 func item_name(item: Dictionary) -> String:
 	if item["kind"] == "potion":
 		return potions[item["id"]]["name"]
-	var n: String = ingredients[item["id"]]["name"]
-	if item.get("processed", false) and ingredients[item["id"]]["tool"] != "":
-		n += " (손질)"
-	return n
+	return PrepTags.part_text(item)

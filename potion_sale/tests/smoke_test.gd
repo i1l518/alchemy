@@ -21,23 +21,22 @@ func _ready() -> void:
 	# 전처리 + 제작
 	var herb: Dictionary = Game.make_ingredient("red_herb", 60)
 	Game.add_item(herb)
-	check(Preprocess.check(herb, "mortar") != "", "wrong tool rejected")
-	check(Preprocess.check(herb, "pot") == "", "pot ok")
+	check(Preprocess.check(herb) == "" and Preprocess.check(Game.make_ingredient("forest_honey", 50)) != "", "any tool ok, honey not prepped")
 	# 나오는 양 버림: 찌그러진 냄비 0.5 → 1개 넣으면 0개, 최소 2개
 	check(Preprocess.output_count("pot", 1) == 0 and Preprocess.min_input("pot") == 2, "yield floor / min input")
 	check(Preprocess.output_count("pot", 3) == 1, "3 x 0.5 = 1")
+	check(Preprocess.output_count("knife", 10) == 8, "knife gives more")
 	var herb2: Dictionary = Game.make_ingredient("red_herb", 40)
 	Game.add_item(herb2)
 	var picked := Preprocess.pick(herb, 2)
 	check(picked.size() == 2 and is_same(picked[0], herb) and picked[1]["quality"] == 50, "pick dragged first, then best")
 	var batch := [herb, herb2]
-	check(Preprocess.result_quality(batch, "pot") == 50, "avg quality")
-	Preprocess.finish_manual(batch, "pot")
+	check(Preprocess.result_quality(batch) == 50, "70 + 50 → 양호 (낮은 쪽)")
+	Preprocess.finish_manual(batch, "pot", 100)
 	var cooked: Array = Game.items.filter(func(i): return i["id"] == "red_herb" and i["processed"])
-	check(cooked.size() == 1 and cooked[0]["quality"] == 50, "pot result 1 @50")
+	check(cooked.size() == 1 and cooked[0]["quality"] == 50 and cooked[0]["prep"] == 90 and cooked[0]["tool"] == "pot", "pot result 1 @50, prep 최상")
 	check(not Game.items.any(func(i): return is_same(i, herb2)), "inputs consumed")
 	herb = cooked[0]
-	herb["quality"] = 60
 	# 조작 패널: 절구 20바퀴, 닫으면 취소
 	var stones: Array = []
 	for i in 2:
@@ -51,18 +50,16 @@ func _ready() -> void:
 	var cp := ManualPanel.open(main, "knife", [Game.make_ingredient("antidote_herb", 50), Game.make_ingredient("antidote_herb", 50)])
 	check(cp is ChopPanel, "knife panel")
 	cp.queue_free()
-	# 제조 진행: 확정 → 작업대, 취소 → 서랍
-	var g := CraftGuide.new()
-	check(CraftGuide.max_count("healing") >= 1, "healing brewable")
-	g.start("healing", 1, [herb])
-	check(g.bench.size() == 1 and not Game.items.any(func(i): return is_same(i, herb)), "herb on bench")
-	g.put_in_cauldron(herb)
-	check(g.ready_to_brew() and Game.cauldron.size() == 1, "herb in cauldron")
-	g.cancel()
+	# 제조: 솥에 넣고 완성, 그만두면 돌려받는다
+	var honey: Dictionary = Game.items.filter(func(i): return i["id"] == "forest_honey")[0]
+	var pot_run := PotSession.new("healing")
+	check(pot_run.put(herb) == "" and Game.cauldron.size() == 1 and not Game.items.any(func(i): return is_same(i, herb)), "herb in cauldron")
+	pot_run.cancel()
 	check(Game.cauldron.is_empty() and Game.items.any(func(i): return is_same(i, herb)), "cancel returns herb")
-	var r := Crafting.brew([herb])
-	check(r["potion"] == "healing" and r["quality"] == 54, "brew healing q54: %s" % r)
-	Game.remove_item(herb)
+	pot_run.put(herb)
+	pot_run.put(honey)
+	var r := pot_run.finish()
+	check(r["potion"] == "healing" and r["total"] == 70 and r["quality"] == 70, "(50 + 90) / 2 = 70 → 우수: %s" % r)
 	var moss: Dictionary = Game.make_ingredient("moon_moss", 50)
 	Game.add_item(moss)
 	check(Preprocess.dryer_room() == 2, "rope dryer holds 2")
@@ -71,16 +68,12 @@ func _ready() -> void:
 	Clock.advance(7 * 60)
 	check(not moss["processed"], "not dry after 7h")
 	Clock.advance(60)
-	check(Game.drying.is_empty() and moss["processed"], "dried after 8h")
+	check(Game.drying.is_empty() and moss["processed"] and moss["tool"] == "dryer", "dried after 8h")
 	# 시장: 다음 등급만
 	check(Market.can_buy("mortar_2") and not Market.can_buy("mortar_3"), "market next tier only")
 	# 시작 지급품
 	check(Game.known_recipes == ["healing", "antidote", "fire"], "start recipes")
 	check(Game.items.filter(func(i): return i["kind"] == "potion" and i["id"] == "healing").size() == 2 + 1, "start healing x2 (+1 brewed)")
-	# 모르는 레시피 = 실패한 물약
-	var shroom: Dictionary = Game.make_ingredient("poison_mushroom", 60)
-	shroom["processed"] = true
-	check(Crafting.preview([shroom])["potion"] == "failed", "unknown recipe fails")
 	# 판매 (증상 → 태그)
 	var pot: Dictionary = Game.items.filter(func(i): return i["kind"] == "potion")[0]
 	check(Selling.try_sell(pot, "woodcutter") == "", "sell healing")
@@ -154,9 +147,8 @@ func _ready() -> void:
 	Game.add_item(anti)
 	var g0 := Game.gold
 	CustomRequests.deliver(anti, "snake_bite")
-	check(Game.gold == g0 + 15, "request reward gold, got %d" % (Game.gold - g0))
+	check(Game.gold == g0 + 14, "request reward gold, got %d" % (Game.gold - g0))
 	check(Game.known_recipes.has("poison") and Game.known_recipes.has("sleep"), "learned poison+sleep")
-	check(Crafting.preview([shroom])["potion"] == "poison", "poison now brewable")
 	check(CustomRequests.due_request() == "barn_rats", "next request barn_rats")
 	Clock.day = 1
 	# 탐험

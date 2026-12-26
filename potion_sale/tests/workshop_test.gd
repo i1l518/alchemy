@@ -51,7 +51,7 @@ func _spot(tool: String) -> ToolSpot:
 	return main.current.get_children().filter(func(c): return c is ToolSpot and c.tool == tool)[0]
 
 
-## 테두리는 맞는 도구에만, 개수가 충분할 때만. 놓기는 다 받아서 이유를 알려 준다.
+## 테두리는 개수가 충분할 때만, 손질 안 한 재료에만. 놓기는 다 받아서 이유를 알려 준다.
 func _test_tool_lines() -> void:
 	var saved := Game.items.duplicate()
 	Game.items.clear()
@@ -62,8 +62,16 @@ func _test_tool_lines() -> void:
 	Game.items.append(Game.make_ingredient("red_herb", 50))
 	check(_spot("pot").shows_line_for(data), "2 herbs: pot marked")
 	for tool in ["knife", "mortar", "dryer"]:
-		check(not _spot(tool).shows_line_for(data), "%s not marked for herb" % tool)
-		check(_spot(tool)._can_drop_data(Vector2.ZERO, data), "%s still takes drop to explain" % tool)
+		check(_spot(tool).shows_line_for(data), "%s takes herb too" % tool)
+	# 기록을 고르면 그 도구로 손질한 재료만, 「모든 재료 보기」면 전부
+	Game.items.append(Game.make_ingredient("fire_stone", 50))
+	var record := {"parts": [{"id": "red_herb", "tool": "pot"}], "quality": 50}
+	var window := ToolWindow.create("pot", Rect2(286, 172, 144, 76), record)
+	main.current.add_child(window)
+	check(window.shown_items().size() == 2, "recorded herb only")
+	window._on_show_all(true)
+	check(window.shown_items().size() == 3, "all raw ingredients")
+	window.close()
 	Game.items = saved
 
 
@@ -81,35 +89,40 @@ func _test_drying_text() -> void:
 	spot._refresh()
 
 
-## 손질된 붉은 약초로 치유 물약 제조를 시작한다.
-func _start_healing() -> Dictionary:
-	var herb: Dictionary = Game.make_ingredient("red_herb", 60)
+## 손질된 붉은 약초와 숲 꿀을 주고 레시피북에서 치유 물약을 고른 상태로 만든다. [약초, 꿀]
+func _start_healing() -> Array:
+	var herb: Dictionary = Game.make_ingredient("red_herb", 50)
 	herb["processed"] = true
+	herb["prep"] = 50
+	herb["tool"] = "pot"
+	var honey: Dictionary = Game.make_ingredient("forest_honey", 50)
 	Game.add_item(herb)
-	main.current.station.guide.start("healing", 1, [herb])
-	return herb
+	Game.add_item(honey)
+	main.current.station.set_goal("healing")
+	return [herb, honey]
 
 
 func _test_brewing() -> void:
 	var room: Control = main.current
 	var potions := _potion_count()
-	var herb := _start_healing()
-	check(room.station._tray.visible and not GameWindow.is_open(room.ingredient_window), "tray replaces ingredient window")
-	check(room._ingredient_button.disabled and room.station._spot.marked, "no preprocessing, cauldron marked")
-	check(not room.station._brew_btn.get_global_rect().intersects(room.station._spot.get_global_rect()), "button does not cover cauldron")
-	room.station.guide.put_in_cauldron(herb)
-	check(room.station.sheets[0].frame == 1 and not room.station._brew_btn.disabled, "cauldron filled")
-	room.station._brew()
+	var picked := _start_healing()
+	check(room.station._guide_bar.visible and room.station._spot.marked, "guide shown, cauldron marked")
+	var pot: PotPanel = room.station.open_pot()
+	pot._put(picked[0])
+	check(room.station.sheets[0].frame == 1 and pot._finish_btn.disabled, "one ingredient: cannot finish")
+	pot._put(picked[1])
+	check(not pot._finish_btn.disabled, "two ingredients: can finish")
+	pot._finish()
+	pot._close()
 	check(_potion_count() == potions + 1, "potion made")
-	check(room.station.sheets[0].frame == 0 and not room.station._tray.visible, "cauldron empty again")
-	check(room.station._guide_bar.visible, "done text shown")
-	check(GameWindow.is_open(room.ingredient_window), "ingredient window back")
+	check(BrewLog.records("healing").size() == 1, "recorded")
+	check(room.station.sheets[0].frame == 0 and room.station.goal == "", "cauldron empty, goal done")
 	await get_tree().process_frame
 
 
 func _test_leave_while_brewing() -> void:
-	var herb := _start_healing()
-	main.current.station.guide.put_in_cauldron(herb)
+	var herb: Dictionary = _start_healing()[0]
+	main.current.station.open_pot()._put(herb)
 	main.show_screen("shop")
 	await get_tree().process_frame
 	await get_tree().process_frame

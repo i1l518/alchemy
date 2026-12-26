@@ -6,7 +6,7 @@ const RECT := Rect2(56, 254, 576, 102)
 
 
 func _init() -> void:
-	setup("재료 (도구에 끌어다 놓기, 흰 점 = 손질됨)", RECT)
+	setup("재료 (도구에 끌어다 놓기, 글자 = 손질한 도구)", RECT)
 
 
 func _build() -> void:

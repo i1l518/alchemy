@@ -3,6 +3,7 @@ extends ScrollContainer
 ## 가진 아이템 목록. filter(item) -> bool 로 보일 것을 고른다. Game.changed 때 다시 그린다.
 
 var filter: Callable = func(_it): return true
+var pool: Callable = func(): return Game.items   ## 보여 줄 목록
 var source := "inventory"
 var columns := 16
 var _grid: GridContainer
@@ -24,7 +25,7 @@ func refresh() -> void:
 		return
 	for c in _grid.get_children():
 		c.queue_free()
-	var list: Array = Game.items.filter(filter)
-	list.sort_custom(func(a, b): return [a["kind"], a["id"], -a["quality"]] < [b["kind"], b["id"], -b["quality"]])
+	var list: Array = pool.call().filter(filter)
+	list.sort_custom(func(a, b): return [a["kind"], a["id"], a.get("tool", ""), -a["quality"]] < [b["kind"], b["id"], b.get("tool", ""), -b["quality"]])
 	for it in list:
 		_grid.add_child(ItemIcon.create(it, source))

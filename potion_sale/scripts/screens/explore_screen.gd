@@ -117,7 +117,7 @@ func _assign(i: int, potion: Dictionary) -> void:
 	chosen = i
 	assigned = potion
 	var ch: Dictionary = run.current_event()["choices"][i]
-	var what := "" if potion.is_empty() else " ← %s (품질 %d)" % [DB.item_name(potion), potion["quality"]]
+	var what := "" if potion.is_empty() else " ← %s (%s)" % [DB.item_name(potion), Quality.name_of(potion["quality"])]
 	var tail := ""
 	if ch["kind"] == "potion" or ch["kind"] == "bare":
 		tail = "  성공률 %d%%" % run.chance(ch, potion)

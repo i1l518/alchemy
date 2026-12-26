@@ -1,7 +1,7 @@
 class_name ManualPanel
 extends Control
 ## 수동 전처리 조작 패널의 공통 부분 (전처리 명세서 3장).
-## 화면을 덮고, 도구별 조작(area)을 need번 채우면 완료된다. 닫으면 취소 (재료는 서랍에 그대로).
+## 화면을 덮고, 도구별 조작(area)을 need번 채우면 완료된다. 실수하면 점수만 깎인다 (CraftScore). 닫으면 취소 (재료는 서랍에 그대로).
 ## 재료 그림은 진행에 따라 3단계로 바뀐다. 그림이 없으면 색 박스 임시 그림.
 
 const BOX := Rect2(150, 44, 340, 272)
@@ -13,7 +13,10 @@ var batch: Array = []
 var need := 1
 var progress := 0.0
 var area: Control
+var loss := 0.0            ## 실수로 깎인 점수
 var _info: Label
+var _score: Label
+var _warning := ""
 var _done := false
 
 
@@ -46,6 +49,7 @@ func _ready() -> void:
 	UI.label("%s — %s %d개 → %d개" % [e["name"], DB.ingredients[batch[0]["id"]]["name"], batch.size(),
 		Preprocess.output_count(tool, batch.size())], Vector2(8, 4), 10, box)
 	_info = UI.label("", Vector2(8, 20), 9, box)
+	_score = UI.label("", Vector2(8, BOX.size.y - 26), 9, box)
 	area = Control.new()
 	area.position = AREA.position
 	area.size = AREA.size
@@ -65,6 +69,18 @@ func unit() -> String:
 	return "번"
 
 
+func tool_ease() -> int:
+	return int(Preprocess.tool_data(tool)["ease"])
+
+
+func mistake(base: float, text: String) -> void:
+	if _done:
+		return
+	loss += CraftScore.loss(base, tool_ease())
+	_warning = text
+	_update()
+
+
 func add_progress(amount: float) -> void:
 	if _done or amount <= 0.0:
 		return
@@ -72,7 +88,7 @@ func add_progress(amount: float) -> void:
 	_update()
 	if progress >= need - 0.001:
 		_done = true
-		Preprocess.finish_manual(batch, tool)
+		Preprocess.finish_manual(batch, tool, CraftScore.after(loss))
 		queue_free()
 
 
@@ -82,6 +98,7 @@ func stage() -> int:
 
 func _update() -> void:
 	_info.text = "%s   %d / %d%s   (%s)" % [hint(), int(progress), need, unit(), STAGE_NAMES[tool][stage()]]
+	_score.text = "손질: %s  %s" % [Quality.name_of(CraftScore.after(loss)), _warning]
 	area.queue_redraw()
 
 

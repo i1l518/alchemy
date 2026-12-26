@@ -172,6 +172,13 @@ func _ready() -> void:
 	var cave := Exploration.new("lava_cave", [])
 	cave.index = 3
 	check(cave.difficulty(DB.events["deep_entrance"]["choices"][0]) == 25, "miner shortcut -5")
+	# HP 0 → 탐험 끝, 재료 잃고 HP 30으로 깨어남
+	var fallen := Exploration.new("lava_golem", [])
+	fallen.gathered.append(Game.make_ingredient("red_herb", 50))
+	Game.set_hp(0)
+	fallen.resolve(fallen.current_event()["choices"].filter(func(c): return c["kind"] == "bare")[0], {})
+	check(fallen.finished and fallen.gathered.is_empty() and Game.hp == Exploration.COLLAPSE_HP, "collapse: wake with HP 30")
+	Game.set_hp(100)
 	# 하루 끝 항의 정산 (06:00)
 	var fame0 := Game.fame
 	var gold0 := Game.gold

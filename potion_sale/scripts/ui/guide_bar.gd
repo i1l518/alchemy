@@ -13,10 +13,9 @@ var _cancel: Button
 func _ready() -> void:
 	position = RECT.position
 	size = RECT.size
-	_text = UI.label("", Vector2(6, 3), 10, self)
-	_text.add_theme_color_override("font_color", Color(1, 0.9, 0.4))
-	_cancel = UI.button("취소", Vector2(RECT.size.x - 40, 1), func(): cancel_pressed.emit(), self)
-	_cancel.add_theme_font_size_override("font_size", 9)
+	theme_type_variation = "Bar"
+	_text = UI.label("", Vector2(10, 5), self, "TitleLabel")
+	_cancel = UI.button("취소", Vector2(RECT.size.x - 44, 2), func(): cancel_pressed.emit(), self, "SmallButton")
 	visible = false
 
 

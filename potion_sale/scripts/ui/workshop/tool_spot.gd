@@ -5,7 +5,7 @@ extends DropSpot
 ## 도구 설명은 마우스를 올리면 나온다. 건조대는 남은 시간을 그림 아래에 늘 보여 준다.
 
 const TIMES_SHOWN := 3    ## 건조대 아래에 보여 줄 묶음 수. 나머지는 "외 n묶음", 전체는 설명에서 본다
-const TIMES_Y := 40.0
+const TIMES_Y := 28.0
 
 var tool := ""
 var host: Control         ## 개수 창과 조작 패널을 띄울 화면
@@ -30,7 +30,8 @@ func _ready() -> void:
 	mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	gui_input.connect(_on_input)
 	if tool == "dryer":
-		_times = UI.label("", Vector2(2, TIMES_Y), 8, self)
+		_times = UI.label("", Vector2(2, TIMES_Y), self)
+		_times.add_theme_constant_override("line_spacing", 1)
 		_times.add_theme_color_override("font_outline_color", Color.BLACK)
 		_times.add_theme_constant_override("outline_size", 4)
 		_times.mouse_filter = MOUSE_FILTER_IGNORE

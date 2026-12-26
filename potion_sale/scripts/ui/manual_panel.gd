@@ -37,8 +37,8 @@ static func open(parent: Node, tool_id: String, items: Array) -> ManualPanel:
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
 	size = Vector2(640, 360)
+	z_index = UI.Z_WINDOW
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var dim := ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.5)
@@ -47,9 +47,9 @@ func _ready() -> void:
 	var box := UI.panel(BOX, self)
 	var e := Preprocess.tool_data(tool)
 	UI.label("%s — %s %d개 → %d개" % [e["name"], DB.ingredients[batch[0]["id"]]["name"], batch.size(),
-		Preprocess.output_count(tool, batch.size())], Vector2(8, 4), 10, box)
-	_info = UI.label("", Vector2(8, 20), 9, box)
-	_score = UI.label("", Vector2(8, BOX.size.y - 26), 9, box)
+		Preprocess.output_count(tool, batch.size())], Vector2(10, 8), box, "TitleLabel")
+	_info = UI.label("", Vector2(10, 23), box)
+	_score = UI.label("", Vector2(10, BOX.size.y - 25), box)
 	area = Control.new()
 	area.position = AREA.position
 	area.size = AREA.size
@@ -57,7 +57,7 @@ func _ready() -> void:
 	area.draw.connect(_draw_area)
 	area.gui_input.connect(_area_input)
 	box.add_child(area)
-	UI.button("닫기 (취소)", Vector2(BOX.size.x - 84, BOX.size.y - 30), queue_free, box)
+	UI.button("닫기 (취소)", Vector2(BOX.size.x - 82, BOX.size.y - 29), queue_free, box)
 	_update()
 
 

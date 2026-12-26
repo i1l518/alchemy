@@ -1,6 +1,7 @@
 class_name HUD
 extends Control
-## 위쪽 상태 줄 (날짜·시각·시간대) + 집·외출 버튼 + 장부 + 일시정지 + 알림 기록.
+## 위쪽 상태 줄 (시각·돈·빚·명성·HP, 상점에서는 손님 수) + 집·외출 버튼 + 장부 + 일시정지 + 알림 기록.
+## 알림 기록은 창과 팝업 밑에 그려서 제목을 가리지 않는다.
 ## 방 이동은 집 배치도(집 버튼, M 키)에서 방을 클릭하거나, 단축키 칸에 정한 숫자 키로 한다 (집 배치 명세서 7장).
 
 signal navigate(screen: String)
@@ -8,9 +9,18 @@ signal navigate(screen: String)
 const LOG_LINES := 3
 const BUTTON_X := 460
 const BUTTON_STEP := 44
+const BUTTON_SIZE := Vector2(40, 14)   ## 네 버튼 모두 같은 크기. 바의 위아래 테두리 안에 들어간다
+const BUTTON_Y := 2
 const HOUSE_KEY := KEY_M
 
-var _status: Label
+var screen_id := ""      ## 지금 화면. main이 알려 준다
+var _clock: HudStat
+var _gold: HudStat
+var _debt: HudStat
+var _fame: HudStat
+var _hp: HudStat
+var _customers: HudStat
+var _flags: Label         ## 각성·정지
 var _log: Label
 var _lines: Array = []
 var _nav: Array = []
@@ -26,33 +36,54 @@ var locked := false
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	var bar := ColorRect.new()
-	bar.color = Color(0.1, 0.07, 0.08, 0.85)
-	bar.size = Vector2(640, 20)
-	add_child(bar)
-	_status = UI.label("", Vector2(4, 2), 10, self)
-	var x := BUTTON_X
-	_house_btn = UI.button("집", Vector2(x, 1), toggle_house, self)
-	_house_btn.add_theme_font_size_override("font_size", 9)
-	_house_btn.focus_mode = FOCUS_NONE
-	x += BUTTON_STEP
-	var out := UI.button("외출", Vector2(x, 1), func(): navigate.emit("outing"), self)
-	out.add_theme_font_size_override("font_size", 9)
-	_nav.append(out)
-	x += BUTTON_STEP
-	_ledger_btn = UI.button("장부", Vector2(x, 1), _toggle_ledger, self)
-	_ledger_btn.add_theme_font_size_override("font_size", 9)
-	_ledger_btn.focus_mode = FOCUS_NONE
-	x += BUTTON_STEP
-	_pause_btn = UI.button("∥", Vector2(x, 1), _toggle_pause, self)
-	_pause_btn.add_theme_font_size_override("font_size", 9)
-	_log = UI.label("", Vector2(4, 22), 9, self)
+	_log = UI.label("", Vector2(4, 22), self)
 	_log.add_theme_color_override("font_outline_color", Color.BLACK)
 	_log.add_theme_constant_override("outline_size", 4)
+	var bar := UI.panel(Rect2(0, 0, 640, 20))
+	bar.theme_type_variation = "Bar"
+	bar.z_index = UI.Z_BAR
+	add_child(bar)
+	_build_stats(bar)
+	_build_buttons(bar)
 	Game.changed.connect(refresh)
+	Game.shop_changed.connect(refresh)
 	Game.message.connect(_on_message)
 	Clock.time_changed.connect(refresh)
 	refresh()
+
+
+func _build_stats(bar: Control) -> void:
+	var row := HBoxContainer.new()
+	row.position = Vector2(8, 0)
+	row.mouse_filter = MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", HudStat.GAP)
+	bar.add_child(row)
+	_clock = HudStat.create("시각", "clock", 84, false)
+	_gold = HudStat.create("돈", "gold", 24)
+	_debt = HudStat.create("빚", "debt", 18)
+	_fame = HudStat.create("명성", "fame", 20)
+	_hp = HudStat.create("HP", "hp", 18)
+	_customers = HudStat.create("손님", "customer", 62)
+	for stat in [_clock, _gold, _debt, _fame, _hp, _customers]:
+		row.add_child(stat)
+	_flags = UI.label("", Vector2.ZERO, row, "TitleLabel")
+	_flags.size_flags_vertical = SIZE_SHRINK_CENTER
+
+
+func _build_buttons(bar: Control) -> void:
+	_house_btn = _bar_button(0, "집", toggle_house, bar)
+	_house_btn.focus_mode = FOCUS_NONE
+	_nav.append(_bar_button(1, "외출", func(): navigate.emit("outing"), bar))
+	_ledger_btn = _bar_button(2, "장부", _toggle_ledger, bar)
+	_ledger_btn.focus_mode = FOCUS_NONE
+	_pause_btn = _bar_button(3, "∥", _toggle_pause, bar)
+	_pause_btn.tooltip_text = "시간 멈추기 / 다시 흐르기"
+
+
+func _bar_button(i: int, text: String, cb: Callable, bar: Control) -> Button:
+	var b := UI.button(text, Vector2(BUTTON_X + i * BUTTON_STEP, BUTTON_Y), cb, bar, "BarButton")
+	b.size = BUTTON_SIZE
+	return b
 
 
 func set_locked(value: bool) -> void:
@@ -61,13 +92,34 @@ func set_locked(value: bool) -> void:
 
 
 func refresh() -> void:
-	_status.text = "%d일차 %s %s  %dg 빚%d 명성%.1f HP%d%s%s" % [
-		Clock.day, Clock.time_text(), Clock.slot_name(), Game.gold, Game.debt, Game.fame, Game.hp,
-		" [각성]" if Clock.stimulant_today else "",
-		" [정지]" if _paused else ""]
+	_clock.show_text("%d일차 %s %s" % [Clock.day, Clock.time_text(), Clock.slot_name()])
+	_gold.show_text(str(Game.gold))
+	_debt.show_text(str(Game.debt))
+	_fame.show_text("%.1f" % Game.fame)
+	_hp.show_text(str(Game.hp))
+	var flags: Array[String] = []
+	if Clock.stimulant_today:
+		flags.append("각성")
+	if _paused:
+		flags.append("정지")
+	_flags.text = "·".join(flags)
+	_refresh_customers()
 	for b in _nav:
 		b.disabled = locked
 	_ledger_btn.disabled = Clock.exploring   # 영업 중에는 열 수 있다
+
+
+## 손님 수는 상점에서만: 영업 전 = 예상, 영업 중 = 남은 손님 (카운터 손님 제외).
+func _refresh_customers() -> void:
+	_customers.visible = screen_id == "shop"
+	if not _customers.visible:
+		return
+	if Selling.shop_open:
+		_customers.set_title("아직 안 온 손님")
+		_customers.show_text("남은 손님 %d명" % Selling.customers_left)
+	else:
+		_customers.set_title("지금 문을 열면 올 손님")
+		_customers.show_text("예상 손님 %d명" % Selling.expected_customers())
 
 
 func _toggle_ledger() -> void:

@@ -181,7 +181,7 @@ func _draw() -> void:
 	var font := get_theme_default_font()
 	for i in HouseLayout.HOTKEY_SLOTS:
 		_draw_slot(i, font)
-	draw_string(font, GRID_POS + Vector2(0, -6), "남쪽 · 햇빛 ▼", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, SUN_TEXT)
+	draw_string(font, GRID_POS + Vector2(0, -6), "남쪽 · 햇빛 ▼", HORIZONTAL_ALIGNMENT_LEFT, -1, UITheme.FONT_SIZE, SUN_TEXT)
 	for y in HouseLayout.SIZE:
 		for x in HouseLayout.SIZE:
 			var r := cell_rect(Vector2i(x, y))
@@ -202,7 +202,7 @@ func _draw_slot(i: int, font: Font) -> void:
 	var r := slot_rect(i)
 	draw_rect(r, FLOOR_COLOR)
 	draw_rect(r, LINE_COLOR, false, 1.0)
-	draw_string(font, r.position + Vector2(3, 9), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0.8, 0.75, 0.6))
+	draw_string(font, r.position + Vector2(3, 10), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, UITheme.FONT_SIZE, Color(0.8, 0.75, 0.6))
 	var id := HouseLayout.hotkey_room(i)
 	if id == "" or (is_dragging() and _drag["from"] == "slot" and _drag["slot"] == i):
 		return
@@ -212,7 +212,7 @@ func _draw_slot(i: int, font: Font) -> void:
 ## 방 이름표 (단축키 칸, 끄는 중).
 func _draw_tag(id: String, r: Rect2, font: Font) -> void:
 	draw_rect(r, room_color(id))
-	draw_string(font, r.position + Vector2(0, r.size.y - 3), DB.rooms[id]["name"], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 8, Color.WHITE)
+	draw_string(font, r.position + Vector2(0, r.size.y - 3), DB.rooms[id]["name"], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UITheme.FONT_SIZE, Color.WHITE)
 
 
 func _draw_room(id: String, cells: Array, door: Variant, col: Color, font: Font) -> void:
@@ -230,7 +230,7 @@ func _draw_room(id: String, cells: Array, door: Variant, col: Color, font: Font)
 	if door != null:
 		_draw_door(door, cells, col.a)
 	var text_col := Color(1, 1, 1, col.a)
-	draw_string(font, center + Vector2(-CELL, 4), DB.rooms[id]["name"], HORIZONTAL_ALIGNMENT_CENTER, CELL * 2, 10, text_col)
+	draw_string(font, center + Vector2(-CELL, 4), DB.rooms[id]["name"], HORIZONTAL_ALIGNMENT_CENTER, CELL * 2, UITheme.FONT_SIZE, text_col)
 
 
 ## 문: 문 칸에서 집 바깥쪽(없으면 방 바깥쪽)을 향한 변에 짧은 막대.

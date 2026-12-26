@@ -9,7 +9,6 @@ signal lock_nav(locked: bool)
 signal day_result_ready   ## 미뤄 둔 하루 결과 창을 띄워도 된다
 
 const ANIM_PAUSE := "shop_anim"
-const COUNT_RECT := Rect2(4, 74, 122, 16)   ## 왼쪽 위, 알림 기록 3줄 아래
 const POTION_BUTTON_POS := Vector2(8, 334)
 
 @onready var door: ShopDoor = $Background/Door
@@ -18,7 +17,6 @@ const POTION_BUTTON_POS := Vector2(8, 334)
 
 var potion_window: GameWindow
 var _bubble: CustomerBubble
-var _count_label: Label
 var _blocker := InputBlocker.new()
 var _busy := false                 ## 문이나 빛 연출 중
 var _holding_day_result := false
@@ -28,7 +26,6 @@ func _ready() -> void:
 	add_child(_blocker)
 	var customer_zone := UI.drop_zone(customer_view.get_rect(), _accept_for_customer, _drop_on_customer, self)
 	customer_zone.self_modulate.a = 0.0
-	_build_count_label()
 	_bubble = CustomerBubble.new()
 	_bubble.answered.connect(_on_answered)
 	add_child(_bubble)
@@ -36,8 +33,6 @@ func _ready() -> void:
 	potion_button.focus_mode = FOCUS_NONE
 	door.pressed.connect(_on_door)
 	Game.shop_changed.connect(_refresh)
-	Game.changed.connect(_refresh_count)
-	Clock.time_changed.connect(_refresh_count)
 	_refresh()
 
 
@@ -138,7 +133,6 @@ func _refresh() -> void:
 	customer_view.show_customer(Selling.current)
 	_bubble.show_customer(Selling.current)
 	door.set_hint(_door_hint())
-	_refresh_count()
 
 
 func _door_hint() -> String:
@@ -147,22 +141,6 @@ func _door_hint() -> String:
 	if not Selling.shop_open:
 		return "문 열기: 영업 시작"
 	return "문 닫기: 영업 종료 (6시간 지남)" if Selling.can_close() else ""
-
-
-## 왼쪽 위 손님 수: 영업 전 = 예상, 영업 중 = 남은 손님 (카운터 손님 제외).
-func _refresh_count() -> void:
-	if Selling.shop_open:
-		_count_label.text = "남은 손님 %d명" % Selling.customers_left
-	else:
-		_count_label.text = "예상 손님 %d명" % Selling.expected_customers()
-
-
-func _build_count_label() -> void:
-	_count_label = UI.label("", COUNT_RECT.position, 10, self)
-	_count_label.size = COUNT_RECT.size
-	_count_label.add_theme_color_override("font_outline_color", Color.BLACK)
-	_count_label.add_theme_constant_override("outline_size", 4)
-	_count_label.mouse_filter = MOUSE_FILTER_IGNORE
 
 
 func _toggle_potions() -> void:

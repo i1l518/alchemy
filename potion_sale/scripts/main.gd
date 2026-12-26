@@ -18,6 +18,10 @@ var current_id := ""
 var _held_results: Array = []   ## 빛 흐름이 끝날 때까지 미뤄 둔 하루 결과
 
 
+func _enter_tree() -> void:
+	get_tree().root.theme = UITheme.build()   # 자식이 준비되기 전에. 툴팁까지 같은 모양이 된다
+
+
 func _ready() -> void:
 	Game.reset()
 	Clock.reset()
@@ -68,6 +72,7 @@ func show_screen(id: String, args := {}) -> void:
 		current.lock_nav.connect(hud.set_locked)
 	if current.has_signal("day_result_ready"):
 		current.day_result_ready.connect(_show_held_results)
+	hud.screen_id = id
 	hud.set_locked(false)
 	hud.visible = id != "result"
 	_show_held_results()

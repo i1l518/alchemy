@@ -23,4 +23,4 @@ func show_customer(c: Dictionary) -> void:
 	box.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(box)
 	var who: String = DB.customers[c["id"]]["name"] if normal else DB.custom_requests[c["id"]]["client"]
-	UI.label(who, Vector2(4, 4), 9, box)
+	UI.label(who, Vector2(4, 4), box)

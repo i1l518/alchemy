@@ -11,7 +11,7 @@ const BG := {"mist_forest": "forest", "lava_cave": "cave", "lava_golem": "golem"
 const BG_COLOR := {"mist_forest": Color(0.22, 0.32, 0.28), "lava_cave": Color(0.35, 0.16, 0.12), "lava_golem": Color(0.42, 0.12, 0.08)}
 const TYPE_NAMES := {"check": "", "trade": "거래", "favor": "부탁", "follow": "다시 만남"}
 const CARD_RECT := Rect2(110, 58, 420, 206)
-const TEXT_W := 404.0
+const TEXT_W := 400.0
 const ROW_H := 18
 
 var run: Exploration
@@ -31,11 +31,11 @@ func _ready() -> void:
 	lock_nav.emit.call_deferred(true)
 	var d_id: String = run.dungeon["id"]
 	UI.bg("res://art/bg/%s.png" % BG[d_id], BG_COLOR[d_id], self)
-	UI.label(run.dungeon["name"], Vector2(16, 56), 12, self)
+	UI.label(run.dungeon["name"], Vector2(16, 66), self, "TitleLabel")
 	var bag_zone := UI.panel(Rect2(16, 270, 200, 62), self)
-	UI.label("가방", Vector2(6, 2), 9, bag_zone)
+	UI.label("가방", Vector2(8, 7), bag_zone, "TitleLabel")
 	_bag_row = HBoxContainer.new()
-	_bag_row.position = Vector2(6, 18)
+	_bag_row.position = Vector2(8, 22)
 	bag_zone.add_child(_bag_row)
 	var drink := UI.drop_zone(Rect2(228, 270, 100, 62),
 		func(it, src): return src == "bag" and (chosen == -1 or resolved),
@@ -43,13 +43,13 @@ func _ready() -> void:
 			Game.notify(run.drink(it))
 			_refresh_bag(),
 		self)
-	UI.label("마시기\n(치유 물약,\n이벤트 사이)", Vector2(6, 4), 9, drink)
+	UI.label("마시기\n(치유 물약,\n이벤트 사이)", Vector2(8, 10), drink, "MutedLabel")
 	_show_event()
 
 
 ## 글은 너비를 정한 뒤에 넣는다. 먼저 넣으면 상자가 글 길이만큼 늘어나 줄바꿈이 안 된다.
 func _wrap_label(text: String, pos: Vector2, w: float, parent: Node) -> Label:
-	var l := UI.label("", pos, 9, parent)
+	var l := UI.label("", pos, parent)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.size = Vector2(w, 0)
 	l.text = text
@@ -72,22 +72,21 @@ func _show_event() -> void:
 	var head := "[%d/%d] %s" % [run.index + 1, run.deck.size(), ev["title"]]
 	if not tags.is_empty():
 		head += "  (%s)" % ", ".join(tags)
-	UI.label(head, Vector2(8, 4), 11, _card)
+	UI.label(head, Vector2(10, 8), _card, "TitleLabel")
 	if run.poisoned:
-		UI.label("중독: 판정 -10%", Vector2(320, 6), 9, _card)
-	var intro := _wrap_label(ev["intro"], Vector2(8, 22), TEXT_W, _card)
-	intro.add_theme_color_override("font_color", Color(0.9, 0.86, 0.78))
+		UI.label("중독: 판정 -10%", Vector2(330, 8), _card)
+	_wrap_label(ev["intro"], Vector2(10, 25), TEXT_W, _card)
 	_choices_box = Control.new()
-	_choices_box.position = Vector2(8, 92)
+	_choices_box.position = Vector2(10, 90)
 	_choices_box.size = Vector2(TEXT_W, 86)
 	_card.add_child(_choices_box)
 	var y := 0
 	for i in ev["choices"].size():
 		_add_choice_row(i, ev["choices"][i], y)
 		y += ROW_H + 2
-	_status = _wrap_label("", Vector2(8, 182), 300, _card)
+	_status = _wrap_label("", Vector2(10, 174), 330, _card)
 	_status.text = "선택지에 물약을 끌어다 놓거나 버튼을 누른다."
-	_try_btn = UI.button("시도", Vector2(352, 178), _try, _card)
+	_try_btn = UI.button("시도", Vector2(352, 178), _try, _card, "PrimaryButton")
 	_refresh_bag()
 
 
@@ -103,12 +102,11 @@ func _add_choice_row(i: int, ch: Dictionary, y: int) -> void:
 			t = "[%s] %s  난이도 %d" % [ch["tag"], ch["label"], run.difficulty(ch)]
 		else:
 			t = "[%s 물약을 준다] %s" % ["·".join(ch["tags"]), ch["label"]]
-		UI.label(t, Vector2(6, 4), 9, z)
+		UI.label(t, Vector2(6, 4), z)
 	else:
-		var b := UI.button(ch["label"] + ("  (25%)" if ch["kind"] == "bare" else ""), rect.position, func(): _assign(i, {}), _choices_box)
+		var b := UI.button(ch["label"] + ("  (25%)" if ch["kind"] == "bare" else ""), rect.position, func(): _assign(i, {}), _choices_box, "SmallButton")
 		b.size = rect.size
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.add_theme_font_size_override("font_size", 9)
 
 
 func _assign(i: int, potion: Dictionary) -> void:

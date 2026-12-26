@@ -25,7 +25,7 @@ func _build() -> void:
 	board.room_clicked.connect(room_chosen.emit)
 	board.status.connect(_show_status)
 	add_child(board)
-	_status = UI.label("", Vector2(6, RECT.size.y - STATUS_H + 2), 8, self)
+	_status = UI.label("", Vector2(10, RECT.size.y - STATUS_H), self, "MutedLabel")
 	Game.changed.connect(_refresh)
 	_refresh()
 

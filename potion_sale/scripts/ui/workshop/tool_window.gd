@@ -26,16 +26,15 @@ func _build() -> void:
 	_grid = ItemGrid.new()
 	_grid.pool = shown_items
 	_grid.columns = COLUMNS
-	_grid.position = Vector2(6, CONTENT_Y)
-	_grid.size = Vector2(SIZE.x - 12, 68)
+	_grid.position = Vector2(8, CONTENT_Y)
+	_grid.size = Vector2(SIZE.x - 14, 66)
 	add_child(_grid)
-	_empty = UI.label("", Vector2(8, CONTENT_Y + 4), 9, self)
+	_empty = UI.label("", Vector2(8, CONTENT_Y + 4), self, "MutedLabel")
 	_empty.mouse_filter = MOUSE_FILTER_IGNORE
 	if not record.is_empty():
 		var all := CheckBox.new()
 		all.text = "모든 재료 보기"
-		all.position = Vector2(4, 90)
-		all.add_theme_font_size_override("font_size", 9)
+		all.position = Vector2(8, 91)
 		all.focus_mode = FOCUS_NONE
 		all.toggled.connect(_on_show_all)
 		add_child(all)

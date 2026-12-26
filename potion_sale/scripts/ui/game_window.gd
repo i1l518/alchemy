@@ -5,9 +5,9 @@ extends Panel
 
 const GROUP := "game_window"
 const CONTENT_Y := 22.0   ## 제목 줄 아래
-const BACK_COLOR := Color(0.13, 0.1, 0.12, 0.97)   ## 뒤 글자가 비치지 않게 거의 불투명
 
 var _title := ""
+var _help := ""
 
 
 ## 창이 열려 있으면 닫고 null, 아니면 make로 만들어 parent에 붙이고 돌려준다. (여는 버튼용)
@@ -29,15 +29,10 @@ static func close_all(tree: SceneTree) -> void:
 		window.close()
 
 
-static func back_style() -> StyleBoxFlat:
-	var back := StyleBoxFlat.new()
-	back.bg_color = BACK_COLOR
-	back.set_corner_radius_all(3)
-	return back
-
-
-func setup(title: String, rect: Rect2) -> void:
+## help = 제목 옆의 짧은 도움말.
+func setup(title: String, rect: Rect2, help := "") -> void:
 	_title = title
+	_help = help
 	position = rect.position
 	size = rect.size
 
@@ -45,11 +40,9 @@ func setup(title: String, rect: Rect2) -> void:
 func _ready() -> void:
 	close_all(get_tree())
 	add_to_group(GROUP)
-	add_theme_stylebox_override("panel", back_style())
-	UI.label(_title, Vector2(6, 3), 9, self)
-	var x := UI.button("X", Vector2(size.x - 20, 2), close, self)
-	x.add_theme_font_size_override("font_size", 8)
-	x.focus_mode = FOCUS_NONE
+	z_index = UI.Z_WINDOW
+	UI.heading(_title, _help, Vector2(8, 6), self)
+	UI.close_button(size.x, close, self)
 	_build()
 
 

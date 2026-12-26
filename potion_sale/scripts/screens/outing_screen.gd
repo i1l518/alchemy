@@ -14,7 +14,7 @@ var _market_recipes := false   ## 시장에서 레시피를 보는 중
 
 func _ready() -> void:
 	UI.bg("res://art/bg/map.png", Color(0.28, 0.36, 0.3), self)
-	UI.label("탐험지", Vector2(16, 58), 11, self)
+	UI.label("탐험지", Vector2(16, 62), self, "TitleLabel")
 	var y := 76
 	for d in DB.dungeons.values():
 		var hours: int = int(d["event_minutes"]) * (int(d["draw"]) + (1 if d["fixed_last"] != "" else 0)) / 60
@@ -22,7 +22,7 @@ func _ready() -> void:
 		b.size = Vector2(200, 24)
 		_dungeon_btns[d["id"]] = b
 		y += 30
-	UI.label("가방 (물약을 끌어다 놓기, 최대 %d개)" % Game.BAG_SIZE, Vector2(16, 172), 9, self)
+	UI.heading("가방", "물약을 끌어다 놓기, 최대 %d개" % Game.BAG_SIZE, Vector2(16, 172), self)
 	var bag_zone := UI.drop_zone(Rect2(16, 186, 152, 40),
 		func(it, src): return src == "inventory" and it["kind"] == "potion" and bag.size() < Game.BAG_SIZE,
 		func(it, _src):
@@ -35,12 +35,12 @@ func _ready() -> void:
 	bag_zone.add_child(_bag_row)
 	UI.button("가방 비우기", Vector2(176, 194), _empty_bag, self)
 	var inv := UI.panel(Rect2(16, 232, 608, 120), self)
-	UI.label("물약 서랍", Vector2(6, 2), 9, inv)
+	UI.label("물약 서랍", Vector2(8, 7), inv, "TitleLabel")
 	var grid := ItemGrid.new()
 	grid.columns = 17
 	grid.filter = func(it): return it["kind"] == "potion"
-	grid.position = Vector2(6, 16)
-	grid.size = Vector2(596, 100)
+	grid.position = Vector2(8, 22)
+	grid.size = Vector2(592, 90)
 	inv.add_child(grid)
 	_build_market()
 	Game.changed.connect(_refresh_market)
@@ -87,11 +87,16 @@ func _go(run: Exploration) -> void:
 
 func _build_market() -> void:
 	var p := UI.panel(Rect2(392, 52, 232, 174), self)
-	UI.label("시장", Vector2(6, 2), 10, p)
-	UI.button("장비", Vector2(120, 1), _show_market.bind(false), p)
-	UI.button("레시피", Vector2(168, 1), _show_market.bind(true), p)
+	UI.label("시장", Vector2(10, 8), p, "TitleLabel")
+	var tabs := ButtonGroup.new()
+	for tab in [["장비", 138, false], ["레시피", 178, true]]:
+		var b := UI.button(tab[0], Vector2(tab[1], 5), _show_market.bind(tab[2]), p, "SmallButton")
+		b.toggle_mode = true   # 지금 보는 쪽이 눌린 모양으로 남는다
+		b.button_group = tabs
+		b.set_pressed_no_signal(tab[2] == _market_recipes)
 	_market_box = VBoxContainer.new()
-	_market_box.position = Vector2(6, 24)
+	_market_box.position = Vector2(10, 26)
+	_market_box.custom_minimum_size.x = 212
 	_market_box.add_theme_constant_override("separation", 1)
 	p.add_child(_market_box)
 	_refresh_market()
@@ -112,7 +117,7 @@ func _refresh_market() -> void:
 			_market_button("%s [%s]  %d gold" % [p["name"], ", ".join(p["tags"]), p["recipe_price"]], p["recipe_price"],
 				"만드는 법은 사면 레시피북에 나온다", Market.buy_recipe.bind(p["id"]))
 		if _market_box.get_children().all(func(c): return c.is_queued_for_deletion()):
-			_market_box.add_child(UI.label("살 수 있는 레시피가 없다.", Vector2.ZERO, 9))
+			_market_box.add_child(UI.label("살 수 있는 레시피가 없다.", Vector2.ZERO, null, "MutedLabel"))
 		return
 	for e in Market.next_items():
 		_market_button("%s  %d gold" % [e["name"], e["price"]], e["price"], Market.compare_text(e["id"]), Market.buy.bind(e["id"]))
@@ -120,7 +125,8 @@ func _refresh_market() -> void:
 
 func _market_button(text: String, price: int, tooltip: String, on_press: Callable) -> void:
 	var b := Button.new()
-	b.add_theme_font_size_override("font_size", 9)
+	b.theme_type_variation = "SmallButton"
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.text = text
 	b.tooltip_text = tooltip
 	b.disabled = Game.gold < price

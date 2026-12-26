@@ -3,7 +3,7 @@ extends Control
 ## 「몇 개 쓸까?」 팝업. 화면 전체를 덮어 뒤를 막고, − n + 로 min_value~max_value 중 고른다.
 ## describe(n)이 있으면 숫자 아래에 설명(예: 결과 개수)을 보여 준다.
 
-const BOX := Rect2(210, 120, 220, 114)
+const BOX := Rect2(200, 108, 240, 134)
 
 var title := ""
 var max_value := 1
@@ -27,23 +27,25 @@ static func open(parent: Node, text: String, maxv: int, cb: Callable, minv := 1,
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
 	size = Vector2(640, 360)
+	z_index = UI.Z_WINDOW
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var dim := ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.4)
 	dim.size = size
 	add_child(dim)
 	var box := UI.panel(BOX, self)
-	UI.label(title, Vector2(8, 4), 9, box)
-	UI.button("−", Vector2(40, 26), func(): _set_value(_value - 1), box)
-	_num = UI.label("", Vector2(88, 28), 12, box)
-	UI.button("+", Vector2(136, 26), func(): _set_value(_value + 1), box)
-	_desc = UI.label("", Vector2(8, 44), 8, box)
-	UI.button("확인", Vector2(40, 86), func():
+	UI.label(title, Vector2(10, 8), box, "TitleLabel")
+	UI.button("−", Vector2(66, 25), func(): _set_value(_value - 1), box)
+	_num = UI.label("", Vector2(88, 29), box)
+	_num.size.x = 64
+	_num.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	UI.button("+", Vector2(152, 25), func(): _set_value(_value + 1), box)
+	_desc = UI.label("", Vector2(10, 52), box)
+	UI.button("확인", Vector2(76, 105), func():
 		on_ok.call(_value)
-		queue_free(), box)
-	UI.button("취소", Vector2(112, 86), queue_free, box)
+		queue_free(), box, "PrimaryButton")
+	UI.button("취소", Vector2(128, 105), queue_free, box)
 	_set_value(max_value)
 
 

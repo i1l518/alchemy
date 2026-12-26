@@ -2,7 +2,7 @@ class_name ConfirmPopup
 extends Control
 ## 예/아니오 팝업. 화면 전체를 덮어 뒤를 막는다.
 
-const BOX := Rect2(180, 120, 280, 104)
+const BOX := Rect2(165, 114, 310, 118)
 
 var text := ""
 var yes_text := "예"
@@ -23,20 +23,21 @@ static func open(parent: Node, msg: String, yes: Callable, no: Callable = func()
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
 	size = Vector2(640, 360)
+	z_index = UI.Z_WINDOW
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var dim := ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.4)
 	dim.size = size
 	add_child(dim)
 	var box := UI.panel(BOX, self)
-	var l := UI.label(text, Vector2(8, 6), 9, box)
-	l.size = Vector2(BOX.size.x - 16, 60)
+	var l := UI.label("", Vector2(12, 11), box)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	UI.button(yes_text, Vector2(40, 72), func():
+	l.size = Vector2(BOX.size.x - 24, 60)
+	l.text = text   # 너비를 정한 뒤에 넣어야 줄바꿈된다
+	UI.button(yes_text, Vector2(70, 88), func():
 		queue_free()
-		on_yes.call(), box)
-	UI.button(no_text, Vector2(160, 72), func():
+		on_yes.call(), box, "PrimaryButton")
+	UI.button(no_text, Vector2(180, 88), func():
 		queue_free()
 		on_no.call(), box)

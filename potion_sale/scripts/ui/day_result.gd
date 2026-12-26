@@ -16,18 +16,19 @@ static func create(s: Dictionary) -> DayResult:
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	z_index = UI.Z_RESULT
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var dim := ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.6)
 	dim.size = Vector2(640, 360)
 	add_child(dim)
 	var p := UI.panel(RECT, self)
-	UI.label("%d일차 결과" % summary["day"], Vector2(10, 6), 14, p)
-	var body := UI.label(_body_text(), Vector2(10, 30), 9, p)
-	body.size = Vector2(RECT.size.x - 20, RECT.size.y - 64)
+	UI.label("%d일차 결과" % summary["day"], Vector2(12, 10), p, "TitleLabel")
+	var body := UI.label(_body_text(), Vector2(12, 30), p)
+	body.size = Vector2(RECT.size.x - 24, RECT.size.y - 66)
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.clip_text = true
-	UI.button("확인", Vector2(RECT.size.x - 60, RECT.size.y - 28), queue_free, p)
+	UI.button("확인", Vector2(RECT.size.x - 46, RECT.size.y - 30), queue_free, p, "PrimaryButton")
 
 
 func _exit_tree() -> void:

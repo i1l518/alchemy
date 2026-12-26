@@ -13,10 +13,11 @@ var _button: Button
 func _ready() -> void:
 	position = RECT.position
 	size = RECT.size
-	_text = UI.label("", Vector2(8, 6), 10, self)
-	_text.size = Vector2(RECT.size.x - 16, 50)
+	z_index = UI.Z_WINDOW   # 알림 글이 말을 가리지 않게
+	_text = UI.label("", Vector2(12, 9), self)
+	_text.size = Vector2(RECT.size.x - 24, 46)
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_button = UI.button("", Vector2(RECT.size.x - 90, RECT.size.y - 26), answered.emit, self)
+	_button = UI.button("", Vector2(RECT.size.x - 74, RECT.size.y - 27), answered.emit, self)
 	visible = false
 
 

@@ -53,14 +53,10 @@ func _ready() -> void:
 	size = SIZE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE if passive else Control.MOUSE_FILTER_STOP
 	tooltip_text = describe()
+	_add_picture(UITheme.picture("slot"), self)
 	var tex := texture_for(item)
 	if tex:
-		var tr := TextureRect.new()
-		tr.texture = tex
-		tr.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-		tr.set_anchors_preset(Control.PRESET_FULL_RECT)
-		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(tr)
+		_add_picture(tex, self)
 	else:
 		_add_placeholder()
 	if item.get("tool", "") != "":
@@ -99,6 +95,18 @@ func _draw_quality(frame: Control) -> void:
 		frame.draw_rect(Rect2(SIZE.x - w + i * (DOT + 2.0), SIZE.y - 6.0, DOT, DOT), Quality.COLORS[grade])
 
 
+## 부모를 꽉 채우는 그림. 가운데에 원래 크기로 놓는다. tex가 null이면 아무것도 안 한다.
+func _add_picture(tex: Texture2D, parent: Control) -> void:
+	if tex == null:
+		return
+	var tr := TextureRect.new()
+	tr.texture = tex
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	tr.size = parent.size
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(tr)
+
+
 func _add_placeholder() -> void:
 	var rect := Rect2(6, 2, 20, 28) if item["kind"] == "potion" else Rect2(2, 2, 28, 28)
 	var box := ColorRect.new()
@@ -109,14 +117,13 @@ func _add_placeholder() -> void:
 	add_child(box)
 	var l := Label.new()
 	l.text = DB.item_name(item).substr(0, 2)
-	l.position = Vector2(4, 9)
-	l.add_theme_font_size_override("font_size", 8)
+	l.position = Vector2(5, 9)
 	l.add_theme_color_override("font_color", Color.BLACK)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(l)
 
 
-## 손질한 도구 표시 (왼쪽 위). 그림이 나오기 전까지는 도구 이름 첫 글자.
+## 손질한 도구 표시 (왼쪽 위). 그림이 없으면 도구 이름 첫 글자.
 func _add_tool_mark() -> void:
 	var back := ColorRect.new()
 	back.color = DARK
@@ -124,8 +131,11 @@ func _add_tool_mark() -> void:
 	back.size = Vector2(10, 10)
 	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(back)
-	var l := UI.label(Preprocess.TOOL_NAMES[item["tool"]].substr(0, 1), Vector2(1, -1), 8, back)
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var mark := UITheme.picture("tools/%s" % item["tool"])
+	if mark:
+		_add_picture(mark, back)
+	else:
+		UI.label(Preprocess.TOOL_NAMES[item["tool"]].substr(0, 1), Vector2(0, 0), back)
 
 
 func _get_drag_data(_pos: Vector2) -> Variant:
@@ -135,6 +145,7 @@ func _get_drag_data(_pos: Vector2) -> Variant:
 	preview.draggable = false
 	preview.modulate.a = 0.8
 	var holder := Control.new()
+	holder.z_index = UI.Z_DRAG   # 창보다 앞에
 	holder.add_child(preview)
 	preview.position = -SIZE / 2
 	set_drag_preview(holder)

@@ -4,6 +4,7 @@ extends Node
 const SLOT_NAMES := ["오전", "오후", "저녁", "새벽"]
 const START_RECIPES := ["healing", "antidote", "fire"]
 
+var balance := {}      ## 빚·손님 수·날짜 같은 전체 수치
 var ingredients := {}
 var potions := {}
 var customers := {}
@@ -16,6 +17,7 @@ var room_links := {}
 
 
 func _ready() -> void:
+	balance = _load("balance")
 	rooms = _load("rooms")
 	room_links = _load("room_links")
 	ingredients = _load("ingredients")

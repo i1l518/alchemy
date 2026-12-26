@@ -83,7 +83,7 @@ func _test_sun_and_links() -> void:
 	check(HouseLayout.sleep_minutes() == 540, "B: noisy +1h = 9h")
 	check(HouseLayout.extra_customers() == 0, "B: no smell")
 	_use(LAYOUT_C)
-	var base := roundi(Selling.BASE_CUSTOMERS[Clock.slot] * Selling.fame_multiplier())
+	var base := roundi(Selling.base_customers(Clock.slot) * Selling.fame_multiplier())
 	check(HouseLayout.extra_customers() == 1 and Selling.expected_customers() == maxi(base + 1, 1), "C: smell +1 customer")
 	check(HouseLayout.sleep_minutes() == 480 - 15 + 60, "C: bedroom 1 sun -15m, noisy +1h")
 	var lines := HouseLayout.room_lines("bedroom")

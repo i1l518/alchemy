@@ -12,7 +12,6 @@ const MINUTES_PER_SECOND := 1.0
 const DAY_START := 6 * 60          ## 06:00
 const DAY_MINUTES := 24 * 60
 const SLEEP_MINUTES := 8 * 60
-const LAST_DAY := 21
 const SLOT_STARTS := [6 * 60, 12 * 60, 18 * 60, 0]   ## 오전·오후·저녁·새벽
 
 var day := 1
@@ -173,18 +172,18 @@ func _dawn() -> void:
 		advance(HouseLayout.sleep_minutes())
 
 
-## 하루 끝: 잘못 판 물약 항의를 정산하고 하루 결과를 알린다.
+## 하루 끝: 잘못 판 물약 항의를 정산하고 이자를 내고 하루 결과를 알린다.
 func _end_day() -> void:
 	Selling.settle_complaints()
-	if day % 7 == 0:
-		DebtSystem.apply_weekly_interest()
+	DebtSystem.end_day(day)
+	DebtSystem.warn(day + 1)
 	var summary: Dictionary = Game.today.duplicate(true)
 	summary["day"] = day
 	summary["gold_end"] = Game.gold
 	summary["fame_end"] = Game.fame
 	Game.today = Game.new_day_log()
 	Game.day_ended.emit(summary)
-	if day >= LAST_DAY:
+	if day >= int(DB.balance["time"]["last_day"]):
 		Game.end_game("prototype_end")
 		return
 	day += 1

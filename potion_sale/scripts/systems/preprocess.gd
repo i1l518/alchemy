@@ -31,7 +31,7 @@ static func dryer_room() -> int:
 	var used := 0
 	for b in Game.drying:
 		used += b["items"].size()
-	return int(tool_data("dryer")["capacity"]) - used
+	return maxi(0, int(tool_data("dryer")["capacity"]) - used)   # 몰수로 등급이 내려가면 넘칠 수 있다
 
 
 ## 이 재료를 손질할 수 있나. 안 되면 이유. 도구는 가리지 않는다.

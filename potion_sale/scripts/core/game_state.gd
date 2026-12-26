@@ -9,14 +9,14 @@ signal message(text: String)
 signal game_over(reason: String)
 signal day_ended(summary: Dictionary)
 signal shop_changed
+signal interest_paid(due: int, short: int)   ## short = 현금으로 못 낸 이자
 
-const START_DEBT := 500
 const MAX_HP := 100
 const BAG_SIZE := 4
 const START_EQUIP := {"cauldron": "old_cauldron", "knife": "knife_1", "mortar": "mortar_1", "pot": "pot_1", "dryer": "dryer_1"}
 
 var gold := 0
-var debt := START_DEBT
+var debt := 0
 var fame := 0.0
 var earned := 0
 var hp := MAX_HP
@@ -37,7 +37,7 @@ var ended := false
 
 func reset() -> void:
 	gold = 0
-	debt = START_DEBT
+	debt = int(DB.balance["debt"]["start"])
 	fame = 0.0
 	earned = 0
 	hp = MAX_HP

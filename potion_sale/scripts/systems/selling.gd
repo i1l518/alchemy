@@ -5,7 +5,6 @@ class_name Selling
 ## 마지막 손님이 떠난 뒤 "영업 종료"를 누르면 시계가 6시간 넘어간다 (0명이어도 같다).
 ## 그날 올 의뢰 손님이 있으면 첫 손님으로 오고, 손님 수 1명에 포함된다 (0명이어도 온다).
 
-const BASE_CUSTOMERS := [5, 6, 3, 1]   ## 오전·오후·저녁·새벽 (영업 1회 기본 손님 수)
 const SESSION_MINUTES := 6 * 60
 const PAUSE_REASON := "shop"
 const PREFERRED_WEIGHT := 4   ## "주로 오는 시간"이면 가중치 4, 아니면 1
@@ -28,12 +27,18 @@ static func reset() -> void:
 
 
 static func fame_multiplier() -> float:
-	return clampf(0.4 + Game.fame * 0.03, 0.4, 2.0)
+	var c: Dictionary = DB.balance["customers"]
+	return clampf(c["fame_base"] + Game.fame * c["fame_step"], c["fame_min"], c["fame_max"])
+
+
+## 오전·오후·저녁·새벽의 영업 1회 기본 손님 수.
+static func base_customers(slot: int) -> int:
+	return int(DB.balance["customers"]["base"][slot])
 
 
 ## 지금 영업을 시작하면 올 손님 수. 무작위 없음 → 실제 손님 수와 같다.
 static func expected_customers() -> int:
-	var n := roundi(BASE_CUSTOMERS[Clock.slot] * fame_multiplier()) + HouseLayout.extra_customers()
+	var n := roundi(base_customers(Clock.slot) * fame_multiplier()) + HouseLayout.extra_customers()
 	if CustomRequests.due_request() != "":
 		n = maxi(n, 1)
 	return n

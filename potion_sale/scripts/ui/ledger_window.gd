@@ -25,7 +25,7 @@ func _build() -> void:
 	_debt = UI.label("", Vector2(DEBT_X, CONTENT_Y + 2), self)
 	var x := DEBT_X
 	for pair in REPAY:
-		var b := UI.button(pair[0], Vector2(x, CONTENT_Y + 36), DebtSystem.repay.bind(pair[1]), self, "SmallButton")
+		var b := UI.button(pair[0], Vector2(x, CONTENT_Y + 48), DebtSystem.repay.bind(pair[1]), self, "SmallButton")
 		b.focus_mode = FOCUS_NONE   # 하루 결과 창 뒤에서 키보드로 눌리지 않게
 		x += 54
 	UI.label("가진 물약", Vector2(8, GRID_Y - 15), self, "TitleLabel")
@@ -49,7 +49,7 @@ func _queue_refresh() -> void:
 
 func _refresh() -> void:
 	_refresh_queued = false
-	_debt.text = "빚 %d\n소지금 %d" % [Game.debt, Game.gold]
+	_debt.text = "빚 %d\n%s\n소지금 %d" % [Game.debt, DebtSystem.due_text(Clock.day), Game.gold]
 	for child in _requests.get_children():
 		child.queue_free()
 	if Game.active_requests.is_empty():

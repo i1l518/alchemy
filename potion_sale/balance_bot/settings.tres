@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="DataTable" format=3]
+
+[ext_resource type="Script" uid="uid://chh6gfw2n8kad" path="res://scripts/core/data_table.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+entries = [
+{
+"id": "skills",
+"list": [
+{"id": "novice", "name": "서툰", "mistake": 0.45, "speed": 1.4, "wrong_potion": 0.1, "reserve_days": 0, "smart_buy": false},
+{"id": "average", "name": "보통", "mistake": 0.25, "speed": 1.0, "wrong_potion": 0.03, "reserve_days": 2, "smart_buy": true},
+{"id": "expert", "name": "잘하는", "mistake": 0.08, "speed": 0.7, "wrong_potion": 0.0, "reserve_days": 4, "smart_buy": true}
+]
+},
+{
+"id": "styles",
+"list": [
+{"id": "trader", "name": "장사형", "sell_at": 0.5, "bag": 2, "stock": 2.0, "boss_chance": 75},
+{"id": "explorer", "name": "탐험형", "sell_at": 0.9, "bag": 4, "stock": 1.5, "boss_chance": 55},
+{"id": "balanced", "name": "균형형", "sell_at": 0.7, "bag": 3, "stock": 1.5, "boss_chance": 65}
+]
+},
+{
+"id": "spending",
+"list": [
+{"id": "upgrade", "name": "업그레이드 먼저", "repay_share": 0.0},
+{"id": "debt", "name": "빚 먼저", "repay_share": 1.0},
+{"id": "half", "name": "반반", "repay_share": 0.5}
+]
+},
+{
+"id": "minutes",
+"mortar": 0.8,
+"knife": 0.8,
+"pot": 0.5,
+"choose": 15,
+"brew_known": 15,
+"brew_new": 60,
+"market": 15,
+"wait": 60,
+"bedtime_left": 540
+},
+{
+"id": "weights",
+"cadence": 20,
+"feel": 15,
+"growth": 10,
+"chore": 15,
+"ending": 10,
+"variety": 10,
+"balance": 15,
+"boredom": 5
+},
+{
+"id": "total",
+"average_share": 0.7,
+"worst_share": 0.3
+},
+{
+"id": "targets",
+"cadence_days": [1.0, 2.0, 4.0, 8.0],
+"feel_ratio": [0.1, 0.4],
+"feel_gain": 0.15,
+"growth_flat_days": [7.0, 14.0],
+"growth_ratio": [1.0, 1.5],
+"chore_left": [0.2, 0.7],
+"variety_used": [0.3, 0.8],
+"top_potion_share": [0.3, 0.6],
+"best_to_median": [1.5, 3.0],
+"rare_share": 0.03,
+"rare_ratio": [0.0, 0.5],
+"tool_share": [0.5, 0.8],
+"group_gap": [0.15, 0.5],
+"average_seized": [0.1, 0.5],
+"novice_seized": [0.0, 0.05, 0.4, 0.8],
+"idle_ratio": [0.1, 0.4],
+"repeat": [3.0, 8.0]
+}
+]

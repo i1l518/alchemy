@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="DataTable" format=3]
+
+[ext_resource type="Script" uid="uid://chh6gfw2n8kad" path="res://scripts/core/data_table.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+entries = [
+{
+"id": "debt",
+"start": 500,
+"weekly_interest": 0.02,
+"seize_rate": 0.5,
+"warn_days": 2
+},
+{
+"id": "customers",
+"base": [5, 6, 3, 1],
+"fame_base": 0.4,
+"fame_step": 0.03,
+"fame_min": 0.4,
+"fame_max": 2.0
+},
+{
+"id": "time",
+"last_day": 21
+}
+]

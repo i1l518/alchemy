@@ -95,6 +95,7 @@ func refresh() -> void:
 	_clock.show_text("%d일차 %s %s" % [Clock.day, Clock.time_text(), Clock.slot_name()])
 	_gold.show_text(str(Game.gold))
 	_debt.show_text(str(Game.debt))
+	_debt.set_title("빚 (%s)" % DebtSystem.due_text(Clock.day))
 	_fame.show_text("%.1f" % Game.fame)
 	_hp.show_text(str(Game.hp))
 	var flags: Array[String] = []

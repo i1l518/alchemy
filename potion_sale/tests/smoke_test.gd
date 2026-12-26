@@ -230,7 +230,7 @@ func _ready() -> void:
 			Clock.advance(Clock.minutes_to_dawn())
 		guard += 1
 	check(Game.ended and Clock.day == 21, "game ends day 21 (day %d)" % Clock.day)
-	check(Game.debt > 500, "interest applied: %d" % Game.debt)
+	check(Game.debt >= int(DB.balance["debt"]["start"]), "interest never lowers debt: %d" % Game.debt)
 	await get_tree().process_frame
 	await get_tree().process_frame
 	print("SMOKE DONE, fails=", fails)

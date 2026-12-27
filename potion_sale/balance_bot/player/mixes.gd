@@ -3,6 +3,7 @@ extends RefCounted
 ## 조합 = [{"id", "tool", "key": "id|tool"}, ...]. 재료 id 묶음별로 나눠 두어 가진 재료로 빨리 거른다.
 
 var by_potion := {}   ## {물약 id: [{"ids": [재료 id], "mixes": [조합]}]}
+var _dried := {}      ## {물약 id: 말려서 쓰는 재료 id들, 처음 나온 순서}
 var _parts := {}      ## {재료 id: [{"id", "tool", "tags"}]}
 
 
@@ -59,3 +60,16 @@ func _combine(ids: Array, at: int, mix: Array, sum: Dictionary, found: Dictionar
 		for t in part["tags"]:
 			next[t] = next.get(t, 0) + part["tags"][t]
 		_combine(ids, at + 1, mix + [{"id": part["id"], "tool": part["tool"], "key": part["id"] + "|" + part["tool"]}], next, found)
+
+
+## 말려서 이 물약에 쓸 수 있는 재료. 한 번 세고 기억한다.
+func dried(pid: String) -> Array:
+	if not _dried.has(pid):
+		var out := {}
+		for group in by_potion[pid]:
+			for mix in group["mixes"]:
+				for part in mix:
+					if part["tool"] == "dryer":
+						out[part["id"]] = true
+		_dried[pid] = out.keys()
+	return _dried[pid]

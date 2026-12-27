@@ -83,11 +83,11 @@ func _boss_ready() -> bool:
 	var run := Exploration.new(BOSS, _pack(BOSS))
 	if run.bag.size() < 3:
 		return false
-	var sum := 0.0
+	var all := 1.0
 	for i in 3:
 		run.index = i
-		sum += _best_rate(run, run.bag[i])
-	return sum / 3.0 >= float(ctx.style["boss_chance"])
+		all *= _best_rate(run, run.bag[i]) / 100.0
+	return pow(all, 1.0 / 3.0) * 100.0 >= float(ctx.style["boss_chance"])
 
 
 static func _best_rate(run: Exploration, potion: Dictionary) -> int:
@@ -164,7 +164,7 @@ func _value(run: Exploration, c: Dictionary, potion: Dictionary) -> float:
 	for pair in c.get("reward", ev["reward"]):
 		gain += pair[1] * unit
 	gain += int(c.get("time_material", ev["time_material"])) * unit
-	if run.dungeon["boss"]:
+	if run.dungeon["boss"] and run.all_success:
 		gain += 20.0 * unit
 	if c.get("sets_flag", "") != "":
 		gain += unit

@@ -15,10 +15,12 @@ var actions: Array = []  ## {"at", "key"}. 지루함 계산용 행동 순서
 var learned: Array = []  ## {"at", "potion"}
 var events: Array = []   ## {"at": 시작한 분, "id", "length": 날 수} 시세 이벤트
 var info: Array = []     ## {"at", "price"} 정보 상인에게 산 것
+var sent: Array = []     ## {"at", "tag"} 빈손으로 돌려보낸 손님
+var gifts: Array = []    ## {"at", "slot", "tier"} 의뢰로 받은 도구
 var idle_minutes := 0
 var sleep_minutes := 0
 var stuck_days := 0      ## 수입도 재료도 물약도 없던 날의 가장 긴 연속
-var end := {}            ## 끝났을 때 {"minutes", "days", "gold", "debt", "fame", "start_debt", "reason"}
+var end := {}            ## 끝났을 때 {"minutes", "days", "gold", "debt", "fame", "start_debt", "tools": 지금 도구까지 든 값, "reason"}
 
 
 static func total(list: Array, key: String) -> float:
@@ -45,9 +47,9 @@ func income_by_potion() -> Dictionary:
 	return out
 
 
-## 번 돈 + 산 것의 값 - 늘어난 빚. 돈 쓰는 방식끼리 견줄 때 쓴다.
+## 가진 돈 + 지금 가진 도구와 산 레시피 값 - 늘어난 빚. 돈 쓰는 방식끼리 견줄 때 쓴다.
 func worth_gained() -> float:
-	return end["gold"] + total(bought, "price") + end["start_debt"] - end["debt"]
+	return end["gold"] + end["tools"] + total(bought.filter(func(b): return b["kind"] == "recipe"), "price") + end["start_debt"] - end["debt"]
 
 
 func name() -> String:

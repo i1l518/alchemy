@@ -12,7 +12,7 @@ static func rate(log: PlayLog, targets: Dictionary) -> Dictionary:
 	var best := 0.0
 	var flat := 0
 	var longest := 0
-	for i in daily.size():
+	for i in range(SPAN - 1, daily.size()):
 		var part := daily.slice(maxi(0, i - SPAN + 1), i + 1)
 		var mean := Rating.mean(part)
 		flat += 1

@@ -13,49 +13,152 @@ entries = [
 "해독"
 ],
 "exclude": [],
-"gold": 10,
-"fame": 5,
-"items": [],
+"gold": 7,
+"fame": 2,
+"items": [
+[
+"evening_primrose",
+2
+]
+],
 "equipment": "",
 "recipes": [
-"poison",
 "sleep"
 ]
 },
 {
 "id": "barn_rats",
 "client": "곳간 주인",
-"text": "곳간에 쥐가 들끓어요. 그런데 우리 고양이가 쥐를 잡아먹으니 죽이는 약은 안 돼요.",
+"text": "곳간에 쥐가 들끓어요. 우리 고양이가 쥐를 잡아먹으니 죽이는 약은 안 돼요. 잠깐 재워 주실래요?",
 "require": [
 "수면"
 ],
 "exclude": [
 "독"
 ],
-"gold": 12,
-"fame": 5,
-"items": [],
+"gold": 7,
+"fame": 2,
+"items": [
+[
+"forest_honey",
+1
+]
+],
 "equipment": "dryer_2",
 "recipes": [
-"frost",
 "calm"
+]
+},
+{
+"id": "shaking_hands",
+"client": "시계공",
+"text": "저 태엽만 끼우면 다 되는데 손이 자꾸 떨리네요. 졸음이 오면 더 큰일이고요.",
+"require": [
+"진정"
+],
+"exclude": [
+"수면"
+],
+"gold": 8,
+"fame": 2,
+"items": [
+[
+"red_herb",
+2
+]
+],
+"equipment": "",
+"recipes": [
+"poison"
+]
+},
+{
+"id": "cabbage_patch",
+"client": "배추밭 주인",
+"text": "잎을 들춰 보니 벌레가 바글바글하오. 잠깐 재워 봐야 깨어나면 또 갉아 먹을 거요.",
+"require": [
+"독"
+],
+"exclude": [
+"수면"
+],
+"gold": 8,
+"fame": 2,
+"items": [
+[
+"forest_honey",
+1
+]
+],
+"equipment": "",
+"recipes": [
+"frost"
 ]
 },
 {
 "id": "fever_smith",
 "client": "스승 대신 온 견습생",
-"text": "대장간 일을 하다 쓰러졌어요. 몸이 불덩이 같아요.",
+"text": "스승님이 대장간에서 쓰러지셨어요. 몸이 불덩이 같아요. 어서 열을 내려 주세요.",
 "require": [
 "냉기"
 ],
-"exclude": [],
-"gold": 15,
-"fame": 5,
-"items": [],
+"exclude": [
+"온기"
+],
+"gold": 9,
+"fame": 2,
+"items": [
+[
+"boar_tusk",
+2
+]
+],
 "equipment": "",
 "recipes": [
-"strength",
+"strength"
+]
+},
+{
+"id": "ferry_rope",
+"client": "나루터 뱃사공",
+"text": "줄이 물을 먹어 꿈쩍도 안 하오. 다친 덴 없으니 상처약은 빼고 힘만 좀 쓰게 해 주시오.",
+"require": [
+"활력"
+],
+"exclude": [
+"치유"
+],
+"gold": 9,
+"fame": 2,
+"items": [
+[
+"red_herb",
+2
+]
+],
+"equipment": "",
+"recipes": [
 "stimulant"
 ]
+},
+{
+"id": "last_round",
+"client": "야경꾼",
+"text": "밤새 성벽을 돌다 발뒤꿈치가 다 까졌습니다. 상처도 낫고 남은 순찰을 돌 기운도 났으면 합니다.",
+"require": [
+"활력",
+"치유"
+],
+"exclude": [],
+"gold": 10,
+"fame": 3,
+"items": [
+[
+"frost_crystal",
+2
+]
+],
+"equipment": "",
+"recipes": []
 }
 ]

@@ -23,10 +23,10 @@ func _ready() -> void:
 	var herb: Dictionary = Game.make_ingredient("red_herb", 60)
 	Game.add_item(herb)
 	check(Preprocess.check(herb) == "" and Preprocess.check(Game.make_ingredient("forest_honey", 50)) != "", "any tool ok, honey not prepped")
-	# 나오는 양 버림: 찌그러진 냄비 0.5 → 1개 넣으면 0개, 최소 2개
+	# 나오는 양 버림: 찌그러진 냄비 0.75 → 1개 넣으면 0개, 최소 2개
 	check(Preprocess.output_count("pot", 1) == 0 and Preprocess.min_input("pot") == 2, "yield floor / min input")
-	check(Preprocess.output_count("pot", 3) == 1, "3 x 0.5 = 1")
-	check(Preprocess.output_count("knife", 10) == 8, "knife gives more")
+	check(Preprocess.output_count("pot", 3) == 2, "3 x 0.75 = 2")
+	check(Preprocess.output_count("knife", 10) == 10, "knife gives more")
 	var herb2: Dictionary = Game.make_ingredient("red_herb", 40)
 	Game.add_item(herb2)
 	var picked := Preprocess.pick(herb, 2)
@@ -78,7 +78,7 @@ func _ready() -> void:
 	# 판매 (증상 → 태그)
 	var pot: Dictionary = Game.items.filter(func(i): return i["kind"] == "potion")[0]
 	check(Selling.try_sell(pot, "woodcutter") == "", "sell healing")
-	check(Game.gold == 1, "gold 1, got %d" % Game.gold)
+	check(Game.gold == 5, "gold 5, got %d" % Game.gold)
 	var wrong: Dictionary = Game.make_potion("fire", 50)
 	Game.add_item(wrong)
 	check(Selling.try_sell(wrong, "woodcutter") == "", "wrong potion still sells")
@@ -148,8 +148,8 @@ func _ready() -> void:
 	Game.add_item(anti)
 	var g0 := Game.gold
 	CustomRequests.deliver(anti, "snake_bite")
-	check(Game.gold == g0 + 14, "request reward gold, got %d" % (Game.gold - g0))
-	check(Game.known_recipes.has("poison") and Game.known_recipes.has("sleep"), "learned poison+sleep")
+	check(Game.gold == g0 + 10, "request reward gold, got %d" % (Game.gold - g0))
+	check(Game.known_recipes.has("sleep") and not Game.known_recipes.has("poison"), "learned sleep only")
 	check(CustomRequests.due_request() == "barn_rats", "next request barn_rats")
 	Clock.day = 1
 	# 탐험
@@ -172,7 +172,7 @@ func _ready() -> void:
 	Game.flags["miner_shortcut"] = true
 	var cave := Exploration.new("lava_cave", [])
 	cave.index = 3
-	check(cave.difficulty(DB.events["deep_entrance"]["choices"][0]) == 25, "miner shortcut -5")
+	check(cave.difficulty(DB.events["deep_entrance"]["choices"][0]) == 20, "miner shortcut -5")
 	# HP 0 → 탐험 끝, 재료 잃고 HP 30으로 깨어남
 	var fallen := Exploration.new("lava_golem", [])
 	fallen.gathered.append(Game.make_ingredient("red_herb", 50))
@@ -187,7 +187,7 @@ func _ready() -> void:
 	var day0 := Clock.day
 	Clock.advance(Clock.minutes_to_dawn())
 	check(Clock.day == day0 + 1 and Clock.time_text() == "06:00", "dawn: new day %s" % Clock.time_text())
-	check(Game.gold == gold0 - 2 and is_equal_approx(Game.fame, fame0 - 1.5), "complaint settled: gold %d->%d fame %.1f->%.1f" % [gold0, Game.gold, fame0, Game.fame])
+	check(Game.gold == gold0 - 6 and is_equal_approx(Game.fame, fame0 - 1.5), "complaint settled: gold %d->%d fame %.1f->%.1f" % [gold0, Game.gold, fame0, Game.fame])
 	check(Game.today["wrong_sales"].is_empty(), "day log reset")
 	# 시간대
 	Clock.advance(6 * 60)

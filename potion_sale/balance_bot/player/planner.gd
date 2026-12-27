@@ -49,7 +49,17 @@ func play(seed_number: int) -> void:
 	if not Game.ended:
 		push_error("봇이 %d번 행동해도 안 끝났다: %s" % [MAX_STEPS, ctx.log.name()])
 	ctx.log.end = {"minutes": Clock.total_minutes, "days": Clock.day, "gold": Game.gold, "debt": Game.debt,
-		"fame": Game.fame, "start_debt": start_debt, "reason": _reason}
+		"fame": Game.fame, "start_debt": start_debt, "tools": _tool_worth(), "reason": _reason}
+
+
+## 지금 쓰는 도구까지 올리는 데 드는 값의 합.
+static func _tool_worth() -> int:
+	var sum := 0
+	for slot in Game.equip:
+		for e in DB.equipment.values():
+			if e["slot"] == slot and e["tier"] <= DB.equipment[Game.equip[slot]]["tier"]:
+				sum += int(e["price"])
+	return sum
 
 
 func _step() -> void:
@@ -94,6 +104,11 @@ func _note_recipes() -> void:
 
 
 func _on_day_ended(summary: Dictionary) -> void:
+	var wrong: Array = ctx.log.income.filter(func(e): return e.get("wrong", false))
+	for i in mini(wrong.size(), summary["complaints"].size()):
+		wrong[i]["gold"] -= summary["complaints"][i]["refund"]
+	for e in wrong:
+		e["wrong"] = false
 	var empty: bool = Game.items.is_empty() and Game.drying.is_empty() and summary["income"] == 0
 	_stuck = _stuck + 1 if empty else 0
 	ctx.log.stuck_days = maxi(ctx.log.stuck_days, _stuck)

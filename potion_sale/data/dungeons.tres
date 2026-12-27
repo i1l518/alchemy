@@ -20,7 +20,8 @@ entries = [
 "trapped_boar",
 "poison_marsh",
 "herbalist",
-"hunter"
+"hunter",
+"bell_pool"
 ],
 "follow": [
 "wolf_cub_guide",
@@ -41,7 +42,8 @@ entries = [
 "boiling_floor",
 "cold_egg",
 "spore_cave",
-"miner"
+"miner",
+"frozen_cart"
 ],
 "follow": [
 "lizard_hatchling",

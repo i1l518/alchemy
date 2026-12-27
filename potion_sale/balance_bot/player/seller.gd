@@ -16,7 +16,11 @@ func deliver() -> void:
 		for p in Context.potions():
 			if CustomRequests.matches(p, r["id"]):
 				var before := Game.gold
+				var had := Game.equip.duplicate()
 				CustomRequests.deliver(p, r["id"])
+				for slot in had:
+					if had[slot] != Game.equip[slot]:
+						ctx.log.gifts.append({"at": ctx.now(), "slot": slot, "tier": DB.equipment[Game.equip[slot]]["tier"]})
 				_earned(Game.gold - before, p["id"], "의뢰")
 				break
 
@@ -64,7 +68,7 @@ func _hear_out() -> void:
 
 
 func _serve(customer: Dictionary) -> void:
-	var stock := Context.potions()
+	var stock := _for_sale()
 	var fits := Context.with_tag(stock, customer["tag"]).filter(func(p): return p["quality"] >= customer["min_quality"])
 	var pick := {}
 	if randf() < float(ctx.skill["wrong_potion"]) and not stock.is_empty():
@@ -72,13 +76,27 @@ func _serve(customer: Dictionary) -> void:
 	elif not fits.is_empty():
 		pick = _dearest(fits)
 	if pick.is_empty():
+		ctx.log.sent.append({"at": ctx.now(), "tag": customer["tag"]})
 		Selling.send_away()
 		return
 	var before := Game.gold
 	if Selling.try_sell(pick, customer["id"]) != "":
+		ctx.log.sent.append({"at": ctx.now(), "tag": customer["tag"]})
 		Selling.send_away()
 		return
 	_earned(Game.gold - before, pick["id"], customer["tag"])
+	ctx.log.income[-1]["wrong"] = not PotionMath.has_tag(pick, customer["tag"])
+
+
+## 받아 둔 의뢰에 줄 한 병은 남긴다.
+static func _for_sale() -> Array:
+	var stock := Context.potions()
+	for r in Game.active_requests:
+		for p in stock:
+			if CustomRequests.matches(p, r["id"]):
+				Game.remove_same(stock, p)
+				break
+	return stock
 
 
 static func _dearest(list: Array) -> Dictionary:

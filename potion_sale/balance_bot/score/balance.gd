@@ -17,9 +17,13 @@ static func rate(log: PlayLog, targets: Dictionary) -> Dictionary:
 	if sum > 0.0:
 		out["top_share"] = golds[-1] / sum
 		parts["top_potion"] = Rating.slope(out["top_share"], targets["top_potion_share"][0], targets["top_potion_share"][1])
-		out["best_to_median"] = golds[-1] / maxf(1.0, golds[golds.size() / 2])
+		out["best_to_median"] = golds[-1] / maxf(1.0, (golds[golds.size() / 2] + golds[(golds.size() - 1) / 2]) / 2.0)
 		parts["best_to_median"] = Rating.slope(out["best_to_median"], targets["best_to_median"][0], targets["best_to_median"][1])
-		var rare := log.learned.filter(func(l): return by_potion.get(l["potion"], 0) < sum * float(targets["rare_share"])).size()
+		var bottles := {}
+		for e in log.income + log.used:
+			bottles[e["potion"]] = bottles.get(e["potion"], 0) + 1
+		var few := (log.income.size() + log.used.size()) * float(targets["rare_share"])
+		var rare := log.learned.filter(func(l): return bottles.get(l["potion"], 0) < few).size()
 		out["rare_ratio"] = Rating.ratio(rare, log.learned.size())
 		parts["rare"] = Rating.slope(out["rare_ratio"], targets["rare_ratio"][0], targets["rare_ratio"][1])
 	var tools := {}

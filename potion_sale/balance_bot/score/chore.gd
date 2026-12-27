@@ -16,6 +16,8 @@ static func rate(log: PlayLog, targets: Dictionary) -> Dictionary:
 		if made > 0:
 			blocks.append(PlayLog.total(PlayLog.between(log.preps, from, from + BLOCK), "ops") / made)
 		from += BLOCK
+	while not blocks.is_empty() and blocks[0] == 0.0:
+		blocks.pop_front()
 	var out := {"score": Rating.SKIP, "start": blocks[0] if not blocks.is_empty() else 0.0, "last": blocks[-1] if not blocks.is_empty() else 0.0}
 	if blocks.size() < 2 or not log.bought.any(func(b): return b["kind"] == "tool"):
 		return out

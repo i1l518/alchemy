@@ -78,21 +78,21 @@ func _test_rumor() -> void:
 
 
 func _test_price() -> void:
-	var frost := Game.make_potion("frost", 50)         # 냉기, 기본 3
-	var fire := Game.make_potion("fire", 50)           # 온기, 기본 2
-	var antidote := Game.make_potion("antidote", 50)   # 해독·치유, 기본 2
-	var stimulant := Game.make_potion("stimulant", 50) # 활력·치유, 기본 2
+	var frost := Game.make_potion("frost", 50)         # 냉기, 기본 7
+	var fire := Game.make_potion("fire", 50)           # 온기, 기본 6
+	var antidote := Game.make_potion("antidote", 50)   # 해독·치유, 기본 5
+	var stimulant := Game.make_potion("stimulant", 50) # 활력·치유, 기본 6
 	_start()
-	check(PotionMath.price(frost) == 3 and PotionMath.price(fire) == 2, "normal prices")
+	check(PotionMath.price(frost) == 7 and PotionMath.price(fire) == 6, "normal prices")
 	_start("early_heat")
-	check(PotionMath.price(frost) == 5 and PotionMath.price(fire) == 1 and PotionMath.price(antidote) == 2, "heat: frost 4.5, fire 1.2, antidote same")
+	check(PotionMath.price(frost) == 11 and PotionMath.price(fire) == 4 and PotionMath.price(antidote) == 5, "heat: frost 10.5, fire 3.6, antidote same")
 	_start("plague")
-	check(PotionMath.price(stimulant) == 3, "up beats down on mixed tags")
+	check(PotionMath.price(stimulant) == 9, "up beats down on mixed tags")
 	_start("early_heat")
 	Game.known_recipes.append("frost")
 	Game.add_item(frost)
 	Selling.try_sell(frost, "blacksmith")
-	check(Game.gold == 5, "sold at the event price")
+	check(Game.gold == 11, "sold at the event price")
 
 
 func _test_guests() -> void:

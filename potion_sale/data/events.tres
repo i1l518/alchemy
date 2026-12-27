@@ -15,7 +15,7 @@ entries = [
 "kind": "potion",
 "label": "달래기",
 "tag": "진정",
-"diff": 20,
+"diff": 15,
 "text": "약 냄새가 퍼지자 늑대들의 털이 가라앉는다. 다리를 절던 늑대가 한참 너를 바라보다가 무리를 이끌고 사라진다. 놈들이 버리고 간 사냥감 옆에 엄니가 떨어져 있다.",
 "fail_text": "약병이 빗나가 바위에 부딪힌다. 놀란 늑대가 달려들어 팔을 문다.",
 "sets_flag": "wolf_calmed"
@@ -38,11 +38,11 @@ entries = [
 "reward": [
 [
 "boar_tusk",
-1
+2
 ]
 ],
 "fail": {
-"hp": 15
+"hp": 10
 },
 "element": "",
 "time_material": 0,
@@ -67,7 +67,7 @@ entries = [
 "kind": "potion",
 "label": "태우기",
 "tag": "온기",
-"diff": 25,
+"diff": 20,
 "text": "거미줄이 불에 오그라들며 타들어 간다. 거미들은 땅속으로 숨는다.",
 "fail_text": "불이 거미줄 한쪽만 태운다. 나머지 줄이 너를 덮친다."
 },
@@ -85,7 +85,7 @@ entries = [
 ]
 ],
 "fail": {
-"hp": 15,
+"hp": 10,
 "poison": true
 },
 "element": "",
@@ -125,7 +125,7 @@ entries = [
 "reward": [
 [
 "red_herb",
-2
+3
 ]
 ],
 "fail": {
@@ -146,7 +146,7 @@ entries = [
 "kind": "potion",
 "label": "재우기",
 "tag": "수면",
-"diff": 20,
+"diff": 15,
 "text": "물약 김이 퍼지자 벌들이 하나둘 고목 둘레에 내려앉아 잠든다. 천천히 꿀을 떠낸다.",
 "fail_text": "벌들이 잠들기 전에 너를 발견한다."
 },
@@ -168,11 +168,11 @@ entries = [
 "reward": [
 [
 "forest_honey",
-2
+3
 ]
 ],
 "fail": {
-"hp": 10
+"hp": 8
 },
 "element": "",
 "time_material": 0,
@@ -199,7 +199,7 @@ entries = [
 ],
 [
 "red_herb",
-1
+2
 ]
 ]
 },
@@ -207,14 +207,14 @@ entries = [
 "kind": "potion",
 "label": "재우기",
 "tag": "수면",
-"diff": 20,
-"text": "멧돼지가 비틀거리다 쓰러져 코를 곤다. 엄니를 조심스럽게 떼어 낸다.",
+"diff": 15,
+"text": "멧돼지가 비틀거리다 쓰러져 코를 곤다. 덫 언저리에 흩어진 엄니 조각을 조심스레 줍는다.",
 "fail_text": "반쯤 잠든 멧돼지가 마지막 힘으로 돌진한다."
 },
 {
 "kind": "bare",
 "label": "맨몸",
-"text": "덫 사슬이 끊어지면서 멧돼지가 달아난다. 엄니 하나가 바닥에 박혀 있다.",
+"text": "덫 사슬이 끊어지면서 멧돼지가 달아난다. 멧돼지가 몸부림치던 자리에 부러진 엄니 조각들이 박혀 있다.",
 "fail_text": "다가가자 사슬이 끊어진다. 멧돼지가 곧장 너를 향해 돌진한다."
 }
 ],
@@ -225,7 +225,7 @@ entries = [
 ]
 ],
 "fail": {
-"hp": 20
+"hp": 15
 },
 "element": "",
 "time_material": 0,
@@ -250,7 +250,7 @@ entries = [
 "kind": "potion",
 "label": "숨 참고 달리기",
 "tag": "활력",
-"diff": 25,
+"diff": 20,
 "text": "크게 숨을 들이쉬고 진흙을 차며 달린다. 단숨에 건너편에 닿는다.",
 "fail_text": "진흙에 발이 빠진다. 참았던 숨이 터진다."
 },
@@ -264,7 +264,7 @@ entries = [
 "reward": [
 [
 "moon_moss",
-1
+2
 ],
 [
 "red_herb",
@@ -358,6 +358,49 @@ entries = [
 "hide_if_flag": "hunter_helped"
 },
 {
+"id": "bell_pool",
+"title": "물속의 방울 소리",
+"type": "check",
+"intro": "물가에 달맞이꽃이 고개를 숙이고 있다. 손을 뻗자 물속에서 딸랑, 방울이 운다. 꽃대마다 가느다란 낚싯줄이 매여 있다.",
+"choices": [
+{
+"kind": "potion",
+"label": "손떨림 가라앉히기",
+"tag": "진정",
+"diff": 15,
+"text": "손끝이 고요해진다. 매듭을 하나씩 밀어 풀고 꽃을 딴다. 방울은 끝내 울리지 않는다.",
+"fail_text": "마지막 매듭에서 손이 미끄러진다. 팽팽해진 줄이 손등을 친다."
+},
+{
+"kind": "potion",
+"label": "얼려서 끊기",
+"tag": "냉기",
+"diff": 20,
+"text": "줄을 타고 하얀 서리가 오른다. 줄만 바스러지고 꽃은 손바닥에 사뿐히 내려앉는다.",
+"fail_text": "얼음이 깨지며 낚싯바늘이 튀어 오른다."
+},
+{
+"kind": "bare",
+"label": "나뭇가지로 감기",
+"text": "가지를 돌리자 줄이 감겨 올라온다. 꽃 아래서 녹슨 방울이 대롱거린다.",
+"fail_text": "가지가 부러진다. 줄을 피하다 가시덤불에 손을 짚는다."
+}
+],
+"reward": [
+[
+"evening_primrose",
+2
+]
+],
+"fail": {
+"hp": 8
+},
+"element": "",
+"time_material": 0,
+"requires_flag": "",
+"hide_if_flag": ""
+},
+{
 "id": "wolf_cub_guide",
 "title": "새끼 늑대의 안내",
 "type": "follow",
@@ -397,7 +440,7 @@ entries = [
 "id": "wolf_alpha",
 "title": "우두머리의 선물",
 "type": "follow",
-"intro": "안개 속에 커다란 늑대가 서 있다. 무리의 우두머리다. 그 곁에 새끼가 꼬리를 흔든다. 우두머리가 발치에 무언가를 내려놓고 물러선다. 멧돼지 엄니 세 개, 아직 피가 묻어 있다.",
+"intro": "안개 속에 커다란 늑대가 서 있다. 무리의 우두머리다. 그 곁에 새끼가 꼬리를 흔든다. 우두머리가 무언가를 내려놓고 물러선다. 발치에 쌓인 멧돼지 엄니에 아직 피가 묻어 있다.",
 "choices": [
 {
 "kind": "free",
@@ -409,7 +452,7 @@ entries = [
 "reward": [
 [
 "boar_tusk",
-3
+4
 ]
 ],
 "fail": {},
@@ -465,7 +508,7 @@ entries = [
 "kind": "potion",
 "label": "쫓아내기",
 "tag": "독",
-"diff": 30,
+"diff": 25,
 "text": "독 연기가 바위틈으로 스며든다. 도마뱀들이 기침하듯 불을 뱉으며 도망친다.",
 "fail_text": "뜨거운 바람에 연기가 흩어진다."
 },
@@ -479,11 +522,11 @@ entries = [
 "reward": [
 [
 "fire_stone",
-2
+3
 ]
 ],
 "fail": {
-"hp": 20
+"hp": 15
 },
 "element": "fire",
 "time_material": 0,
@@ -508,7 +551,7 @@ entries = [
 "kind": "potion",
 "label": "달래기",
 "tag": "진정",
-"diff": 30,
+"diff": 20,
 "text": "퍼덕이던 박쥐들이 차분해진다. 박쥐들이 너를 바위로 여기는 것 같다.",
 "fail_text": "박쥐들이 냄새를 싫어한다. 불붙은 날개로 너를 친다."
 },
@@ -526,7 +569,7 @@ entries = [
 ]
 ],
 "fail": {
-"hp": 15
+"hp": 12
 },
 "element": "",
 "time_material": 0,
@@ -551,7 +594,7 @@ entries = [
 "kind": "potion",
 "label": "뛰어넘기",
 "tag": "활력",
-"diff": 35,
+"diff": 30,
 "text": "다리에 힘을 모아 단숨에 건너뛴다. 건너편에 닿으며 틈새의 돌과 버섯을 잡아챈다.",
 "fail_text": "발끝이 가장자리에 걸린다. 다리가 용암 열기에 데었다."
 },
@@ -565,15 +608,15 @@ entries = [
 "reward": [
 [
 "fire_stone",
-1
+2
 ],
 [
 "poison_mushroom",
-1
+2
 ]
 ],
 "fail": {
-"hp": 25
+"hp": 20
 },
 "element": "fire",
 "time_material": 0,
@@ -590,7 +633,7 @@ entries = [
 "kind": "potion",
 "label": "데워 주기",
 "tag": "온기",
-"diff": 25,
+"diff": 20,
 "text": "알을 물약으로 감싸자 껍질에 다시 붉은 빛이 돈다. 안에서 톡, 하고 무언가가 두드린다. 알 밑에 깔려 있던 화염석을 챙긴다.",
 "fail_text": "불이 너무 세다. 껍질에 금이 가더니 빛이 꺼진다. 마음이 무겁다.",
 "sets_flag": "egg_warmed"
@@ -605,7 +648,7 @@ entries = [
 "reward": [
 [
 "fire_stone",
-1
+2
 ]
 ],
 "fail": {},
@@ -632,13 +675,13 @@ entries = [
 "kind": "potion",
 "label": "태우기",
 "tag": "온기",
-"diff": 30,
-"text": "불이 붙자 포자가 타며 터진다. 불길이 지나간 뒤 그을린 버섯 몇 개와 달아오른 돌이 남는다.",
+"diff": 25,
+"text": "불이 붙자 포자가 타며 터진다. 불길이 걷히자 그을린 버섯 사이로 달아오른 돌이 보인다.",
 "fail_text": "불붙은 포자가 폭죽처럼 터진다.",
 "reward": [
 [
 "poison_mushroom",
-1
+2
 ],
 [
 "fire_stone",
@@ -710,6 +753,49 @@ entries = [
 "hide_if_flag": "miner_helped"
 },
 {
+"id": "frozen_cart",
+"title": "거꾸로 오르는 광차",
+"type": "check",
+"intro": "텅 빈 광차가 비탈을 거슬러 올라간다. 바닥 틈으로 내려다보니 반대편에 매달린 광차가 서리 수정을 가득 싣고 어둠 속으로 가라앉고 있다.",
+"choices": [
+{
+"kind": "potion",
+"label": "사슬 당기기",
+"tag": "활력",
+"diff": 25,
+"text": "사슬을 어깨에 걸고 뒤로 걷는다. 광차가 턱에 걸린 틈에 수정을 건져 낸다.",
+"fail_text": "사슬이 손에서 풀리며 손바닥을 훑고 지나간다."
+},
+{
+"kind": "potion",
+"label": "제동쇠 녹이기",
+"tag": "온기",
+"diff": 25,
+"text": "얼어붙은 제동쇠가 툭 내려앉는다. 멎은 광차에서 찬 김이 나는 수정을 꺼낸다.",
+"fail_text": "얼음 밑에 고인 물이 끓어올라 팔에 튄다."
+},
+{
+"kind": "bare",
+"label": "갈고리 걸기",
+"text": "갈고리가 광차 테두리에 걸린다. 몸을 한껏 기울여 수정을 건진다.",
+"fail_text": "갈고리가 튕겨 정강이를 때린다."
+}
+],
+"reward": [
+[
+"frost_crystal",
+2
+]
+],
+"fail": {
+"hp": 15
+},
+"element": "",
+"time_material": 0,
+"requires_flag": "",
+"hide_if_flag": ""
+},
+{
 "id": "deep_entrance",
 "title": "깊은 곳 입구",
 "type": "check",
@@ -719,7 +805,7 @@ entries = [
 "kind": "potion",
 "label": "재우기",
 "tag": "수면",
-"diff": 30,
+"diff": 25,
 "text": "지네의 수많은 다리가 하나씩 멈춘다. 마지막 다리가 바닥에 늘어지자 숨을 죽이고 수정을 꺾는다.",
 "fail_text": "지네가 잠결에 몸을 뒤튼다. 꼬리에 맞아 날아간다."
 },
@@ -727,7 +813,7 @@ entries = [
 "kind": "potion",
 "label": "독 뿌리기",
 "tag": "독",
-"diff": 35,
+"diff": 25,
 "text": "독이 퍼지자 지네가 몸부림치며 구멍 아래로 떨어진다. 길이 열렸다.",
 "fail_text": "지네의 껍질이 독을 튕겨 낸다. 지네가 고개를 든다."
 },
@@ -749,11 +835,11 @@ entries = [
 "reward": [
 [
 "frost_crystal",
-2
+3
 ]
 ],
 "fail": {
-"hp": 20
+"hp": 15
 },
 "element": "",
 "time_material": 0,
@@ -771,7 +857,7 @@ entries = [
 {
 "kind": "free",
 "label": "따라가기",
-"text": "바위틈 안쪽은 도마뱀들이 화염석을 모아 두는 곳이다. 새끼가 돌 하나를 물어 네 앞에 놓는다.",
+"text": "바위틈 안쪽은 도마뱀들이 화염석을 모아 두는 곳이다. 새끼가 앞발로 돌을 굴려 네 신발 앞에 모아 놓는다.",
 "fail_text": "",
 "sets_flag": "lizard_friend"
 }
@@ -849,7 +935,7 @@ entries = [
 "kind": "potion",
 "label": "다리 얼리기",
 "tag": "냉기",
-"diff": 40,
+"diff": 35,
 "text": "골렘의 무릎에 서리가 번진다. 일어서던 거인이 한쪽 무릎을 꿇는다.",
 "fail_text": "냉기가 닿자마자 증기가 되어 흩어진다. 골렘이 주먹을 내리친다."
 },
@@ -857,7 +943,7 @@ entries = [
 "kind": "potion",
 "label": "버티기",
 "tag": "활력",
-"diff": 45,
+"diff": 25,
 "text": "쏟아지는 바위 조각 사이를 뚫고 골렘 발밑까지 파고든다.",
 "fail_text": "주먹이 스치기만 했는데 몸이 날아간다."
 },
@@ -870,7 +956,7 @@ entries = [
 ],
 "reward": [],
 "fail": {
-"hp": 30
+"hp": 25
 },
 "element": "fire",
 "time_material": 0,
@@ -887,7 +973,7 @@ entries = [
 "kind": "potion",
 "label": "머리 위 얼리기",
 "tag": "냉기",
-"diff": 40,
+"diff": 35,
 "text": "머리 위로 던진 물약이 얼음 지붕을 만든다. 용암 방울이 그 위에서 식어 떨어진다.",
 "fail_text": "얼음 지붕이 금세 녹아 무너진다."
 },
@@ -895,7 +981,7 @@ entries = [
 "kind": "potion",
 "label": "뚫고 달리기",
 "tag": "활력",
-"diff": 45,
+"diff": 25,
 "text": "불비 사이로 몸을 던져 골렘의 옆구리에 닿는다.",
 "fail_text": "어깨에 용암 방울이 떨어진다."
 },
@@ -908,7 +994,7 @@ entries = [
 ],
 "reward": [],
 "fail": {
-"hp": 30
+"hp": 25
 },
 "element": "fire",
 "time_material": 0,
@@ -925,7 +1011,7 @@ entries = [
 "kind": "potion",
 "label": "핵 얼리기",
 "tag": "냉기",
-"diff": 40,
+"diff": 35,
 "text": "물약이 핵에 정통으로 꽂힌다. 붉은 빛이 검게 식더니 골렘의 온몸이 굳는다. 거인이 무너진다.",
 "fail_text": "핵의 열기가 냉기를 밀어낸다. 골렘이 마지막 힘으로 팔을 휘두른다."
 },
@@ -933,7 +1019,7 @@ entries = [
 "kind": "potion",
 "label": "핵 뽑기",
 "tag": "활력",
-"diff": 45,
+"diff": 25,
 "text": "갈라진 틈에 팔을 쑤셔 넣어 핵을 움켜쥔다. 손바닥이 타는 것 같지만 놓지 않는다. 뽑았다.",
 "fail_text": "핵이 너무 뜨겁다. 손을 놓치고 튕겨 나간다."
 },
@@ -946,7 +1032,7 @@ entries = [
 ],
 "reward": [],
 "fail": {
-"hp": 30
+"hp": 25
 },
 "element": "fire",
 "time_material": 0,

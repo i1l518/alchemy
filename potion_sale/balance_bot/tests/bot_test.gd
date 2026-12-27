@@ -34,6 +34,7 @@ func _ready() -> void:
 	seed(1)
 	_test_mixes()
 	_test_actions()
+	_test_bookkeeping()
 	_test_market()
 	_test_curve()
 	_test_cadence()
@@ -85,7 +86,7 @@ func _test_actions() -> void:
 	check(Context.potions().size() + bot.ctx.log.used.size() >= 2, "bag potions accounted for")
 	# 돈: 업그레이드 먼저는 사고, 빚 먼저는 갚고, 반반은 반만 갚는다
 	bot = _bot(1, 2, 0)
-	Game.add_gold(12)
+	Game.add_gold(22)
 	bot.buyer.manage()
 	check(bot.ctx.log.bought.size() == 1 and Game.debt == 1200, "upgrade first buys")
 	bot = _bot(1, 2, 1)
@@ -102,6 +103,22 @@ func _test_actions() -> void:
 	Game.add_gold(30)
 	bot.buyer.manage()
 	check(bot.ctx.log.bought.is_empty(), "keeps 24 for interest")
+
+
+## 의뢰에 줄 물약은 남기고, 환불한 돈은 수입에서 빼고, 도구는 지금 가진 것만 센다.
+func _test_bookkeeping() -> void:
+	var bot := _bot()
+	Game.items.clear()
+	for id in ["antidote", "antidote", "fire"]:
+		Game.add_item(Game.make_potion(id, 50))
+	Game.active_requests.append({"id": "snake_bite"})
+	check(bot.seller._for_sale().size() == 2 and Context.potions().size() == 3, "keeps one bottle for the request")
+	bot.ctx.log.income.append({"at": 0, "gold": 6, "potion": "fire", "tag": "치유", "wrong": true})
+	bot._on_day_ended({"complaints": [{"refund": 6}], "income": 6})
+	check(bot.ctx.log.income[-1]["gold"] == 0, "refund leaves the income")
+	check(Planner._tool_worth() == 0, "start tools are worth 0")
+	Game.equip["knife"] = "knife_3"
+	check(Planner._tool_worth() == 60, "tools now: 20 + 40")
 
 
 ## 소문을 들으면 챙기는 봇은 이틀 전부터 오를 물약을 더 원하고, 서툰 봇은 시작된 뒤에야 원한다.
@@ -150,7 +167,7 @@ func _fake(gold: int, who := {}) -> PlayLog:
 	for id in ["healing", "antidote", "fire"]:
 		l.learned.append({"at": 0, "potion": id})
 	l.sleep_minutes = 21 * 480
-	l.end = {"minutes": 21 * 1440, "days": 21, "gold": 0, "debt": 1200, "fame": 0.0, "start_debt": 1200, "reason": "prototype_end"}
+	l.end = {"minutes": 21 * 1440, "days": 21, "gold": 0, "debt": 1200, "fame": 0.0, "start_debt": 1200, "tools": 0, "reason": "prototype_end"}
 	return l
 
 
@@ -158,20 +175,24 @@ func _test_cadence() -> void:
 	var t: Dictionary = table["targets"]
 	var poor := Cadence.rate(_fake(0), t)
 	check(poor["score"] == 0.0 and poor["gaps"].size() == 1 and not poor["gaps"][0]["reached"], "no income = 0")
-	# 가장 싼 것부터: 하루 5 gold면 첫 10 gold는 이틀째에 모인다
+	# 가장 싼 것부터: 하루 5 gold면 20 gold가 나흘마다 모인다
 	var l := _fake(5)
 	var r := Cadence.rate(l, t)
-	check(r["gaps"][0]["price"] == 10 and r["gaps"][0]["reached"] and int(r["gaps"][1]["days"]) == 2, "10 gold every 2 days")
+	check(r["gaps"][0]["price"] == 20 and r["gaps"][0]["reached"] and int(r["gaps"][1]["days"]) == 4, "20 gold every 4 days")
 	# 이자를 내면 그만큼 늦어진다
 	l.interest.append({"at": 5 * 1440, "due": 24, "short": 0})
 	check(Cadence.rate(l, t)["gaps"].size() < r["gaps"].size(), "interest slows it down")
+	# 의뢰로 받은 도구는 또 살 물건으로 치지 않는다
+	l = _fake(5)
+	l.gifts.append({"at": 0, "slot": "dryer", "tier": 2})
+	check(not Cadence.rate(l, t)["gaps"].any(func(g): return g["next"] == DB.equipment["dryer_2"]["name"]), "gift tool is not a purchase")
 
 
 func _test_other_scores() -> void:
 	var t: Dictionary = table["targets"]
 	var l := _fake(5)
 	check(Feel.rate(l, t)["score"] == Rating.SKIP, "nothing bought: feel skipped")
-	l.bought.append({"at": 1000, "kind": "tool", "id": "mortar_2", "slot": "mortar", "price": 10})
+	l.bought.append({"at": 1000, "kind": "tool", "id": "mortar_2", "slot": "mortar", "price": 30})
 	check(Feel.rate(l, t)["score"] == 0.0, "bought but never used")
 	l.preps.append({"at": 1100, "tool": "mortar", "ops": 13, "in": 3, "out": 2, "score": 70})
 	check(Feel.rate(l, t)["score"] == 1.0, "used and 15% better")

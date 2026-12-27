@@ -31,13 +31,14 @@ static func _event_income(logs: Array) -> float:
 	var during := 0.0
 	var around := 0.0
 	for l in logs:
+		var sales: Array = l.income.filter(func(e): return e["tag"] != "의뢰")
 		for e in l.events:
 			var span: float = e["length"] * PlayLog.DAY
 			if e["at"] < span or e["at"] + span * 2.0 > l.end["minutes"]:
 				continue
-			during += PlayLog.total(PlayLog.between(l.income, e["at"], e["at"] + span), "gold")
-			around += PlayLog.total(PlayLog.between(l.income, e["at"] - span, e["at"]), "gold") / 2.0
-			around += PlayLog.total(PlayLog.between(l.income, e["at"] + span, e["at"] + span * 2.0), "gold") / 2.0
+			during += PlayLog.total(PlayLog.between(sales, e["at"], e["at"] + span), "gold")
+			around += PlayLog.total(PlayLog.between(sales, e["at"] - span, e["at"]), "gold") / 2.0
+			around += PlayLog.total(PlayLog.between(sales, e["at"] + span, e["at"] + span * 2.0), "gold") / 2.0
 	return during / around if around > 0.0 else -1.0
 
 

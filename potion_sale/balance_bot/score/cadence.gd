@@ -16,7 +16,7 @@ static func rate(log: PlayLog, targets: Dictionary) -> Dictionary:
 ## [{"from", "days", "next": 이름, "price", "reached"}]. 마지막 것은 끝날 때까지 못 모은 구간 (reached = false).
 static func _gaps(log: PlayLog) -> Array:
 	var money: Array = log.income.map(func(e): return {"at": e["at"], "gold": e["gold"]})
-	money.append_array(log.interest.map(func(e): return {"at": e["at"], "gold": -(e["due"] - e["short"])}))
+	money.append_array(log.interest.map(func(e): return {"at": e["at"], "gold": -e["due"]}))
 	money.sort_custom(func(a, b): return a["at"] < b["at"])
 	var bought_ids := log.bought.map(func(b): return b["id"])
 	var tiers := {}      # 산 셈 친 등급 {slot: tier}
@@ -44,6 +44,9 @@ static func _gaps(log: PlayLog) -> Array:
 
 
 static func _cheapest(log: PlayLog, at: float, tiers: Dictionary, recipes: Array, bought_ids: Array) -> Dictionary:
+	for g in log.gifts:
+		if g["at"] <= at:
+			tiers[g["slot"]] = maxi(tiers.get(g["slot"], 1), g["tier"])
 	var best := {}
 	for e in DB.equipment.values():
 		if e["tier"] == tiers.get(e["slot"], 1) + 1 and (best.is_empty() or e["price"] < best["price"]):

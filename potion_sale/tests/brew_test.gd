@@ -160,7 +160,7 @@ func _test_count() -> void:
 
 func _test_market() -> void:
 	check(not Market.recipes_for_sale().any(func(p): return p["id"] in ["healing", "warm_sleep", "failed"]), "not for sale")
-	Game.gold = 15
+	Game.gold = 30
 	Market.buy_recipe("sleep")
 	check(Game.gold == 0 and Game.known_recipes.has("sleep"), "recipe bought")
 	Market.buy_recipe("frost")

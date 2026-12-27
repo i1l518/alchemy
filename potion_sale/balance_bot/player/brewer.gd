@@ -48,11 +48,9 @@ func hang() -> bool:
 func _dry_useful() -> Array:
 	var out := {}
 	for pid in Game.known_recipes:
-		for group in ctx.mixes.by_potion[pid]:
-			for mix in group["mixes"]:
-				for part in mix:
-					if part["tool"] == "dryer" and not out.has(part["id"]) and not Context.raw(part["id"]).is_empty():
-						out[part["id"]] = true
+		for id in ctx.mixes.dried(pid):
+			if not out.has(id) and not Context.raw(id).is_empty():
+				out[id] = true
 	return out.keys()
 
 

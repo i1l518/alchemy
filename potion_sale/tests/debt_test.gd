@@ -52,9 +52,9 @@ func _test_seizure() -> void:
 	_start(4, {"mortar": "mortar_4", "knife": "knife_3"})
 	DebtSystem.end_day(7)
 	check(Game.equip["mortar"] == "mortar_3" and Game.equip["knife"] == "knife_3", "priciest drops one tier")
-	check(Game.gold == 5 and Game.debt == 1200, "short 20, worth 25 → 5 back: %d" % Game.gold)
-	# 하나로 모자라면 계속: 24 - (12 + 5 + 5) = 2 → 빚
-	_start(0, {"mortar": "mortar_3", "knife": "knife_2"})
+	check(Game.gold == 20 and Game.debt == 1200, "short 20, worth 40 → 20 back: %d" % Game.gold)
+	# 하나로 모자라면 계속: 24 - (12 + 10) = 2 → 빚
+	_start(0, {"pot": "pot_2", "knife": "knife_2"})
 	DebtSystem.end_day(7)
 	check(Game.equip == Game.START_EQUIP and Game.gold == 0 and Game.debt == 1202, "repeat, rest to debt: %d" % Game.debt)
 	# 건조대가 내려가도 널어 둔 재료는 남고 자리는 0

@@ -1,5 +1,11 @@
-game studio -> 새 기능처럼 고민할 게 많을 때
-awesome gamedev -> 필요한 것만 하나씩
-pixelfx -> 타격 효과
-godogen -> 색감이 아쉬울 때
-sprite gen -> 크고 디테일 많은 캐릭터
+game studio -> 새 기능처럼 고민할 게 많을 때 -> https://github.com/donchitos/claude-code-game-studios
+awesome gamedev -> 필요한 것만 하나씩 -> https://github.com/gamedev-skills/awesome-gamedev-agent-skills
+pixelfx -> 타격 효과 -> https://github.com/patch-gg/pixelfx
+godogen -> 색감이 아쉬울 때 -> https://github.com/htdt/godogen
+sprite gen -> 크고 디테일 많은 캐릭터 -> https://github.com/aldegad/sprite-gen
+
+pixeloe -> https://github.com/KohakuBlueleaf/PixelOE
+2dimage3d -> https://github.com/ithar14/2Dimage3D
+sprite sheet diffusion -> https://github.com/chenganhsieh/Sprite-Sheet-Diffusion
+agent sprite forge -> https://github.com/0x0funky/agent-sprite-forge
+codixel -> https://github.com/mankidev/codixel

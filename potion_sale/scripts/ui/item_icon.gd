@@ -39,12 +39,12 @@ static func placeholder_color(id: String) -> Color:
 	return Color.from_hsv(h, 0.55, 0.85)
 
 
-## 태그 수치를 한 줄로: "치유 +3, 독 -1".
+## 태그 수치를 한 줄로: "생명 +3 (치유), 독성 -1 (해독)".
 static func tag_text(sum: Dictionary) -> String:
 	var lines: Array = []
 	for t in sum:
 		if sum[t] != 0:
-			lines.append("%s %+d" % [t, sum[t]])
+			lines.append(TagAxis.text(t, sum[t]))
 	return ", ".join(lines)
 
 

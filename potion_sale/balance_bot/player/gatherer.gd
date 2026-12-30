@@ -4,7 +4,7 @@ extends RefCounted
 
 const Context := preload("res://balance_bot/player/context.gd")
 const MIN_HP := {"mist_forest": 45, "lava_cave": 70, "lava_golem": 91}
-const CAVE_TAGS := ["온기", "냉기", "독"]
+const CAVE_TAGS := ["온기", "냉기", "독", "상처"]
 const HEAL_BELOW := 50
 const BOSS := "lava_golem"
 
@@ -75,7 +75,7 @@ static func _can_go(id: String) -> bool:
 
 
 static func _lacks_cave_material(tag: String) -> bool:
-	var id: String = {"온기": "fire_stone", "냉기": "frost_crystal", "독": "poison_mushroom"}[tag]
+	var id: String = {"온기": "fire_stone", "냉기": "frost_crystal", "독": "poison_mushroom", "상처": "poison_mushroom"}[tag]
 	return not Game.items.any(func(i): return i["kind"] == "ingredient" and i["id"] == id)
 
 

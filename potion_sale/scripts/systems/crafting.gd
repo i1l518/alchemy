@@ -1,9 +1,9 @@
 class_name Crafting
-## 솥 제작 (물약 제조·품질 명세서 2~3장). 재료의 태그 수치를 더해 모든 태그가 범위 안인 물약이 나온다.
+## 솥 제작 (물약 제조·품질 명세서 2~3장, 태그 축 명세서 3장). 재료의 태그 수치를 더해 모든 태그가 범위 안인 물약이 나온다.
 ## 레시피를 안 배웠어도 만들어진다. 품질 = (재료 + 손질) ÷ 2. 같은 재료는 한 번만 들어간다 (PotSession).
 
-const OTHER_MAX := 2       ## 물약의 범위(ranges)에 안 적힌 태그는 이 수치까지만
-const NO_LIMIT := 99       ## 범위의 최대가 이 이상이면 위로 제한 없음
+const OTHER_MAX := 2       ## 물약의 범위(ranges)에 안 적힌 태그는 -2 ~ +2 안이어야 한다
+const NO_LIMIT := 99       ## 범위의 끝이 ±이 수치면 그쪽으로 제한 없음
 const MIN_KINDS := 2
 const MAX_KINDS := 4
 
@@ -35,9 +35,9 @@ static func tag_sum(contents: Array) -> Dictionary:
 	return sum
 
 
-## 태그 하나의 허용 범위 [최소, 최대]. 적히지 않은 태그는 최소가 없다.
+## 태그 하나의 허용 범위 [최소, 최대]. 적히지 않은 태그는 -2 ~ +2.
 static func range_of(potion_id: String, tag: String) -> Array:
-	return DB.potions[potion_id]["ranges"].get(tag, [-NO_LIMIT, OTHER_MAX])
+	return DB.potions[potion_id]["ranges"].get(tag, [-OTHER_MAX, OTHER_MAX])
 
 
 static func tag_ok(potion_id: String, tag: String, value: int) -> bool:
@@ -70,14 +70,14 @@ static func find_potion(contents: Array) -> String:
 	return ""
 
 
-## 조건 글: "치유 3 이상, 나머지 2 이하".
+## 조건 글: "생명 3 이상 (치유), 나머지 -2 ~ 2".
 static func condition_text(potion_id: String) -> String:
 	var parts: Array = []
 	var ranges: Dictionary = DB.potions[potion_id]["ranges"]
 	for t in ranges:
 		var r: Array = ranges[t]
-		parts.append("%s %d 이상" % [t, r[0]] if r[1] >= NO_LIMIT else "%s %d~%d" % [t, r[0], r[1]])
-	parts.append("나머지 %d 이하" % OTHER_MAX)
+		parts.append(TagAxis.range_text(t, r[0], r[1], NO_LIMIT))
+	parts.append("나머지 -%d ~ %d" % [OTHER_MAX, OTHER_MAX])
 	return ", ".join(parts)
 
 

@@ -7,12 +7,15 @@ const COMBOS := {
 	"antidote": [["antidote_herb", "knife"], ["red_herb", "pot"]],
 	"strength": [["boar_tusk", "knife"], ["forest_honey", ""]],
 	"stimulant": [["boar_tusk", "knife"], ["red_herb", "pot"]],
-	"fire": [["fire_stone", "mortar"], ["forest_honey", ""]],
-	"frost": [["frost_crystal", "mortar"], ["boar_tusk", "knife"]],
+	"fire": [["fire_stone", "mortar"], ["moon_moss", "dryer"]],
+	"frost": [["frost_crystal", "mortar"], ["forest_honey", ""]],
 	"poison": [["poison_mushroom", "dryer"], ["red_herb", "pot"]],
-	"calm": [["moon_moss", "dryer"], ["forest_honey", ""]],
+	"calm": [["evening_primrose", "knife"], ["forest_honey", ""]],
 	"sleep": [["evening_primrose", "dryer"], ["moon_moss", "dryer"]],
 	"warm_sleep": [["evening_primrose", "dryer"], ["moon_moss", "dryer"], ["fire_stone", "mortar"]],
+	"wound": [["poison_mushroom", "knife"], ["antidote_herb", "knife"]],
+	"focus": [["clear_leaf", "knife"], ["forest_honey", ""]],
+	"hallucination": [["dream_mushroom", "knife"], ["antidote_herb", "knife"]],
 }
 
 var fails := 0
@@ -65,11 +68,14 @@ func _test_quality() -> void:
 
 func _test_prep_tags() -> void:
 	var herb: Dictionary = DB.ingredients["red_herb"]["tags"]
-	check(PrepTags.apply(herb, "knife") == {"치유": 3, "독": -1}, "knife keeps")
-	check(PrepTags.apply(herb, "mortar") == {"치유": 4, "독": -1}, "mortar: strongest +1")
-	check(PrepTags.apply(herb, "pot") == {"치유": 3, "독": 0}, "pot: minus weaker")
-	check(PrepTags.apply(herb, "dryer") == {"치유": 4, "독": -2}, "dryer: both stronger")
-	check(herb == {"치유": 3, "독": -1}, "data not changed")
+	check(PrepTags.apply(herb, "knife") == {"생명": 3, "독성": -1}, "knife keeps")
+	check(PrepTags.apply(herb, "mortar") == {"생명": 4, "독성": -1}, "mortar: strongest +1")
+	check(PrepTags.apply(herb, "pot") == {"생명": 3, "독성": 0}, "pot: others weaker")
+	check(PrepTags.apply(herb, "dryer") == {"생명": 4, "독성": -2}, "dryer: both stronger")
+	var frost: Dictionary = DB.ingredients["frost_crystal"]["tags"]
+	check(PrepTags.apply(frost, "mortar") == {"온도": -5, "활력": -2}, "mortar: minus main gets stronger")
+	check(PrepTags.apply(frost, "pot") == {"온도": -4, "활력": -1}, "pot: minus main kept")
+	check(herb == {"생명": 3, "독성": -1}, "data not changed")
 
 
 func _test_combos() -> void:
@@ -80,8 +86,11 @@ func _test_combos() -> void:
 		var hits: Array = DB.potions.keys().filter(func(p): return Crafting.matches(p, sum))
 		check(hits == [id], "%s: %s → %s" % [id, sum, hits])
 	check(Crafting.find_potion(_parts([["fire_stone", "knife"], ["red_herb", "knife"]])) == "", "온기 + 치유는 없는 물약")
-	check(Crafting.condition_text("healing") == "치유 3 이상, 나머지 2 이하", Crafting.condition_text("healing"))
-	check(Crafting.condition_text("calm") == "진정 3 이상, 나머지 2 이하", Crafting.condition_text("calm"))
+	check(Crafting.condition_text("healing") == "생명 3 이상 (치유), 나머지 -2 ~ 2", Crafting.condition_text("healing"))
+	check(Crafting.condition_text("calm") == "활력 -5 ~ -3 (진정), 나머지 -2 ~ 2", Crafting.condition_text("calm"))
+	check(Crafting.condition_text("sleep") == "활력 -6 이하 (수면), 나머지 -2 ~ 2", Crafting.condition_text("sleep"))
+	check(TagAxis.text("독성", -3) == "독성 -3 (해독)" and TagAxis.text("활력", 3) == "활력 +3", "axis text")
+	check(not Crafting.matches("healing", {"생명": 3, "온도": -3}), "other axes are limited below too")
 
 
 func _test_pot() -> void:
@@ -132,7 +141,7 @@ func _test_goal_list() -> void:
 		_own(p[0], p[1])
 	Game.items.append(Game.make_ingredient("red_herb", 50))
 	var ids: Array = PotSession.new("calm").usable().map(func(i): return i["id"])
-	check(ids == ["moon_moss", "boar_tusk"], "calm: 진정이 + 나 - 로 있는 재료: %s" % [ids])
+	check(ids == ["forest_honey", "moon_moss", "boar_tusk"], "calm: 활력이 + 나 - 로 있는 재료: %s" % [ids])
 	check(PotSession.new("calm").usable(true).size() == 5 and PotSession.new().usable().size() == 5, "all processed")
 	var record := {"parts": [{"id": "red_herb", "tool": "pot"}, {"id": "forest_honey", "tool": ""}], "quality": 50}
 	check(PotSession.new("healing", record).usable().size() == 2, "recorded parts only")

@@ -193,7 +193,7 @@ func _refresh_tags() -> void:
 		for t in DB.potions[session.goal]["ranges"]:
 			sum[t] = sum.get(t, 0)
 	for t in sum:
-		var l := UI.label("%s %+d" % [t, sum[t]], Vector2.ZERO)
+		var l := UI.label(TagAxis.text(t, sum[t]), Vector2.ZERO)
 		if session.goal != "":
 			l.add_theme_color_override("font_color", OK_COLOR if Crafting.tag_ok(session.goal, t, sum[t]) else BAD_COLOR)
 		_tags.add_child(l)

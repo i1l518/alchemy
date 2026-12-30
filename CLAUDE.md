@@ -8,7 +8,6 @@
 역할 분담
 - Claude: 명세서, 기획, 게임 로직 코드(GDScript), 씬(.tscn) 구성과 에셋 연결, Theme/AnimationPlayer 설정, codex 작업 지시서 작성, 그림 제작·수정(Codex 결과물 검토 후 직접 수정 포함)
 - Codex: 에셋 제작 — 스프라이트, UI 그림(버튼·패널·아이콘 PNG), 애니메이션 프레임 시트, 코드 검토
-- 그림이 필요하면 `pixel-art` 스킬(.claude/skills/pixel-art/SKILL.md)의 그림 규칙을 따른다.
 
 ## Herdr 협업
 - 이 프로젝트에서는 Claude와 Codex가 Herdr로 직접 협업할 수 있다. 협업 가능 여부를 묻거나 협업을 요청하면 Herdr 사용 여부를 되묻지 말고 먼저 세션을 조회한다.

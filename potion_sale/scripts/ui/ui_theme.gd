@@ -1,5 +1,5 @@
 class_name UITheme
-## 모든 화면이 함께 쓰는 Theme (그림·UI 개선 명세서 3장 A). main이 켜질 때 창(root)에 한 번 붙인다.
+## 모든 화면이 함께 쓰는 Theme. main이 켜질 때 창(root)에 한 번 붙인다.
 ## 그림은 art/ui/에서 찾고, 없으면 비슷한 색의 단색 상자를 쓴다.
 ## 종류: Panel(창) / Inset(창 안의 칸) / Bar(상단 바, 안내 줄),
 ##       Button / SmallButton(낮은 버튼) / BarButton(상단 바) / ListButton(글자색에 뜻이 있는 목록 줄) /

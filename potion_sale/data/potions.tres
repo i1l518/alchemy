@@ -10,7 +10,7 @@ entries = [{
 "name": "치유 물약",
 "price": 5,
 "recipe_price": 0,
-"ranges": {"치유": [3, 99]},
+"ranges": {"생명": [3, 99]},
 "tags": ["치유"]
 }, {
 "effect": 30,
@@ -18,7 +18,7 @@ entries = [{
 "name": "해독 물약",
 "price": 5,
 "recipe_price": 0,
-"ranges": {"해독": [3, 99], "치유": [3, 99]},
+"ranges": {"독성": [-99, -3], "생명": [3, 99]},
 "tags": ["해독", "치유"]
 }, {
 "effect": 30,
@@ -34,7 +34,7 @@ entries = [{
 "name": "각성제",
 "price": 6,
 "recipe_price": 45,
-"ranges": {"활력": [3, 99], "치유": [3, 99]},
+"ranges": {"활력": [3, 99], "생명": [3, 99]},
 "tags": ["활력", "치유"]
 }, {
 "effect": 25,
@@ -42,7 +42,7 @@ entries = [{
 "name": "화염 물약",
 "price": 6,
 "recipe_price": 0,
-"ranges": {"온기": [3, 99]},
+"ranges": {"온도": [3, 99]},
 "tags": ["온기"]
 }, {
 "effect": 25,
@@ -50,7 +50,7 @@ entries = [{
 "name": "냉기 물약",
 "price": 7,
 "recipe_price": 50,
-"ranges": {"냉기": [3, 99]},
+"ranges": {"온도": [-99, -3]},
 "tags": ["냉기"]
 }, {
 "effect": 30,
@@ -58,7 +58,7 @@ entries = [{
 "name": "독 물약",
 "price": 6,
 "recipe_price": 35,
-"ranges": {"독": [3, 99]},
+"ranges": {"독성": [3, 99]},
 "tags": ["독"]
 }, {
 "effect": 30,
@@ -66,7 +66,7 @@ entries = [{
 "name": "진정 물약",
 "price": 5,
 "recipe_price": 30,
-"ranges": {"진정": [3, 99]},
+"ranges": {"활력": [-5, -3]},
 "tags": ["진정"]
 }, {
 "effect": 30,
@@ -74,7 +74,7 @@ entries = [{
 "name": "수면 물약",
 "price": 6,
 "recipe_price": 30,
-"ranges": {"수면": [3, 99], "진정": [3, 99]},
+"ranges": {"활력": [-99, -6]},
 "tags": ["진정", "수면"]
 }, {
 "effect": 30,
@@ -82,8 +82,32 @@ entries = [{
 "name": "따뜻한 수면 물약",
 "price": 8,
 "recipe_price": 0,
-"ranges": {"온기": [3, 99], "진정": [3, 99], "수면": [3, 99]},
+"ranges": {"온도": [3, 99], "활력": [-99, -6]},
 "tags": ["온기", "진정", "수면"]
+}, {
+"effect": 30,
+"id": "wound",
+"name": "상처 물약",
+"price": 6,
+"recipe_price": 35,
+"ranges": {"생명": [-99, -3]},
+"tags": ["상처"]
+}, {
+"effect": 30,
+"id": "focus",
+"name": "집중 물약",
+"price": 7,
+"recipe_price": 0,
+"ranges": {"정신": [3, 99]},
+"tags": ["집중"]
+}, {
+"effect": 30,
+"id": "hallucination",
+"name": "환각 물약",
+"price": 7,
+"recipe_price": 0,
+"ranges": {"정신": [-99, -3]},
+"tags": ["환각"]
 }, {
 "effect": 0,
 "id": "failed",

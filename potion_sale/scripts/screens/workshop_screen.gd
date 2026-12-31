@@ -2,6 +2,8 @@ extends Control
 ## 작업실. 재료를 도구에 끌어다 놓아 손질하고, 솥으로 물약을 만든다.
 ## (작업실·자동 작업실·침실 화면 명세서 3장)
 
+signal lock_nav(locked: bool)   ## 손질을 시작하면 끝날 때까지 방 이동을 막는다
+
 const TOOL_RECTS := {
 	"dryer": Rect2(14, 88, 132, 78),
 	"knife": Rect2(16, 172, 130, 76),

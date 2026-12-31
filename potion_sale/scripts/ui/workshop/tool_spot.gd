@@ -69,7 +69,7 @@ func _ask_drying(item: Dictionary) -> void:
 		return
 	CountPopup.open(host, "%s 몇 개 널까?" % _name_of(item), maxv,
 		func(n): Preprocess.start_drying(Preprocess.pick(item, n)), 1,
-		func(n): return "%s 뒤 %d개 (재료 %s)\n%s" % [Clock.duration_text(Preprocess.dry_time(Preprocess.tool_data(tool)["dry_minutes"])), n, Quality.name_of(Preprocess.result_quality(Preprocess.pick(item, n))), _tag_change(item)])
+		func(n): return "%s 뒤 %d개 (재료 %s)\n%s" % [Clock.duration_text(Preprocess.dry_time(Preprocess.tool_data(tool)["dry_minutes"])), n, Quality.name_of(Preprocess.finished_quality(Preprocess.pick(item, n), int(Preprocess.tool_data(tool)["quality_change"]))), _tag_change(item)])
 
 
 func _ask_manual(item: Dictionary) -> void:
@@ -79,8 +79,15 @@ func _ask_manual(item: Dictionary) -> void:
 		Game.notify("%s은(는) %d개 이상 넣어야 1개가 나온다." % [Preprocess.tool_data(tool)["name"], minv])
 		return
 	CountPopup.open(host, "%s 몇 개 넣을까?" % _name_of(item), maxv,
-		func(n): ManualPanel.open(host, tool, Preprocess.pick(item, n)), minv,
+		func(n): _open_panel(Preprocess.pick(item, n)), minv,
 		func(n): return "→ %d개 (재료 %s)\n%s" % [Preprocess.output_count(tool, n), Quality.name_of(Preprocess.result_quality(Preprocess.pick(item, n))), _tag_change(item)])
+
+
+## 첫 조작 뒤에는 다른 방으로 가서 취소할 수도 없다.
+func _open_panel(batch: Array) -> void:
+	var p := ManualPanel.open(host, tool, batch)
+	if host.has_signal("lock_nav"):
+		p.busy.connect(func(on): host.emit_signal("lock_nav", on))
 
 
 ## 손질하면 바뀔 태그.
@@ -100,7 +107,7 @@ func _refresh() -> void:
 	var text := "%s\n%s" % [e["name"], PrepTags.EFFECT_TEXT[tool]]
 	if tool == "dryer":
 		text += "\n%s, 한 번에 %d개" % [Clock.duration_text(Preprocess.dry_time(e["dry_minutes"])), e["capacity"]]
-		text += "\n손질 %s" % Quality.name_of(int(e["score"]))
+		text += "\n재료 품질 %s" % CraftScore.change_text(int(e["quality_change"]))
 	else:
 		text += "\n%d%s, 나오는 양 ×%s" % [HouseLayout.manual_count(int(e["count"])), "바퀴" if tool == "mortar" else "번", str(e["yield"])]
 		if e["ease"] > 0:

@@ -1,11 +1,11 @@
 class_name PrepTags
-## 손질한 도구에 따라 바뀌는 태그 (물약 제조·품질 명세서 2장 "손질과 태그").
+## 손질한 도구에 따라 바뀌는 태그 (태그 축 명세서 4장). 세다 = 0에서 멀다.
 
 const EFFECT_TEXT := {
 	"knife": "태그 그대로, 많이 나온다",
-	"mortar": "가장 센 + 태그 +1",
-	"pot": "- 태그가 1씩 약해진다",
-	"dryer": "+ 태그와 - 태그가 1씩 세진다",
+	"mortar": "가장 센 태그가 1 세진다",
+	"pot": "가장 센 태그 말고는 1씩 약해진다",
+	"dryer": "모든 태그가 1씩 세진다",
 }
 
 
@@ -20,21 +20,23 @@ static func apply(tags: Dictionary, tool: String) -> Dictionary:
 		"mortar":
 			var top := _strongest(tags)
 			if top != "":
-				out[top] += 1
+				out[top] += signi(tags[top])
 		"pot":
+			var main := _strongest(tags)
 			for t in tags:
-				if tags[t] < 0:
-					out[t] += 1
+				if t != main:
+					out[t] -= signi(tags[t])
 		"dryer":
 			for t in tags:
 				out[t] += signi(tags[t])
 	return out
 
 
+## 0에서 가장 먼 축. 같으면 먼저 적힌 것.
 static func _strongest(tags: Dictionary) -> String:
 	var top := ""
 	for t in tags:
-		if tags[t] > 0 and (top == "" or tags[t] > tags[top]):
+		if tags[t] != 0 and (top == "" or absi(tags[t]) > absi(tags[top])):
 			top = t
 	return top
 

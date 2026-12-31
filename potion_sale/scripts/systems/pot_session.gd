@@ -70,10 +70,10 @@ func set_count(n: int) -> String:
 	return ""
 
 
-## 서랍 속 같은 것(재료와 도구가 같음). item이 있으면 맨 앞, 나머지는 재료와 손질이 좋은 순.
+## 서랍 속 같은 것(재료와 도구가 같음). item이 있으면 맨 앞, 나머지는 품질이 좋은 순.
 func _same(item: Dictionary) -> Array:
 	var list := _alike(Game.items, item).filter(func(i): return not is_same(i, item))
-	list.sort_custom(func(a, b): return a["quality"] + a["prep"] > b["quality"] + b["prep"])
+	list.sort_custom(func(a, b): return a["quality"] > b["quality"])
 	if Game.items.any(func(i): return is_same(i, item)):
 		list.push_front(item)
 	return list

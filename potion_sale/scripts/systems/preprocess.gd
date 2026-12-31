@@ -1,8 +1,8 @@
 class_name Preprocess
-## 전처리. 전처리 명세서.md (v0.5). 어떤 도구로든 손질할 수 있고, 도구마다 태그가 다르게 바뀐다 (PrepTags).
+## 전처리. 전처리 명세서.md (v0.6). 어떤 도구로든 손질할 수 있고, 도구마다 태그가 다르게 바뀐다 (PrepTags).
 ## 같은 재료 여러 개를 한 번에 넣는다. 결과 개수 = 넣은 개수 × 나오는 양 (버림), 1 이상일 때만 시작.
-## 재료 단계는 그대로다 (다른 단계를 섞으면 평균을 넘지 않는 단계). 손질 점수(prep)는 조작 점수가 들어간 단계의 숫자,
-## 건조대는 등급마다 정해진 점수 (물약 제조·품질 명세서 4장).
+## 다른 단계를 섞으면 평균을 넘지 않는 단계로 맞춘 뒤, 손질 결과(CraftScore)를 재료 점수에 더한다.
+## 건조대는 더하는 값이 등급마다 정해져 있다 (물약 제조·품질 명세서 4장).
 ## 칼·절구·냄비는 수동 조작 패널을 끝내면 완성. 건조대는 게임 시간이 지나면 완성.
 
 const MAX_BATCH := 10
@@ -73,30 +73,35 @@ static func result_quality(batch: Array) -> int:
 	return Quality.snap_down(float(sum) / batch.size())
 
 
-## 수동 조작을 끝냈을 때: 재료를 빼고 결과를 넣는다. score = 조작 점수 (CraftScore).
-static func finish_manual(batch: Array, tool: String, score: int) -> void:
+## 손질을 마친 재료의 점수. change = 손질 결과 (-20 ~ +20).
+static func finished_quality(batch: Array, change: int) -> int:
+	return clampi(result_quality(batch) + change, 1, 100)
+
+
+## 수동 조작을 끝냈을 때: 재료를 빼고 결과를 넣는다. change = 손질 결과 (CraftScore.change).
+static func finish_manual(batch: Array, tool: String, change: int) -> void:
 	var out := output_count(tool, batch.size())
-	var q := result_quality(batch)
+	var q := finished_quality(batch, change)
 	var id: String = batch[0]["id"]
 	for i in batch:
 		Game.remove_same(Game.items, i)
 	for k in out:
 		var it := Game.make_ingredient(id, q)
+		it["quality"] = q   # 단계 숫자로 맞추지 않는다
 		it["processed"] = true
-		it["prep"] = Quality.snap(score)
 		it["tool"] = tool
 		Game.items.append(it)
-	Game.notify("%s %d개 → %d개. 손질 %s" % [DB.ingredients[id]["name"], batch.size(), out, Quality.name_of(score)])
+	Game.notify("%s %d개 → %d개. 재료 %s" % [DB.ingredients[id]["name"], batch.size(), out, Quality.name_of(q)])
 	Game.changed.emit()
 
 
 ## 건조대에 넌다. 기본 건조 시간(dry_minutes)어치를 말려야 완성.
 ## 햇빛은 작업실이 햇빛 칸에 있는 동안만 속도를 올린다 (집 배치 명세서 5장). 그래서 끝나는 시각 대신 남은 양을 둔다.
 static func start_drying(batch: Array) -> void:
-	var q := result_quality(batch)
+	var q := finished_quality(batch, int(tool_data("dryer")["quality_change"]))
 	for i in batch:
 		Game.remove_same(Game.items, i)
-	var b := {"items": batch, "quality": q, "prep": Quality.snap(int(tool_data("dryer")["score"])), "work_left": float(tool_data("dryer")["dry_minutes"])}
+	var b := {"items": batch, "quality": q, "work_left": float(tool_data("dryer")["dry_minutes"])}
 	Game.drying.append(b)
 	Game.notify("건조대에 %d개 널었다. %s 뒤에 마른다." % [batch.size(), Clock.duration_text(minutes_left(b))])
 	Game.changed.emit()
@@ -121,7 +126,6 @@ static func tick(minutes: int) -> void:
 		for i in b["items"]:
 			i["processed"] = true
 			i["quality"] = b["quality"]
-			i["prep"] = b["prep"]
 			i["tool"] = "dryer"
 			Game.items.append(i)
 		Game.notify("건조대의 %s %d개가 다 말랐다." % [DB.ingredients[b["items"][0]["id"]]["name"], b["items"].size()])

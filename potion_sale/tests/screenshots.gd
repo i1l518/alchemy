@@ -34,6 +34,12 @@ func _ready() -> void:
 	ManualPanel.open(main.current, "mortar", [Game.make_ingredient("fire_stone", 50), Game.make_ingredient("fire_stone", 50)]).add_progress(8)
 	await _wait()
 	_save(out, "panel_crank")
+	var crank: ManualPanel = main.current.get_children().filter(func(c): return c is ManualPanel)[0]
+	crank.mistake("너무 빠르다!")
+	await _wait()
+	_save(out, "panel_mistake_pop")
+	await get_tree().create_timer(0.6).timeout
+	_save(out, "panel_mistake")
 	main.show_screen("workshop")
 	await _wait()
 	ManualPanel.open(main.current, "knife", [Game.make_ingredient("antidote_herb", 50)]).add_progress(3)
@@ -48,9 +54,10 @@ func _ready() -> void:
 	await _wait()
 	var herb: Dictionary = Game.make_ingredient("red_herb", 60)
 	herb["processed"] = true
-	herb["prep"] = 70
 	herb["tool"] = "pot"
 	var honey: Dictionary = Game.make_ingredient("forest_honey", 50)
+	honey["processed"] = true
+	honey["tool"] = "knife"
 	Game.add_item(herb)
 	Game.add_item(honey)
 	main.current.station.set_goal("healing")

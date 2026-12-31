@@ -38,7 +38,7 @@ func _test_start_layout() -> void:
 	var links := HouseLayout.active_links().map(func(l): return l["id"])
 	check(links == ["night_work"], "start links: %s" % [links])
 	check(is_equal_approx(HouseLayout.dry_speed(), 1.0) and HouseLayout.sleep_minutes() == 480 and HouseLayout.extra_customers() == 0, "start effects")
-	check(HouseLayout.manual_count(20) == 16 and HouseLayout.manual_count(2) == 2 and HouseLayout.manual_count(1) == 1, "manual ×0.8 round up, min 1")
+	check(HouseLayout.manual_count(20) == 16 and HouseLayout.manual_count(4) == 4 and HouseLayout.manual_count(3) == 3, "manual ×0.8 round up, min 3")
 
 
 func _test_rules() -> void:

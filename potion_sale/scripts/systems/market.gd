@@ -45,8 +45,8 @@ static func compare_text(equip_id: String) -> String:
 		lines.append("한 번에 %d개 → %d개" % [old["capacity"], new["capacity"]])
 	if old.get("ease", 0) != new.get("ease", 0):
 		lines.append("실수 여유 +%d → +%d" % [old["ease"], new["ease"]])
-	if old.get("score", 0) != new.get("score", 0):
-		lines.append("손질 %s → %s" % [Quality.name_of(int(old["score"])), Quality.name_of(int(new["score"]))])
+	if old.get("quality_change", 0) != new.get("quality_change", 0):
+		lines.append("재료 품질 %s → %s" % [CraftScore.change_text(int(old["quality_change"])), CraftScore.change_text(int(new["quality_change"]))])
 	return "\n".join(lines)
 
 

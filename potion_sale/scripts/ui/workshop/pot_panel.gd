@@ -193,7 +193,7 @@ func _refresh_tags() -> void:
 		for t in DB.potions[session.goal]["ranges"]:
 			sum[t] = sum.get(t, 0)
 	for t in sum:
-		var l := UI.label("%s %+d" % [t, sum[t]], Vector2.ZERO)
+		var l := UI.label(TagAxis.text(t, sum[t]), Vector2.ZERO)
 		if session.goal != "":
 			l.add_theme_color_override("font_color", OK_COLOR if Crafting.tag_ok(session.goal, t, sum[t]) else BAD_COLOR)
 		_tags.add_child(l)
@@ -208,7 +208,7 @@ func _finish() -> void:
 	finished.emit(r)
 
 
-## 재료와 손질의 단계를 함께 보여 준다. 점수는 계산에만 쓰고 보여 주지 않는다.
+## 품질 단계를 보여 준다. 점수는 계산에만 쓰고 보여 주지 않는다.
 func _show_result(r: Dictionary) -> void:
 	for c in _box.get_children():
 		c.queue_free()
@@ -223,10 +223,7 @@ func _show_result(r: Dictionary) -> void:
 	if r["potion"] == "failed":
 		text += "재료가 서로 어울리지 않았다."
 	else:
-		text += "재료 %s" % Quality.name_of(r["material"])
-		if r["prep"] >= 0:
-			text += " · 손질 %s" % Quality.name_of(r["prep"])
-		text += "\n→ %s" % Quality.name_of(r["quality"])
+		text += "품질 %s" % Quality.name_of(r["quality"])
 	var l := UI.label(text, Vector2(0, 142), _box)
 	l.size = Vector2(BOX.size.x, 50)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

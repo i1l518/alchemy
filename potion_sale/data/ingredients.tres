@@ -22,7 +22,7 @@ entries = [{
 "tags": {"활력": 2, "생명": 1},
 "name": "숲 꿀",
 "price": 8,
-"needs_prep": false
+"needs_prep": true
 }, {
 "id": "boar_tusk",
 "tags": {"활력": 3},

@@ -8,6 +8,7 @@ class_name HouseLayout
 const SIZE := 4
 const SUN_ROW := 0
 const HOTKEY_SLOTS := 9
+const MIN_MANUAL := 3   ## 최고 등급 도구도 이만큼은 조작한다
 const MULTIPLY := ["manual_count"]   ## 곱하는 효과. 나머지는 더한다
 const HIDDEN := ["bad_customers"]    ## 아직 작동하지 않는 효과: 화면에 안 보인다 (나쁜 손님이 생기면 뺀다)
 const MIN_DRY_FACTOR := 0.1
@@ -177,9 +178,9 @@ static func dry_speed() -> float:
 	return 1.0 / maxf(MIN_DRY_FACTOR, 1.0 + effect("dry_time"))
 
 
-## 절구·칼·냄비 횟수. 올림, 최소 1.
+## 절구·칼·냄비 횟수. 올림, 최소 3 (전처리 명세서 3-0).
 static func manual_count(base: int) -> int:
-	return maxi(1, ceili(base * effect("manual_count") - 0.0001))
+	return maxi(MIN_MANUAL, ceili(base * effect("manual_count") - 0.0001))
 
 
 static func sleep_minutes() -> int:

@@ -7,7 +7,6 @@ const BOARD := Rect2(70, 110, 180, 60)
 const CHOP_DIST := 40.0
 const LINE_MARGIN := 20.0
 const LINE_WINDOW := 9.0   ## 선에서 이만큼 벗어나도 실수가 아니다 (px)
-const LINE_LOSS := 8.0
 
 var line_x := BOARD.get_center().x
 var _start_y := 0.0
@@ -39,7 +38,7 @@ func _area_input(e: InputEvent) -> void:
 
 func chop_at(x: float) -> void:
 	if absf(x - line_x) > _window():
-		mistake(LINE_LOSS, "선에서 벗어났다!")
+		mistake("선에서 벗어났다!")
 	line_x = randf_range(BOARD.position.x + LINE_MARGIN, BOARD.end.x - LINE_MARGIN)
 	add_progress(1.0)
 

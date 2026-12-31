@@ -74,8 +74,6 @@ func describe() -> String:
 	var text := DB.item_name(item)
 	if show_quality:
 		text += "\n%s: %s" % ["품질" if item["kind"] == "potion" else "재료", Quality.name_of(item["quality"])]
-		if item.get("prep", -1) >= 0:
-			text += "\n손질: %s" % Quality.name_of(item["prep"])
 	var tags := ""
 	if item["kind"] == "potion":
 		tags = ", ".join(DB.potions[item["id"]]["tags"])

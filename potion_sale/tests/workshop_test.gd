@@ -22,6 +22,7 @@ func _ready() -> void:
 	_test_window()
 	_test_tool_lines()
 	_test_drying_text()
+	_test_panel_lock()
 	await _test_brewing()
 	await _test_leave_while_brewing()
 	print("WORKSHOP DONE, fails=", fails)
@@ -89,13 +90,27 @@ func _test_drying_text() -> void:
 	spot._refresh()
 
 
+## 첫 조작부터 완료까지 다른 방으로 못 간다.
+func _test_panel_lock() -> void:
+	var saved := Game.items.duplicate()
+	_spot("knife")._open_panel([Game.make_ingredient("red_herb", 50)])
+	var panel: ManualPanel = main.current.get_children().filter(func(c): return c is ManualPanel)[0]
+	check(not main.hud.locked, "free before the first move")
+	panel.add_progress(1.0)
+	check(main.hud.locked, "locked after the first move")
+	panel.add_progress(panel.need)
+	check(not main.hud.locked, "free when done")
+	Game.items = saved
+
+
 ## 손질된 붉은 약초와 숲 꿀을 주고 레시피북에서 치유 물약을 고른 상태로 만든다. [약초, 꿀]
 func _start_healing() -> Array:
 	var herb: Dictionary = Game.make_ingredient("red_herb", 50)
 	herb["processed"] = true
-	herb["prep"] = 50
 	herb["tool"] = "pot"
 	var honey: Dictionary = Game.make_ingredient("forest_honey", 50)
+	honey["processed"] = true
+	honey["tool"] = "knife"
 	Game.add_item(herb)
 	Game.add_item(honey)
 	main.current.station.set_goal("healing")

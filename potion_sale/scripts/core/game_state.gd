@@ -1,7 +1,7 @@
 extends Node
 ## 플레이어 상태 자동로드 (Game). 돈·빚·명성·HP·인벤토리·장비.
-## 아이템 = {"kind": "ingredient"|"potion", "id": String, "quality": int, "processed": bool, "prep": int, "tool": String}
-## quality는 단계마다 정해진 숫자 (Quality). prep은 손질 점수, 손질 전이거나 손질이 필요 없으면 -1. tool은 손질한 도구, 없으면 "".
+## 아이템 = {"kind": "ingredient"|"potion", "id": String, "quality": int, "processed": bool, "tool": String}
+## quality는 단계마다 정해진 숫자이고 손질한 재료만 1~100 자유 숫자 (Quality). tool은 손질한 도구, 없으면 "".
 ## 하루 기록(today)은 새벽이 끝날 때 하루 결과 화면에 보여 주고 비운다.
 
 signal changed
@@ -21,7 +21,7 @@ var fame := 0.0
 var earned := 0
 var hp := MAX_HP
 var items: Array = []        ## 서랍 속 재료와 물약
-var drying: Array = []       ## 건조대 위 묶음 {"items", "quality", "prep", "work_left"} (남은 기본 건조 분)
+var drying: Array = []       ## 건조대 위 묶음 {"items", "quality", "work_left"} (남은 기본 건조 분)
 var house := {}              ## 집 배치 {방 id: {"x", "y", "rot"}} (HouseLayout)
 var hotkeys: Array = []      ## 단축키 칸 9개, 방 id 또는 ""
 var cauldron: Array = []     ## 솥에 넣어 둔 재료
@@ -115,7 +115,7 @@ func remove_item(item: Dictionary) -> bool:
 
 func make_ingredient(id: String, quality: int) -> Dictionary:
 	return {"kind": "ingredient", "id": id, "quality": Quality.snap(quality),
-		"processed": not DB.ingredients[id]["needs_prep"], "prep": -1, "tool": ""}
+		"processed": not DB.ingredients[id]["needs_prep"], "tool": ""}
 
 
 func make_potion(id: String, quality: int) -> Dictionary:

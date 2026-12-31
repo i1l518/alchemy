@@ -22,7 +22,7 @@ func _ready() -> void:
 	# 전처리 + 제작
 	var herb: Dictionary = Game.make_ingredient("red_herb", 60)
 	Game.add_item(herb)
-	check(Preprocess.check(herb) == "" and Preprocess.check(Game.make_ingredient("forest_honey", 50)) != "", "any tool ok, honey not prepped")
+	check(Preprocess.check(herb) == "" and Preprocess.check(Game.make_ingredient("forest_honey", 50)) == "", "any tool ok, honey too")
 	# 나오는 양 버림: 찌그러진 냄비 0.75 → 1개 넣으면 0개, 최소 2개
 	check(Preprocess.output_count("pot", 1) == 0 and Preprocess.min_input("pot") == 2, "yield floor / min input")
 	check(Preprocess.output_count("pot", 3) == 2, "3 x 0.75 = 2")
@@ -33,12 +33,12 @@ func _ready() -> void:
 	check(picked.size() == 2 and is_same(picked[0], herb) and picked[1]["quality"] == 50, "pick dragged first, then best")
 	var batch := [herb, herb2]
 	check(Preprocess.result_quality(batch) == 50, "70 + 50 → 양호 (낮은 쪽)")
-	Preprocess.finish_manual(batch, "pot", 100)
+	Preprocess.finish_manual(batch, "pot", CraftScore.change(1))
 	var cooked: Array = Game.items.filter(func(i): return i["id"] == "red_herb" and i["processed"])
-	check(cooked.size() == 1 and cooked[0]["quality"] == 50 and cooked[0]["prep"] == 90 and cooked[0]["tool"] == "pot", "pot result 1 @50, prep 최상")
+	check(cooked.size() == 1 and cooked[0]["quality"] == 63 and cooked[0]["tool"] == "pot", "pot result 1 @50 + 13")
 	check(not Game.items.any(func(i): return is_same(i, herb2)), "inputs consumed")
 	herb = cooked[0]
-	# 조작 패널: 절구 20바퀴, 닫으면 취소
+	# 조작 패널: 절구 20바퀴
 	var stones: Array = []
 	for i in 2:
 		stones.append(Game.make_ingredient("fire_stone", 50))
@@ -50,9 +50,40 @@ func _ready() -> void:
 	mp.queue_free()
 	var cp := ManualPanel.open(main, "knife", [Game.make_ingredient("antidote_herb", 50), Game.make_ingredient("antidote_herb", 50)])
 	check(cp is ChopPanel, "knife panel")
+	check(not cp._close_btn.disabled, "can cancel before the first move")
+	cp.chop_at(cp.line_x)
+	cp.chop_at(cp.line_x + 100.0)
+	check(cp.progress == 2.0 and cp.mistakes == 1 and cp._close_btn.disabled, "off the line = 1 mistake, no cancel")
+	check(cp._warning.text != "" and is_equal_approx(cp._warning_timer.time_left, ManualPanel.WARNING_SEC), "warning shown, timer running")
+	await get_tree().create_timer(ManualPanel.POP_SEC * 2.0).timeout
+	check(cp._warning.scale.is_equal_approx(Vector2.ONE), "pop settles")
+	cp.chop_at(cp.line_x + 100.0)
+	check(cp._warning.scale.x > 1.5 and cp._warning.text != "", "second mistake pops again")
+	cp._warning_timer.start(0.05)
+	await cp._warning_timer.timeout
+	check(cp._warning.text == "", "warning disappears")
 	cp.queue_free()
+	# 절구: 한 바퀴를 1초보다 빨리 돌리면 실수
+	var turner: CrankPanel = ManualPanel.open(main, "mortar", stones)
+	turner.turned_part(1.0, 1.1)
+	check(turner.mistakes == 0, "1.1s per turn ok")
+	turner.turned_part(1.0, 0.9)
+	check(turner.mistakes == 1, "0.9s per turn too fast")
+	# 실제로 끌어서 돌리기: 멈춤 없이 세 바퀴면 세 번 다 실수
+	turner.mistakes = 0
+	turner.grabbing = true
+	turner._last = Time.get_ticks_msec()
+	for i in 24:
+		var move := InputEventMouseMotion.new()
+		move.position = CrankPanel.CENTER + Vector2.from_angle(turner.angle + TAU / 8.0) * CrankPanel.HANDLE_R
+		turner._area_input(move)
+	check(absf(turner.progress - 3.0) < 0.01 and turner.mistakes == 3, "judged once per turn: %.2f turns, %d" % [turner.progress, turner.mistakes])
+	turner.queue_free()
 	# 제조: 솥에 넣고 완성, 그만두면 돌려받는다
-	var honey: Dictionary = Game.items.filter(func(i): return i["id"] == "forest_honey")[0]
+	var raw_honey: Dictionary = Game.items.filter(func(i): return i["id"] == "forest_honey")[0]
+	check(PotSession.new().put(raw_honey) != "", "raw honey rejected")
+	Preprocess.finish_manual([raw_honey], "knife", CraftScore.change(2))
+	var honey: Dictionary = Game.items.filter(func(i): return i["id"] == "forest_honey" and i["processed"])[0]
 	var pot_run := PotSession.new("healing")
 	check(pot_run.put(herb) == "" and Game.cauldron.size() == 1 and not Game.items.any(func(i): return is_same(i, herb)), "herb in cauldron")
 	pot_run.cancel()
@@ -60,7 +91,7 @@ func _ready() -> void:
 	pot_run.put(herb)
 	pot_run.put(honey)
 	var r := pot_run.finish()
-	check(r["potion"] == "healing" and r["total"] == 70 and r["quality"] == 70, "(50 + 90) / 2 = 70 → 우수: %s" % r)
+	check(r["potion"] == "healing" and r["total"] == 60 and r["quality"] == 70, "(63 + 57) / 2 = 60 → 우수: %s" % r)
 	var moss: Dictionary = Game.make_ingredient("moon_moss", 50)
 	Game.add_item(moss)
 	check(Preprocess.dryer_room() == 2, "rope dryer holds 2")

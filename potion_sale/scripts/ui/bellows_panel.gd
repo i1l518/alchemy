@@ -11,7 +11,6 @@ const HEAT_UP := 0.15
 const COOL_PER_SEC := 0.3
 const GOOD_CENTER := 0.6
 const GOOD_HALF := 0.15
-const HEAT_LOSS := 6.0
 
 var heat := HEAT_START
 var _begun := false   ## 처음 누를 때까지는 불이 식지 않는다
@@ -44,7 +43,7 @@ func press() -> void:
 	_begun = true
 	heat = minf(1.0, heat + HEAT_UP)
 	if absf(heat - GOOD_CENTER) > _good_half() + 0.001:
-		mistake(HEAT_LOSS, "불이 너무 세다!" if heat > GOOD_CENTER else "불이 너무 약하다!")
+		mistake("불이 너무 세다!" if heat > GOOD_CENTER else "불이 너무 약하다!")
 	add_progress(1.0)
 
 

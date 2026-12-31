@@ -1,6 +1,6 @@
 extends RefCounted
 ## 손질과 제조. 모자란 물약 중 지금 재료로 만들 수 있고 시간에 비해 값이 좋은 것을 고른다.
-## 손질 점수는 실제 게임의 감점표(CraftScore와 조작 패널의 감점)에 실수 확률을 넣어 낸다.
+## 손질 결과는 실제 게임의 규칙(CraftScore)에 실수 확률을 넣어 낸다.
 
 const Context := preload("res://balance_bot/player/context.gd")
 
@@ -38,7 +38,7 @@ func hang() -> bool:
 	var first: Dictionary = Context.raw(best)[0]
 	var n := Preprocess.max_input(first, "dryer")
 	ctx.log.preps.append({"at": ctx.now(), "tool": "dryer", "ops": 0, "in": n, "out": n,
-		"score": Quality.snap(int(Preprocess.tool_data("dryer")["score"]))})
+		"score": int(Preprocess.tool_data("dryer")["quality_change"])})
 	Preprocess.start_drying(Preprocess.pick(first, n))
 	ctx.spend(ctx.minutes["choose"])
 	return true
@@ -167,17 +167,14 @@ func _prepare(part: Dictionary, count: int) -> void:
 	Preprocess.finish_manual(Preprocess.pick(Context.raw(part["id"])[0], n), tool, score)
 
 
-## 조작 한 판의 점수. 도구가 좋을수록 실수도 줄고 덜 깎인다.
+## 조작 한 판의 손질 결과 (-20 ~ +20). 도구가 좋을수록 실수도 준다.
 func _play(tool: String, ops: int) -> int:
-	var ease_level := int(Preprocess.tool_data(tool)["ease"])
-	var base: float = {"mortar": CrankPanel.FAST_LOSS, "knife": ChopPanel.LINE_LOSS, "pot": BellowsPanel.HEAT_LOSS}[tool]
-	var tries := ops * 2 if tool == "mortar" else ops   # 절구는 반 바퀴마다 본다
-	var chance: float = ctx.skill["mistake"] / CraftScore.tolerance(ease_level)
-	var lost := 0.0
-	for i in tries:
+	var chance: float = ctx.skill["mistake"] / CraftScore.tolerance(int(Preprocess.tool_data(tool)["ease"]))
+	var mistakes := 0
+	for i in ops:
 		if randf() < chance:
-			lost += CraftScore.loss(base, ease_level)
-	return CraftScore.after(lost)
+			mistakes += 1
+	return CraftScore.change(mistakes)
 
 
 # ---------------- 솥 ----------------
@@ -211,5 +208,5 @@ func _cook(pid: String, mix: Array, wanted: int) -> void:
 
 static func _best_unit(part: Dictionary) -> Dictionary:
 	var list := Context.ready_part(part["id"], part["tool"])
-	list.sort_custom(func(a, b): return a["quality"] + a["prep"] > b["quality"] + b["prep"])
+	list.sort_custom(func(a, b): return a["quality"] > b["quality"])
 	return list[0]

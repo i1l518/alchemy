@@ -1,6 +1,6 @@
 class_name Crafting
 ## 솥 제작 (물약 제조·품질 명세서 2~3장, 태그 축 명세서 3장). 재료의 태그 수치를 더해 모든 태그가 범위 안인 물약이 나온다.
-## 레시피를 안 배웠어도 만들어진다. 품질 = (재료 + 손질) ÷ 2. 같은 재료는 한 번만 들어간다 (PotSession).
+## 레시피를 안 배웠어도 만들어진다. 품질 = 재료 점수의 평균. 같은 재료는 한 번만 들어간다 (PotSession).
 
 const OTHER_MAX := 2       ## 물약의 범위(ranges)에 안 적힌 태그는 -2 ~ +2 안이어야 한다
 const NO_LIMIT := 99       ## 범위의 끝이 ±이 수치면 그쪽으로 제한 없음
@@ -81,26 +81,14 @@ static func condition_text(potion_id: String) -> String:
 	return ", ".join(parts)
 
 
-## 결과를 계산한다. sets = 한꺼번에 만드는 개수. {"potion", "count", "quality", "material", "prep", "total"}
-## 손질이 필요 없는 재료(prep -1)는 손질 평균에서 뺀다. 전부 그러면 prep은 -1이고 재료 점수만 쓴다.
+## 결과를 계산한다. sets = 한꺼번에 만드는 개수. {"potion", "count", "quality", "total"}
+## total = 재료 점수의 평균 (손질 결과는 재료 점수에 이미 들어 있다). quality = 그 단계의 숫자.
 static func evaluate(contents: Array, sets: int) -> Dictionary:
 	var pid := find_potion(contents)
 	if pid == "":
-		return {"potion": "failed", "count": 1, "quality": Quality.VALUES[0], "material": 0, "prep": -1, "total": 0}
-	var prepped := contents.filter(func(i): return i["prep"] >= 0)
-	var material := _average(contents, "quality")
-	var total := material
-	var prep := -1.0
-	if not prepped.is_empty():
-		prep = _average(prepped, "prep")
-		total = (material + prep) / 2.0
-	var points := clampi(roundi(total), 1, 100)
-	return {"potion": pid, "count": sets, "quality": Quality.snap(points), "material": roundi(material),
-		"prep": roundi(prep), "total": points}
-
-
-static func _average(list: Array, key: String) -> float:
-	var sum := 0.0
-	for i in list:
-		sum += i[key]
-	return sum / list.size()
+		return {"potion": "failed", "count": 1, "quality": Quality.VALUES[0], "total": 0}
+	var sum := 0
+	for i in contents:
+		sum += i["quality"]
+	var points := clampi(roundi(float(sum) / contents.size()), 1, 100)
+	return {"potion": pid, "count": sets, "quality": Quality.snap(points), "total": points}

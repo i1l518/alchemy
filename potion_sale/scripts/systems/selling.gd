@@ -144,6 +144,7 @@ static func try_sell(item: Dictionary, customer_id: String) -> String:
 		Game.today["wrong_sales"].append({"customer": c["name"], "potion": DB.item_name(item), "price": p,
 			"fame_gain": Game.fame - fame_before})
 	Game.notify("%s 판매! +%d gold" % [DB.item_name(item), p])
+	AreaLevel.did("sell")
 	return ""
 
 

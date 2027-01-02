@@ -19,6 +19,7 @@ var _gold: HudStat
 var _debt: HudStat
 var _fame: HudStat
 var _hp: HudStat
+var _mp: HudStat          ## 상점에서는 자리가 모자라 손님 수에 자리를 내준다
 var _customers: HudStat
 var _market: Label        ## 시세 이벤트나 소문
 var _flags: Label         ## 각성·정지
@@ -64,8 +65,9 @@ func _build_stats(bar: Control) -> void:
 	_debt = HudStat.create("빚", "debt", 18)
 	_fame = HudStat.create("명성", "fame", 20)
 	_hp = HudStat.create("HP", "hp", 18)
+	_mp = HudStat.create("MP", "mp", 14)
 	_customers = HudStat.create("손님", "customer", 62)
-	for stat in [_clock, _gold, _debt, _fame, _hp, _customers]:
+	for stat in [_clock, _gold, _debt, _fame, _hp, _mp, _customers]:
 		row.add_child(stat)
 	_market = UI.label("", Vector2.ZERO, row, "TitleLabel")
 	_market.size_flags_vertical = SIZE_SHRINK_CENTER
@@ -102,6 +104,8 @@ func refresh() -> void:
 	_debt.set_title("빚 (%s)" % DebtSystem.due_text(Clock.day))
 	_fame.show_text("%.1f" % Game.fame)
 	_hp.show_text(str(Game.hp))
+	_mp.show_text(str(Game.mp))
+	_mp.visible = screen_id != "shop"
 	_market.text = MarketEvents.short_text()
 	_market.tooltip_text = MarketEvents.long_text(Clock.day)
 	_market.visible = _market.text != ""

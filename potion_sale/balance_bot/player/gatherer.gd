@@ -33,6 +33,9 @@ func explore() -> bool:
 		if not pick["potion"].is_empty():
 			ctx.log.used.append({"at": ctx.now(), "potion": pick["potion"]["id"]})
 		run.resolve(pick["choice"], pick["potion"])
+		if run.battle:   # 아직 전투를 할 줄 몰라서 늘 도망친다 (봇 수정은 따로)
+			run.battle.flee()
+			run.finish_battle()
 		fell = run.finished and run.index < run.deck.size()
 		fell = _pass_time(run) or fell
 	run.bring_home()
@@ -156,7 +159,7 @@ func _best_choice(run: Exploration) -> Dictionary:
 ## 기대값 (gold 어림). 처음 보는 부탁은 궁금해서 조금 더 쳐 준다.
 func _value(run: Exploration, c: Dictionary, potion: Dictionary) -> float:
 	var ev := run.current_event()
-	if c["kind"] == "pass":
+	if c["kind"] == "pass" or c["kind"] == "fight":
 		return 0.0
 	var unit := ctx.average_price() * 0.6
 	var rate := run.chance(c, potion) / 100.0

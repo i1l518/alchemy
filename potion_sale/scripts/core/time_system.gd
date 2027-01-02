@@ -138,13 +138,14 @@ func sleep() -> void:
 	if not can_sleep():
 		return
 	_mark_slept()
-	Game.notify("푹 잤다. HP가 모두 회복됐다.")
+	Game.notify("푹 잤다. HP와 MP가 모두 회복됐다.")
 	advance(HouseLayout.sleep_minutes())
 
 
 func _mark_slept() -> void:
 	slept_today = true
 	Game.set_hp(Game.MAX_HP)
+	Game.set_mp(Game.MAX_MP)
 
 
 func drink_stimulant() -> bool:

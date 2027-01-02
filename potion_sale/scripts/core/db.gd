@@ -13,6 +13,9 @@ var equipment := {}
 var dungeons := {}
 var events := {}
 var market_events := {}
+var areas := {}
+var battle_skills := {}
+var enemies := {}
 var rooms := {}
 var room_links := {}
 
@@ -29,6 +32,9 @@ func _ready() -> void:
 	dungeons = _load("dungeons")
 	events = _load("events")
 	market_events = _load("market_events")
+	areas = _load("areas")
+	battle_skills = _load("battle_skills")
+	enemies = _load("enemies")
 
 
 func _load(table: String) -> Dictionary:

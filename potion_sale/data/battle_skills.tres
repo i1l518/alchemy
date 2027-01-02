@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="DataTable" format=3]
+
+[ext_resource type="Script" uid="uid://chh6gfw2n8kad" path="res://scripts/core/data_table.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+entries = [
+{
+"id": "attack",
+"name": "공격",
+"area": "body",
+"kind": "attack",
+"school": "physical",
+"power": 8,
+"mp": 0
+},
+{
+"id": "guard",
+"name": "방어",
+"area": "body",
+"kind": "guard",
+"cut": {
+"physical": 0.5,
+"magic": 0.2
+},
+"mp": 0
+},
+{
+"id": "mana_bolt",
+"name": "마력탄",
+"area": "mana",
+"kind": "attack",
+"school": "magic",
+"power": 12,
+"mp": 4
+},
+{
+"id": "mana_guard",
+"name": "마나 방어",
+"area": "mana",
+"kind": "guard",
+"cut": {
+"physical": 0.3,
+"magic": 0.7
+},
+"mp": 2
+}
+]

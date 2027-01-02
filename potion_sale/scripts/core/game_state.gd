@@ -12,7 +12,9 @@ signal shop_changed
 signal interest_paid(due: int, short: int)   ## short = 현금으로 못 낸 이자
 
 const MAX_HP := 100
+const MAX_MP := 30
 const BAG_SIZE := 4
+const START_SKILLS := ["attack", "guard", "mana_bolt", "mana_guard"]   ## 마나 기본기 둘은 가르치는 손님이 생기면 뺀다 (영역·스킬 명세서 10장)
 const START_EQUIP := {"cauldron": "old_cauldron", "knife": "knife_1", "mortar": "mortar_1", "pot": "pot_1", "dryer": "dryer_1"}
 
 var gold := 0
@@ -20,6 +22,9 @@ var debt := 0
 var fame := 0.0
 var earned := 0
 var hp := MAX_HP
+var mp := MAX_MP
+var areas := {}               ## 영역 레벨 (AreaLevel)
+var known_skills: Array = []  ## 배운 전투 기술 id
 var items: Array = []        ## 서랍 속 재료와 물약
 var drying: Array = []       ## 건조대 위 묶음 {"items", "quality", "work_left"} (남은 기본 건조 분)
 var house := {}              ## 집 배치 {방 id: {"x", "y", "rot"}} (HouseLayout)
@@ -43,6 +48,9 @@ func reset() -> void:
 	fame = 0.0
 	earned = 0
 	hp = MAX_HP
+	mp = MAX_MP
+	areas = AreaLevel.fresh()
+	known_skills = START_SKILLS.duplicate()
 	items = []
 	drying = []
 	cauldron = []
@@ -139,6 +147,11 @@ func add_fame(amount: float) -> void:
 
 func set_hp(value: int) -> void:
 	hp = clampi(value, 0, MAX_HP)
+	changed.emit()
+
+
+func set_mp(value: int) -> void:
+	mp = clampi(value, 0, MAX_MP)
 	changed.emit()
 
 

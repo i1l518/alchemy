@@ -7,6 +7,7 @@ script = ExtResource("1")
 entries = [{
 "effect": 30,
 "id": "healing",
+"good_effect": "regen",
 "name": "치유 물약",
 "price": 5,
 "recipe_price": 0,
@@ -23,6 +24,7 @@ entries = [{
 }, {
 "effect": 30,
 "id": "strength",
+"good_effect": "pierce",
 "name": "힘 물약",
 "price": 6,
 "recipe_price": 40,
@@ -39,6 +41,7 @@ entries = [{
 }, {
 "effect": 25,
 "id": "fire",
+"good_effect": "splash",
 "name": "화염 물약",
 "price": 6,
 "recipe_price": 0,
@@ -47,6 +50,7 @@ entries = [{
 }, {
 "effect": 25,
 "id": "frost",
+"good_effect": "freeze",
 "name": "냉기 물약",
 "price": 7,
 "recipe_price": 50,
@@ -55,6 +59,7 @@ entries = [{
 }, {
 "effect": 30,
 "id": "poison",
+"good_effect": "spread",
 "name": "독 물약",
 "price": 6,
 "recipe_price": 35,
@@ -63,6 +68,7 @@ entries = [{
 }, {
 "effect": 30,
 "id": "calm",
+"good_effect": "all",
 "name": "진정 물약",
 "price": 5,
 "recipe_price": 30,

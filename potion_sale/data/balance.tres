@@ -25,6 +25,18 @@ entries = [
 "last_day": 21
 },
 {
+"id": "growth",
+"exp_base": 8,
+"exp_step": 2,
+"battle_cap": 6
+},
+{
+"id": "battle",
+"crit_chance": 0.05,
+"crit_power": 1.5,
+"win_mp": 5
+},
+{
 "id": "market",
 "first_day": [5, 8],
 "gap_days": [7, 10],

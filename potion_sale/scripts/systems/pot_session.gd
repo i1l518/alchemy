@@ -108,6 +108,7 @@ func can_finish() -> bool:
 func finish() -> Dictionary:
 	var r := Crafting.evaluate(Game.cauldron, count)
 	BrewLog.add(r["potion"], Game.cauldron, r["quality"])
+	AreaLevel.did("brew")
 	Game.cauldron.clear()
 	for i in r["count"]:
 		Game.items.append(Game.make_potion(r["potion"], r["quality"]))

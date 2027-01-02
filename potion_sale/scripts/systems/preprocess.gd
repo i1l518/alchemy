@@ -92,6 +92,7 @@ static func finish_manual(batch: Array, tool: String, change: int) -> void:
 		it["tool"] = tool
 		Game.items.append(it)
 	Game.notify("%s %d개 → %d개. 재료 %s" % [DB.ingredients[id]["name"], batch.size(), out, Quality.name_of(q)])
+	AreaLevel.did("prep")
 	Game.changed.emit()
 
 
@@ -104,6 +105,7 @@ static func start_drying(batch: Array) -> void:
 	var b := {"items": batch, "quality": q, "work_left": float(tool_data("dryer")["dry_minutes"])}
 	Game.drying.append(b)
 	Game.notify("건조대에 %d개 널었다. %s 뒤에 마른다." % [batch.size(), Clock.duration_text(minutes_left(b))])
+	AreaLevel.did("prep")
 	Game.changed.emit()
 
 

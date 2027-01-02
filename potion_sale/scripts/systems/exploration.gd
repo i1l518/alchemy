@@ -2,7 +2,8 @@ class_name Exploration
 extends RefCounted
 ## 탐험 한 번. 이벤트 카드를 순서대로 풀고, 성공하면 재료를 얻는다. (탐험 이벤트 초안.md)
 ## 선택지 종류: potion(태그 물약으로 판정) / bare(맨몸 25%) / give(물약을 주면 성공, 판정 없음)
-##              / free(그냥 받음) / pass(지나치기)
+##              / free(그냥 받음) / pass(지나치기) / fight(싸우기)
+## 적이 있는 카드(enemies)는 싸우기를 고르거나 물약 판정에 실패하면 battle이 생긴다. 전투가 끝나면 finish_battle을 부른다.
 ## 판정 성공률 = 50% + (효과 − 난이도) × 2%  (5~95%), 맨몸 25%. 중독이면 다음 판정 -10%.
 ## 재료 품질 = 성공률이 들어가는 단계 (무작위 없음). give는 준 물약 품질, free는 FREE_QUALITY.
 ## HP가 0이 되면 탐험이 끝나고 이번에 얻은 재료를 잃는다. 공방에서 HP 30으로 깨어난다.
@@ -22,6 +23,8 @@ var gathered: Array = []      ## 이번 탐험에서 얻은 재료
 var poisoned := false
 var all_success := true
 var finished := false
+var battle: Battle            ## 싸우는 중이면 그 전투, 아니면 null
+var _fight := {}              ## 이 카드의 싸우기 선택지
 
 
 func _init(dungeon_id: String, bag_items: Array) -> void:
@@ -114,7 +117,7 @@ func difficulty(choice: Dictionary) -> int:
 func chance(choice: Dictionary, potion: Dictionary) -> int:
 	var c: float
 	match choice["kind"]:
-		"give", "free", "pass":
+		"give", "free", "pass", "fight":
 			return 100
 		"bare":
 			c = BARE_CHANCE
@@ -140,6 +143,10 @@ func resolve(choice: Dictionary, potion: Dictionary) -> String:
 		poisoned = false
 	Game.flags["seen:" + ev["id"]] = true
 	var lines: Array = []
+	if kind == "fight":
+		lines.append(choice["text"])
+		_start_battle(ev)
+		return "\n".join(lines)
 	if kind == "pass":
 		lines.append(choice["text"])
 	elif not rolls or randi_range(1, 100) <= rate:
@@ -154,7 +161,35 @@ func resolve(choice: Dictionary, potion: Dictionary) -> String:
 		all_success = false
 		lines.append(choice["fail_text"])
 		lines.append("실패... (%d%%)" % rate)
+		if ev.has("enemies"):
+			_start_battle(ev)
+			return "\n".join(lines)
 		_apply_fail(choice.get("fail", ev["fail"]), lines)
+	_end_card(lines)
+	return "\n".join(lines)
+
+
+func _start_battle(ev: Dictionary) -> void:
+	_fight = ev["choices"].filter(func(c): return c["kind"] == "fight")[0]
+	battle = Battle.new(ev["enemies"], bag, poisoned)
+
+
+## 전투가 끝난 뒤. 이기면 싸우기 보상(양호), 도망치면 보상 없이 다음 카드, 지면 HP 0과 같다.
+func finish_battle() -> String:
+	var lines: Array = []
+	poisoned = battle.poisoned
+	if battle.result == Battle.WON:
+		lines.append(_fight["win_text"])
+		_give_reward(current_event(), _fight, {}, 100, lines)
+	elif battle.result == Battle.FLED:
+		lines.append("뒤도 돌아보지 않고 달렸다. 여기서는 아무것도 얻지 못했다.")
+	battle = null
+	_end_card(lines)
+	return "\n".join(lines)
+
+
+## 카드 1장이 끝났다. HP가 0이면 쓰러지고, 마지막 카드였으면 탐험이 끝난다.
+func _end_card(lines: Array) -> void:
 	index += 1
 	if Game.hp <= 0:
 		finished = true
@@ -166,7 +201,6 @@ func resolve(choice: Dictionary, potion: Dictionary) -> String:
 	elif index >= deck.size():
 		finished = true
 		_finish_boss(lines)
-	return "\n".join(lines)
 
 
 func _give_reward(ev: Dictionary, choice: Dictionary, potion: Dictionary, rate: int, lines: Array) -> void:
@@ -174,10 +208,11 @@ func _give_reward(ev: Dictionary, choice: Dictionary, potion: Dictionary, rate: 
 	match choice["kind"]:
 		"give":
 			q = potion["quality"] if choice.get("quality", "") == "potion" else FREE_QUALITY
-		"free":
+		"free", "fight":
 			q = FREE_QUALITY
 		_:
 			q = rate
+	AreaLevel.did("gather")
 	var reward: Array = choice.get("reward", ev["reward"])
 	for pair in reward:
 		var n: int = pair[1]

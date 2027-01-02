@@ -192,6 +192,9 @@ func _ready() -> void:
 		var ev := run.current_event()
 		var pick: Dictionary = ev["choices"].filter(func(c): return not Exploration.needs_potion(c))[0]
 		run.resolve(pick, {})
+		if run.battle:
+			run.battle.flee()
+			run.finish_battle()
 	run.bring_home()
 	Game.set_hp(100)
 	Game.flags["wolf_calmed"] = true

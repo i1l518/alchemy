@@ -2,6 +2,7 @@ extends Control
 ## 탐험 화면. 이벤트 카드의 선택지에 가방 물약을 끌어다 놓거나, 맨몸·받기·지나치기를 누른 뒤 "시도".
 ## 판정이 끝나면 선택지 자리에 결과 문장이 나온다.
 ## 이벤트 사이에 치유 물약을 마시기 칸에 끌어다 놓으면 마신다.
+## 싸우기를 고르거나 적이 있는 카드에서 물약 판정에 실패하면 전투 화면(BattleScreen)이 덮인다.
 ## 이벤트를 하나 끝낼 때마다 게임 시간이 넘어간다. 안 잔 채 06:00이 되면 각성제를 물어보고, 안 마시면 기절.
 
 signal request_screen(id: String, args: Dictionary)
@@ -38,7 +39,7 @@ func _ready() -> void:
 	_bag_row.position = Vector2(8, 22)
 	bag_zone.add_child(_bag_row)
 	var drink := UI.drop_zone(Rect2(228, 270, 100, 62),
-		func(it, src): return src == "bag" and (chosen == -1 or resolved),
+		func(it, src): return src == "bag" and (chosen == -1 or resolved) and not run.battle,
 		func(it, _src):
 			Game.notify(run.drink(it))
 			_refresh_bag(),
@@ -104,9 +105,19 @@ func _add_choice_row(i: int, ch: Dictionary, y: int) -> void:
 			t = "[%s 물약을 준다] %s" % ["·".join(ch["tags"]), ch["label"]]
 		UI.label(t, Vector2(6, 4), z)
 	else:
-		var b := UI.button(ch["label"] + ("  (25%)" if ch["kind"] == "bare" else ""), rect.position, func(): _assign(i, {}), _choices_box, "SmallButton")
+		var extra := ""
+		if ch["kind"] == "bare":
+			extra = "  (25%)"
+		elif ch["kind"] == "fight":
+			extra = "  (%s)" % _enemy_text(run.current_event()["enemies"])
+		var b := UI.button(ch["label"] + extra, rect.position, func(): _assign(i, {}), _choices_box, "SmallButton")
 		b.size = rect.size
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+
+
+## "늑대 2마리"
+static func _enemy_text(ids: Array) -> String:
+	return "%s %d마리" % [DB.enemies[ids[0]]["name"], ids.size()]
 
 
 func _assign(i: int, potion: Dictionary) -> void:
@@ -123,6 +134,9 @@ func _assign(i: int, potion: Dictionary) -> void:
 
 
 func _try() -> void:
+	if run.battle:
+		_open_battle()
+		return
 	if resolved:
 		_next()
 		return
@@ -133,7 +147,16 @@ func _try() -> void:
 	var ch: Dictionary = run.current_event()["choices"][chosen]
 	var text := run.resolve(ch, assigned)
 	_show_result(text)
-	_pass_time()
+	if not run.battle:   # 전투가 있으면 끝난 뒤에 시간이 넘어간다
+		_pass_time()
+
+
+func _open_battle() -> void:
+	var d_id: String = run.dungeon["id"]
+	var screen := BattleScreen.open(self, run.battle, "res://art/bg/%s.png" % BG[d_id], BG_COLOR[d_id])
+	screen.finished.connect(func():
+		_show_result(run.finish_battle())
+		_pass_time())
 
 
 func _show_result(text: String) -> void:
@@ -143,7 +166,10 @@ func _show_result(text: String) -> void:
 	l.add_theme_color_override("font_outline_color", Color.BLACK)
 	_status.text = ""
 	_refresh_bag()
-	_try_btn.text = "공방으로" if run.finished else "다음"
+	if run.battle:
+		_try_btn.text = "전투 시작"
+	else:
+		_try_btn.text = "공방으로" if run.finished else "다음"
 
 
 ## 이벤트 1장만큼 시간을 넘긴다. 안 잔 채 06:00을 넘기면 각성제 질문 → 기절.

@@ -1,0 +1,82 @@
+[gd_resource type="Resource" script_class="DataTable" format=3]
+
+[ext_resource type="Script" uid="uid://chh6gfw2n8kad" path="res://scripts/core/data_table.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+entries = [
+{
+"id": "wolf",
+"name": "늑대",
+"hp": 16,
+"defense": 0,
+"weak": ["온기"],
+"resist": [],
+"actions": [
+{"kind": "attack", "school": "physical", "power": 5},
+{"kind": "attack", "school": "physical", "power": 5},
+{"kind": "strong", "school": "physical", "power": 10}
+]
+},
+{
+"id": "spider",
+"name": "독거미",
+"hp": 14,
+"defense": 0,
+"weak": ["온기"],
+"resist": ["독"],
+"actions": [
+{"kind": "attack", "school": "physical", "power": 4, "poison": true}
+]
+},
+{
+"id": "boar",
+"name": "멧돼지",
+"hp": 34,
+"defense": 2,
+"weak": [],
+"resist": [],
+"actions": [
+{"kind": "attack", "school": "physical", "power": 7},
+{"kind": "ready"},
+{"kind": "strong", "school": "physical", "power": 16}
+]
+},
+{
+"id": "fire_lizard",
+"name": "불도마뱀",
+"hp": 16,
+"defense": 0,
+"weak": ["냉기"],
+"resist": ["온기"],
+"actions": [
+{"kind": "attack", "school": "magic", "power": 4}
+]
+},
+{
+"id": "fire_bat",
+"name": "불박쥐",
+"hp": 20,
+"defense": 0,
+"weak": ["냉기"],
+"resist": ["온기"],
+"actions": [
+{"kind": "attack", "school": "magic", "power": 6},
+{"kind": "attack", "school": "magic", "power": 6},
+{"kind": "screech"}
+]
+},
+{
+"id": "fire_centipede",
+"name": "화염 지네",
+"hp": 45,
+"defense": 2,
+"weak": ["냉기"],
+"resist": ["온기", "독"],
+"actions": [
+{"kind": "attack", "school": "physical", "power": 9},
+{"kind": "attack", "school": "physical", "power": 9},
+{"kind": "strong", "school": "magic", "power": 18}
+]
+}
+]
